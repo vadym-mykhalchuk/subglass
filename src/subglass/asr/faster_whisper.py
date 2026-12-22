@@ -26,10 +26,27 @@ ModelLoader = Callable[..., Any]
 _FINAL_BEAM = {"cuda": 5, "cpu": 1}
 
 
+def without_padding(features: Any) -> Any:
+    """Drop the zeros that pad every phrase to 30 s, except 4 s of them.
+
+    With 2 s, or a window under 10 s, Whisper misheard more words of a strong accent.
+    """
+    used = int(np.flatnonzero(features.any(axis=0)).max(initial=-1)) + 1
+    return features[:, : max(used + 400, 1000)]  # 100 frames are one second
+
+
 def _load_whisper_model(path: str, **options: Any) -> Any:
     from faster_whisper import WhisperModel
 
-    return WhisperModel(path, **options)
+    class ShortWindowModel(WhisperModel):  # type: ignore[misc]
+        full_window = False
+
+        def encode(self, features: Any) -> Any:
+            return super().encode(features if self.full_window else without_padding(features))
+
+    # A GPU is fast enough with the full window, and nobody has checked it with a short one.
+    model = ShortWindowModel if options["device"] == "cpu" else WhisperModel
+    return model(path, **options)
 
 
 def _collapsed(parts: list[Any]) -> bool:
@@ -124,8 +141,12 @@ class FasterWhisperProvider:
             self._degrade(error)
             beam = 1 if segment.is_partial else _FINAL_BEAM[self._device]
             parts = self._decode(segment.audio_f32, beam, initial_prompt)
-        if initial_prompt and not segment.is_partial and _collapsed(parts):
-            retry = self._decode(segment.audio_f32, beam, "")  # the prompt can derail Whisper
+        if not segment.is_partial and _collapsed(parts):
+            self._model.full_window = True  # the prompt and the short window can derail Whisper
+            try:
+                retry = self._decode(segment.audio_f32, beam, "")
+            finally:
+                self._model.full_window = False
             parts = parts if _collapsed(retry) else retry
         words = [
             WordTiming(

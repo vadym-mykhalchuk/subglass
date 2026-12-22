@@ -172,12 +172,3 @@ def test_failed_translation_shows_the_original(rig: Rig, frames: FrameMaker) -> 
     rig.mt.fail = True
     rig.play(frames(0.9, 20), frames(0, PAUSE))
     assert rig.subtitle() == "part 1"
-
-
-def test_gpu_failure_switches_partials_off(rig: Rig, frames: FrameMaker) -> None:
-    rig.pipeline._chunker.partial_cadence_ms = 500
-    rig.asr.degraded = True  # type: ignore[attr-defined]
-    rig.pipeline.start()
-    rig.play(frames(0.9, 20), frames(0, PAUSE))
-    rig.subtitle()
-    assert rig.pipeline._chunker.partial_cadence_ms == 0

@@ -30,6 +30,7 @@ from subglass.glossary.loader import LocalJsonGlossaryRepository
 from subglass.glossary.matcher import GlossaryMatcher
 from subglass.mt.ctranslate2_local import CTranslate2Translator
 from subglass.mt.service import GlossaryTranslationService
+from subglass.pipeline.queues import VadSegmentQueue
 from subglass.vad.chunker import VadChunker
 from subglass.vad.silero import OnnxSileroVad
 
@@ -91,22 +92,48 @@ def align(expected: list[str], heard: list[str]) -> tuple[int, int, int]:
     return best
 
 
-def subtitle(audio: np.ndarray, models: dict[str, Any]) -> list[dict[str, Any]]:
+def subtitle(
+    audio: np.ndarray, models: dict[str, Any], cadence_ms: int
+) -> tuple[list[dict[str, Any]], list[float]]:
+    """Finished lines, and how long after being spoken each word appeared.
+
+    The clock moves with the audio, so slow models delay what comes after them, as in real use.
+    """
     translate = GlossaryTranslationService(models["glossary"], models["mt"], "uk").translate
-    chunker = VadChunker(VadConfig(partial_cadence_ms=0), models["vad"])
+    chunker = VadChunker(VadConfig(partial_cadence_ms=cadence_ms), models["vad"])
     stabilizer = AsrStabilizer(DOMAIN_HINT)
-    segments = [
-        segment
-        for i in range(len(audio) // FRAME)
-        for segment in chunker.push(
-            AudioFrame(i, i * FRAME_MS, audio[i * FRAME : (i + 1) * FRAME], "file")
-        )
-    ]
-    lines = []
-    for segment in segments + chunker.flush():
+    waiting = VadSegmentQueue()
+    shown: dict[str, list[tuple[int, float]]] = {}  # end of the audio, when it was on screen
+    lines, delays = [], []
+    asr_free = mt_free = 0.0
+    count = len(audio) // FRAME
+    clock = 0
+    while clock <= count or waiting.qsize():
+        if clock < count:
+            pcm = audio[clock * FRAME : (clock + 1) * FRAME]
+            found = chunker.push(AudioFrame(clock, clock * FRAME_MS, pcm, "file"))
+        else:
+            found = chunker.flush()
+        for part in found:
+            waiting.put(part)
+        clock += 1
+        now = clock * FRAME_MS
+        if now < asr_free or not waiting.qsize():
+            continue
+        segment = waiting.get()
+        assert segment is not None
         raw = models["asr"].transcribe(segment, stabilizer.initial_prompt)
         clean = stabilizer.process(segment, raw)
         line = translate(clean) if clean else None
+        asr_free = now + raw.asr_latency_ms
+        if line:
+            mt_free = max(mt_free, asr_free) + line.mt_latency_ms
+            shown.setdefault(segment.utterance_id, []).append((segment.end_ms, mt_free))
+        if segment.is_partial:
+            continue
+        for word in raw.words:
+            seen = [at for end, at in shown.get(segment.utterance_id, []) if end >= word.end_ms]
+            delays += [min(seen) - word.end_ms] if seen else []
         lines.append(
             {
                 "at_s": round(segment.start_ms / 1000, 1),
@@ -117,7 +144,7 @@ def subtitle(audio: np.ndarray, models: dict[str, Any]) -> list[dict[str, Any]]:
                 "translated": line.translated_text if line else "",
             }
         )
-    return lines
+    return lines, delays
 
 
 def score(lines: list[dict[str, Any]], nearby: str, matcher: GlossaryMatcher) -> dict[str, Any]:
@@ -151,6 +178,7 @@ def main() -> None:
     parser.add_argument("--only", nargs="*", default=[], help="file names without the extension")
     parser.add_argument("--start", nargs="*", default=[], metavar="NAME=SECONDS")
     parser.add_argument("--seconds", type=float, default=150)
+    parser.add_argument("--cadence", type=int, default=500, help="ms; 0 waits for whole phrases")
     parser.add_argument("--json", type=Path, help="also save every line here")
     args = parser.parse_args()
     starts = {name: float(at) for name, at in (item.split("=") for item in args.start)}
@@ -170,9 +198,10 @@ def main() -> None:
         start = starts.get(name, 0.0)
         audio = read_excerpt(recording, start, args.seconds)
         models["vad"].reset_state()
-        lines = subtitle(audio, models)
+        lines, delays = subtitle(audio, models, args.cadence)
         nearby = reference(subtitles, start - _DRIFT_S, args.seconds + 2 * _DRIFT_S)
         summary = score(lines, nearby, GlossaryMatcher(models["glossary"].entries()))
+        summary["word_delay_ms"] = {p: round(np.percentile(delays, p)) for p in (50, 90)}
         print(json.dumps({name: summary}, ensure_ascii=False), flush=True)
         report[name] = {**summary, "transcript": lines}
     if args.json:

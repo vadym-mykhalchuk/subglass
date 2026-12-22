@@ -31,7 +31,7 @@ class CircuitBreakerTranslationProvider:
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._primary = primary
-        self._fallback = fallback
+        self.fallback = fallback
         self._health = health_callback
         self._clock = clock
         self._failures: deque[float] = deque()
@@ -59,10 +59,10 @@ class CircuitBreakerTranslationProvider:
                     self._failures.clear()
                 self.provider_id = self._primary.provider_id
                 return result
-        self.provider_id = self._fallback.provider_id
-        if self.sentinel_style == "xml_keep" and self._fallback.sentinel_style == "nmt_token":
+        self.provider_id = self.fallback.provider_id
+        if self.sentinel_style == "xml_keep" and self.fallback.sentinel_style == "nmt_token":
             text = keep_tags_to_nmt_tokens(text)
-        return self._fallback.translate(text, source_lang, target_lang)
+        return self.fallback.translate(text, source_lang, target_lang)
 
     def _record_failure(self, now: float, error: Exception) -> None:
         if self._open_until is not None:  # the half-open probe failed
@@ -80,6 +80,6 @@ class CircuitBreakerTranslationProvider:
                     "warning",
                     "MT_PROVIDER_FALLBACK",
                     f"{self._primary.provider_id} keeps failing ({type(error).__name__}); "
-                    f"using {self._fallback.provider_id}",
+                    f"using {self.fallback.provider_id}",
                 )
             )

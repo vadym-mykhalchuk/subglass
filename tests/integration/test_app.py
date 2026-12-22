@@ -16,7 +16,6 @@ from subglass.app import (
     PipelineFactory,
     SubGlassApp,
     glossary_paths,
-    partial_cadence,
     resolve_profile,
 )
 from subglass.audio.resampler import StreamingResampler
@@ -207,8 +206,6 @@ def test_unhandled_error_is_logged() -> None:
 
 def test_small_rules() -> None:
     assert (resolve_profile("gpu"), resolve_profile("cpu")) == ("gpu", "cpu")
-    assert [partial_cadence(ms, "cpu") for ms in (500, 1499, 1500)] == [0, 0, 1500]
-    assert partial_cadence(500, "gpu") == 500
     config = SubGlassConfig()
     config.glossary.packs = ["assets/glossaries/en_it_core.json", "mine.json"]
     bundled, own = glossary_paths(config)

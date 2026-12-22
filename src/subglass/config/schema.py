@@ -44,7 +44,7 @@ class VadConfig(_Section):
     hard_max_ms: int = 12000
     hard_cap_rms_window_ms: int = 512
     overlap_ms: int = 192
-    partial_speech_gate_ms: int = 1216
+    partial_speech_gate_ms: int = 608
     partial_cadence_ms: int = Field(500, ge=0)
 
     @model_validator(mode="after")

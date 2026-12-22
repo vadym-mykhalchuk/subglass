@@ -13,6 +13,16 @@ Rect = tuple[int, int, int, int]  # x, y, width, height
 _REMEMBERED_UTTERANCES = 256
 
 
+def _confirmed(previous: str, current: str) -> int:
+    """Length of the start of `current` that has the same words as `previous`."""
+    end = 0
+    for old, new in zip(re.finditer(r"\S+", previous), re.finditer(r"\S+", current), strict=False):
+        if old[0].strip(".,!?…-").lower() != new[0].strip(".,!?…-").lower():
+            break
+        end = new.end()
+    return end
+
+
 class SubtitleState:
     """Keeps the newest utterances and rejects updates that arrive out of order."""
 
@@ -30,16 +40,18 @@ class SubtitleState:
         self._seen.move_to_end(segment.utterance_id)
         while len(self._seen) > _REMEMBERED_UTTERANCES:
             self._seen.popitem(last=False)
+        text, shown = segment.translated_text, self._shown.get(segment.utterance_id)
         self._shown[segment.utterance_id] = RenderedUtterance(
             utterance_id=segment.utterance_id,
             revision=segment.revision,
             source_text=segment.source_text,
-            translated_text=segment.translated_text,
+            translated_text=text,
             locked_terms=segment.locked_terms,
             is_final=segment.is_final,
             created_ms=now,
             expires_ms=now + self._ttl_ms,
             uncertain=segment.uncertain,
+            settled=0 if segment.is_final or not shown else _confirmed(shown.translated_text, text),
         )
         while len(self._shown) > self._max_visible:
             self._shown.popitem(last=False)
@@ -61,6 +73,12 @@ def utterance_html(utterance: RenderedUtterance) -> str:
     settled = utterance.is_final and not utterance.uncertain
     color = "#ffffff" if settled else "#b8c0cc"
     text = utterance.translated_text
+
+    def plain(start: int, end: int) -> str:
+        cut = max(start, min(end, utterance.settled))
+        white = f'<span style="color:#ffffff">{html.escape(text[start:cut])}</span>'
+        return (white if cut > start else "") + html.escape(text[cut:end])
+
     pieces: list[str] = ["≈ "] if utterance.uncertain else []
     done = 0
     if terms:
@@ -68,13 +86,14 @@ def utterance_html(utterance: RenderedUtterance) -> str:
         pattern = rf"(?<!\w)(?:{'|'.join(map(re.escape, longest_first))})(?!\w)"
         for hit in re.finditer(pattern, text, re.IGNORECASE):
             pieces += [
-                html.escape(text[done : hit.start()]),
+                plain(done, hit.start()),
                 f'<a href="{html.escape(terms[hit[0].lower()])}" style="color:#7ee0ff;'
                 f'background-color:#1d3a4a;text-decoration:none">{html.escape(hit[0])}</a>',
             ]
             done = hit.end()
-    pieces.append(html.escape(text[done:]))
-    return f'<p align="center" style="margin:2px;color:{color}">{"".join(pieces)}</p>'
+    pieces.append(plain(done, len(text)))
+    # Centred text would move with every new word.
+    return f'<p style="margin:2px;color:{color}">{"".join(pieces)}</p>'
 
 
 def clamp_geometry_to_screens(saved: Rect, screens: Sequence[Rect]) -> Rect:

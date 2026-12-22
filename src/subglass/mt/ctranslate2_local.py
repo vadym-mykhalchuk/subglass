@@ -1,0 +1,84 @@
+"""Local INT8 translation with CTranslate2 and plain sentencepiece (no torch at runtime)."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from subglass.contracts.models import SentinelStyle
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+# ISO 639-1 -> FLORES-200 codes used by NLLB.
+_NLLB_CODES = {
+    "bg": "bul_Cyrl",
+    "cs": "ces_Latn",
+    "de": "deu_Latn",
+    "en": "eng_Latn",
+    "es": "spa_Latn",
+    "fr": "fra_Latn",
+    "it": "ita_Latn",
+    "ja": "jpn_Jpan",
+    "ko": "kor_Hang",
+    "lt": "lit_Latn",
+    "nl": "nld_Latn",
+    "pl": "pol_Latn",
+    "pt": "por_Latn",
+    "ro": "ron_Latn",
+    "ru": "rus_Cyrl",
+    "sk": "slk_Latn",
+    "tr": "tur_Latn",
+    "uk": "ukr_Cyrl",
+    "zh": "zho_Hans",
+}
+
+
+class CTranslate2Translator:
+    """Handles both MarianMT (`source.spm` + `target.spm`) and NLLB (`sentencepiece.bpe.model`)."""
+
+    sentinel_style: SentinelStyle = "nmt_token"
+
+    def __init__(self, model_dir: Path, threads: int = 2) -> None:
+        import ctranslate2
+        import sentencepiece
+
+        self.provider_id = f"ctranslate2:{model_dir.name}"
+        self._is_nllb = (model_dir / "sentencepiece.bpe.model").exists()
+        self._beam_size = 1 if self._is_nllb else 4  # what fits the CPU latency budget
+        names = ["sentencepiece.bpe.model"] * 2 if self._is_nllb else ["source.spm", "target.spm"]
+        self._source, self._target = (
+            sentencepiece.SentencePieceProcessor(model_file=str(model_dir / name)) for name in names
+        )
+        self._translator = ctranslate2.Translator(
+            str(model_dir),
+            device="cpu",
+            compute_type="int8",
+            inter_threads=1,
+            intra_threads=threads,
+        )
+
+    def translate(self, text: str, source_lang: str, target_lang: str) -> str:
+        # Both models were trained on single sentences and tend to drop the second one.
+        sentences = [s for s in _SENTENCE_END.split(text) if s.strip()]
+        if not sentences:
+            return ""
+        pieces = self._source.encode(sentences, out_type=str)
+        prefix: list[list[str]] | None = None
+        if self._is_nllb:
+            source, target = _nllb_code(source_lang), _nllb_code(target_lang)
+            pieces = [[source, *p] for p in pieces]
+            prefix = [[target]] * len(pieces)
+        results = self._translator.translate_batch(
+            [[*p, "</s>"] for p in pieces],
+            target_prefix=prefix,
+            beam_size=self._beam_size,
+            max_decoding_length=256,
+        )
+        skip = 1 if self._is_nllb else 0
+        return " ".join(self._target.decode(r.hypotheses[0][skip:]) for r in results).strip()
+
+
+def _nllb_code(lang: str) -> str:
+    try:
+        return _NLLB_CODES[lang]
+    except KeyError:
+        raise ValueError(f"Language {lang!r} is not mapped to an NLLB code") from None

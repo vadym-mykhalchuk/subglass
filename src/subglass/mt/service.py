@@ -1,0 +1,66 @@
+"""Glossary stage A -> translation -> glossary stage C."""
+
+from __future__ import annotations
+
+import time
+
+from subglass.contracts.models import (
+    HealthCallback,
+    LockMode,
+    TranscriptSegment,
+    TranslationSegment,
+    ignore_health,
+    now_ms,
+)
+from subglass.glossary.loader import GlossaryEntry, GlossaryRepository
+from subglass.glossary.matcher import GlossaryMatcher
+from subglass.glossary.restorer import restore
+from subglass.mt.base import IdentityTranslationProvider, TranslationProvider
+
+
+class GlossaryTranslationService:
+    def __init__(
+        self,
+        repository: GlossaryRepository,
+        provider: TranslationProvider,
+        target_lang: str,
+        lock_mode: LockMode = "exact",
+        health_callback: HealthCallback = ignore_health,
+    ) -> None:
+        self.provider = provider
+        self.target_lang = target_lang
+        self.lock_mode = lock_mode
+        self._repository = repository
+        self._health = health_callback
+        self._entries: dict[str, GlossaryEntry] = {}
+        self._matcher = GlossaryMatcher({})
+
+    def translate(self, transcript: TranscriptSegment) -> TranslationSegment:
+        started = time.perf_counter()
+        entries = self._repository.entries()
+        if entries is not self._entries:
+            self._entries, self._matcher = entries, GlossaryMatcher(entries)
+        provider, target_lang = self.provider, self.target_lang  # the UI may swap them any time
+        style = provider.sentinel_style
+        protected, matches = self._matcher.protect(transcript.text, self.lock_mode, style)
+        if isinstance(provider, IdentityTranslationProvider):
+            text, mt_latency_ms = transcript.text, 0.0
+        else:
+            raw = provider.translate(protected, transcript.source_lang, target_lang)
+            text = restore(raw, matches, entries, style, target_lang, self._health)
+            mt_latency_ms = (time.perf_counter() - started) * 1000
+        return TranslationSegment(
+            segment_id=transcript.segment_id,
+            utterance_id=transcript.utterance_id,
+            revision=transcript.revision,
+            segment_end_ms=transcript.segment_end_ms,
+            is_final=transcript.is_final,
+            source_lang=transcript.source_lang,
+            target_lang=target_lang,
+            source_text=transcript.text,
+            translated_text=text,
+            locked_terms=matches,
+            mt_latency_ms=mt_latency_ms,
+            end_to_end_latency_ms=float(now_ms() - transcript.segment_end_ms),
+            provider_id=provider.provider_id,
+        )

@@ -1,0 +1,108 @@
+import json
+import subprocess
+import sys
+
+import httpx
+import pytest
+
+from subglass.config.loader import asset_path
+from subglass.config.models_store import ModelMissingError, ModelsStore, mt_model_id
+from subglass.contracts.models import PipelineHealthEvent
+from subglass.glossary.loader import LocalJsonGlossaryRepository
+from subglass.mt import cloud_api
+from subglass.mt.base import IdentityTranslationProvider, TranslationProvider
+from subglass.mt.cloud_api import DeepLTranslator, MissingApiKeyError, OpenAICompatibleTranslator
+from subglass.mt.ctranslate2_local import CTranslate2Translator
+from subglass.mt.service import GlossaryTranslationService
+from tests.conftest import transcript
+
+
+@pytest.fixture
+def keys(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    stored = {"deepl_api_key": "secret:fx", "openai_api_key": "sk-1"}
+    monkeypatch.setattr(cloud_api, "get_secret", stored.get)
+    return stored
+
+
+def test_local_provider_needs_neither_torch_nor_transformers() -> None:
+    code = (
+        "import sys; sys.modules['torch'] = sys.modules['transformers'] = None\n"
+        "import subglass.mt.ctranslate2_local, ctranslate2, sentencepiece"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_deepl_request(keys: dict[str, str]) -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"translations": [{"text": "готово"}]})
+
+    provider = DeepLTranslator(2500, httpx.MockTransport(handler))
+    assert isinstance(provider, TranslationProvider)
+    assert provider.translate('<keep id="0">C++</keep>', "en", "uk") == "готово"
+    assert str(seen[0].url) == "https://api-free.deepl.com/v2/translate"
+    assert seen[0].headers["Authorization"] == "DeepL-Auth-Key secret:fx"
+    body = json.loads(seen[0].content)
+    assert (body["source_lang"], body["target_lang"]) == ("EN", "UK")
+    assert (body["tag_handling"], body["ignore_tags"]) == ("xml", ["keep"])
+
+    keys["deepl_api_key"] = "paid"
+    DeepLTranslator(2500, httpx.MockTransport(handler)).translate("x", "en", "uk")
+    assert seen[1].url.host == "api.deepl.com"
+
+
+def test_openai_request(keys: dict[str, str], monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://localhost:1234/v1")
+    monkeypatch.setenv("SUBGLASS_OPENAI_MODEL", "local")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "http://localhost:1234/v1/chat/completions"
+        body = json.loads(request.content)
+        assert body["model"] == "local"
+        assert body["messages"][1] == {"role": "user", "content": "hi"}
+        return httpx.Response(200, json={"choices": [{"message": {"content": "привіт"}}]})
+
+    provider = OpenAICompatibleTranslator(2500, httpx.MockTransport(handler))
+    assert provider.translate("hi", "en", "uk") == "привіт"
+
+
+def test_http_errors_are_raised(keys: dict[str, str]) -> None:
+    transport = httpx.MockTransport(lambda _r: httpx.Response(429))
+    with pytest.raises(httpx.HTTPStatusError):
+        DeepLTranslator(2500, transport).translate("x", "en", "uk")
+
+
+def test_missing_key_explains_what_to_do(keys: dict[str, str]) -> None:
+    keys.clear()
+    with pytest.raises(MissingApiKeyError, match="keyring set SubGlass deepl_api_key"):
+        DeepLTranslator(2500)
+
+
+def test_identity_provider() -> None:
+    provider = IdentityTranslationProvider()
+    assert isinstance(provider, TranslationProvider)
+    assert provider.translate("same", "en", "en") == "same"
+    assert mt_model_id("en", "en") is None
+
+
+@pytest.mark.slow_model
+@pytest.mark.parametrize("target_lang", ["uk", "pl", "ru"])
+def test_real_model_keeps_the_term(target_lang: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("SUBGLASS_CONFIG_DIR")
+    model_id = mt_model_id("en", target_lang)
+    assert model_id is not None
+    try:
+        path = ModelsStore(offline=True).ensure(model_id)
+    except ModelMissingError:
+        pytest.skip(f"{model_id} is not downloaded")
+    repository = LocalJsonGlossaryRepository([asset_path("assets/glossaries/en_it_core.json")])
+    dropped: list[PipelineHealthEvent] = []
+    service = GlossaryTranslationService(
+        repository, CTranslate2Translator(path), target_lang, health_callback=dropped.append
+    )
+    text = service.translate(transcript("The event loop is blocked. The server is down."))
+    assert "event loop" in text.translated_text
+    assert text.translated_text.count(".") == 2
+    assert dropped == []

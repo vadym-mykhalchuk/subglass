@@ -1,0 +1,95 @@
+import pytest
+
+from subglass.config.loader import asset_path
+from subglass.contracts.models import LockMode, PipelineHealthEvent, SentinelStyle
+from subglass.glossary.loader import LocalJsonGlossaryRepository
+from subglass.mt.base import IdentityTranslationProvider
+from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
+from subglass.mt.service import GlossaryTranslationService
+from tests.conftest import transcript
+
+pytestmark = pytest.mark.integration
+
+PHRASES = {
+    "A GLOSS00 captures variables from its lexical scope.": (
+        "GLOSS00 захоплює змінні зі своєї лексичної області видимості."
+    ),
+    "Two threads entered a GLOSS00 waiting on GLOSS01.": (
+        "Два потоки потрапили у GLOSS00, очікуючи на GLOSS01."
+    ),
+    "Horizontal GLOSS00 distributes database writes across nodes.": (
+        "Горизонтальний GLOSS00 розподіляє записи бази даних між вузлами."
+    ),
+}
+
+
+class PhraseBook:
+    provider_id = "mock"
+    sentinel_style: SentinelStyle = "nmt_token"
+
+    def translate(self, text: str, source_lang: str, target_lang: str) -> str:
+        return PHRASES[text]
+
+
+def service(provider: object, mode: LockMode = "exact", **options: object):
+    repository = LocalJsonGlossaryRepository([asset_path("assets/glossaries/en_it_core.json")])
+    return GlossaryTranslationService(repository, provider, "uk", mode, **options)  # type: ignore
+
+
+@pytest.mark.parametrize(
+    ("mode", "text", "expected"),
+    [
+        (
+            "exact",
+            "A closure captures variables from its lexical scope.",
+            "closure захоплює змінні зі своєї лексичної області видимості.",
+        ),
+        (
+            "bilingual_gloss",
+            "A closure captures variables from its lexical scope.",
+            "closure (замикання) захоплює змінні зі своєї лексичної області видимості.",
+        ),
+        (
+            "preserve_plural_case",
+            "Two threads entered a deadlock waiting on mutexes.",
+            "Два потоки потрапили у deadlock, очікуючи на mutexes.",
+        ),
+        (
+            "exact",
+            "Horizontal sharding distributes database writes across nodes.",
+            "Горизонтальний sharding розподіляє записи бази даних між вузлами.",
+        ),
+    ],
+)
+def test_worked_examples(mode: LockMode, text: str, expected: str) -> None:
+    health: list[PipelineHealthEvent] = []
+    result = service(PhraseBook(), mode, health_callback=health.append).translate(transcript(text))
+    assert result.translated_text == expected
+    assert result.source_text == text
+    assert result.locked_terms and result.provider_id == "mock"
+    assert result.mt_latency_ms > 0
+    assert result.end_to_end_latency_ms > 0
+    assert health == []
+
+
+def test_identity_keeps_badges_and_costs_nothing() -> None:
+    text = "Closures & deadlocks"
+    result = service(IdentityTranslationProvider(), "bilingual_gloss").translate(transcript(text))
+    assert result.translated_text == text
+    assert result.mt_latency_ms == 0.0
+    assert [m.term_id for m in result.locked_terms] == ["term_closure", "term_deadlock"]
+
+
+def test_cloud_outage_still_locks_terms() -> None:
+    class Down:
+        provider_id = "cloud"
+        sentinel_style: SentinelStyle = "xml_keep"
+
+        def translate(self, *_: str) -> str:
+            raise ConnectionError
+
+    breaker = CircuitBreakerTranslationProvider(Down(), PhraseBook())
+    text = "Horizontal sharding distributes database writes across nodes."
+    result = service(breaker).translate(transcript(text))
+    assert result.translated_text.startswith("Горизонтальний sharding")
+    assert result.provider_id == "mock"

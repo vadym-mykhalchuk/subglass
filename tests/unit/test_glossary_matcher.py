@@ -29,7 +29,10 @@ def test_core_pack_content() -> None:
     assert terms >= {
         *("closure", "deadlock", "sharding", "mutex", "event loop", "race condition"),
         *("C++", "C#", ".NET", "Node.js", "CI/CD", "TCP/IP"),
+        *("LLM", "embedding", "API", "kernel", "frontend", "commit", "phishing", "SQLite"),
     }
+    spellings = [s.lower() for e in entries.values() for s in (e.canonical_term, *e.aliases)]
+    assert len(spellings) == len(set(spellings))  # one spelling must not have two definitions
     assert all(e.uk_gloss for e in entries.values())
     # Short enough to read while the video goes on.
     assert all(40 < len(e.definition_short) <= 125 for e in entries.values())
@@ -85,12 +88,59 @@ def test_token_boundaries(matcher: GlossaryMatcher, text: str, expected: list[st
         ("The promise resolves with JSON.", 2),
         ("He used Node.js for the promise chain", 2),
         ("Rust on the old car", 0),
-        ("the Rust compiler", 1),
+        ("the Rust compiler", 2),
         ("Franz Kafka wrote novels, Kafka stores events", 1),
     ],
 )
 def test_context_rules(matcher: GlossaryMatcher, text: str, count: int) -> None:
     assert len(locked(matcher, text)) == count
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I left my heart in a cookie jar next to the kitchen window.",
+        "The transformer on the power line exploded last night.",
+        "Taylor Swift released another album this year.",
+        "We drifted on a raft down the river for three days.",
+        "At the helm of the company she made bold choices.",
+        "Pandas eat bamboo for most of the day.",
+        "You have to commit to the plan and stick with it.",
+        "Pass me a knife and a fork, please.",
+        "A bug crawled across the table during dinner.",
+        "The legal framework for data protection is old.",
+        "There is a backlog of cases in the courts.",
+        "The nuclear meltdown forced people to leave the city.",
+        "Kids were playing in the sandbox behind the house.",
+        "Acid rain damaged the old statues.",
+        "The ram climbed the steep rock with an old rag on its horn.",
+        "There is a kernel of truth in his story.",
+        "She was the MVP of the final game.",
+        "The medicine has side effects like headache.",
+        "The front end of the car was damaged.",
+        "He will exploit every weakness of the other team.",
+        "The mock exam was harder than the real one.",
+    ],
+)
+def test_everyday_words_are_left_alone(matcher: GlossaryMatcher, text: str) -> None:
+    assert locked(matcher, text) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("We run inference on a GPU with this model", ["inference", "GPU"]),
+        ("The browser sends the cookie back", ["cookie"]),
+        ("Every commit in the repository is tested", ["commit", "repository"]),
+        ("a buffer overflow in the Linux kernel", ["buffer overflow", "Linux", "kernel"]),
+        ("side-channel attacks on the CPU", ["side-channel attacks", "CPU"]),
+        ("The frontend calls our REST API", ["frontend", "REST API"]),
+    ],
+)
+def test_same_words_are_terms_in_an_it_talk(
+    matcher: GlossaryMatcher, text: str, expected: list[str]
+) -> None:
+    assert locked(matcher, text) == expected
 
 
 def test_second_closure_is_the_locked_one(matcher: GlossaryMatcher) -> None:

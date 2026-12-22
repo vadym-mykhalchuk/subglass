@@ -1,6 +1,6 @@
 {
   "pack_id": "en_it_core",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "entries": [
     {
       "term_id": "term_closure",
@@ -1149,7 +1149,8 @@
         "\\blibrary\\b",
         "\\bapps?\\b",
         "\\bnative\\b",
-        "\\bstate\\b"
+        "\\bstate\\b",
+        "\\bframeworks?\\b"
       ],
       "lock_mode": "exact"
     },
@@ -1522,6 +1523,3895 @@
       ],
       "uk_gloss": "атака на кеш",
       "definition_short": "Атака сторонніми каналами: зловмисник заповнює кеш своїми даними й за часом доступу бачить, які з них витіснила жертва.",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_llm",
+      "canonical_term": "LLM",
+      "aliases": [
+        "LLMs",
+        "large language model",
+        "large language models"
+      ],
+      "category": "ai",
+      "definition_short": "Нейромережа, навчена на величезних обсягах тексту. Передбачає його продовження й так відповідає на запити.",
+      "uk_gloss": "велика мовна модель",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_machine_learning",
+      "canonical_term": "machine learning",
+      "category": "ai",
+      "definition_short": "Галузь ШІ: програма виводить закономірності з даних, а не лише виконує правила, прописані людиною.",
+      "uk_gloss": "машинне навчання"
+    },
+    {
+      "term_id": "term_deep_learning",
+      "canonical_term": "deep learning",
+      "category": "ai",
+      "definition_short": "Машинне навчання на нейронних мережах із багатьма шарами, які поступово виділяють дедалі складніші ознаки.",
+      "uk_gloss": "глибоке навчання"
+    },
+    {
+      "term_id": "term_neural_network",
+      "canonical_term": "neural network",
+      "aliases": [
+        "neural networks",
+        "neural net",
+        "neural nets"
+      ],
+      "category": "ai",
+      "definition_short": "Модель із шарів пов'язаних штучних нейронів. Під час навчання підбирає ваги зв'язків, щоб зменшити помилку.",
+      "uk_gloss": "нейронна мережа"
+    },
+    {
+      "term_id": "term_transformer",
+      "canonical_term": "transformer",
+      "aliases": [
+        "transformers"
+      ],
+      "category": "ai",
+      "definition_short": "Архітектура нейромережі на механізмі уваги, що враховує зв'язки між усіма частинами тексту. Основа сучасних LLM.",
+      "uk_gloss": "трансформер",
+      "required_context": [
+        "\\bmodels?\\b",
+        "\\battention\\b",
+        "\\bneural\\b",
+        "\\barchitectures?\\b",
+        "\\b(?:en|de)coders?\\b",
+        "\\blanguage\\b",
+        "\\bLLMs?\\b",
+        "\\bGPT\\b",
+        "\\blayers?\\b",
+        "\\btokens?\\b"
+      ],
+      "negative_context": [
+        "\\b(?:power|electrical|voltage)\\s+transformers?\\b"
+      ]
+    },
+    {
+      "term_id": "term_attention_mechanism",
+      "canonical_term": "attention mechanism",
+      "aliases": [
+        "attention mechanisms",
+        "self-attention",
+        "self attention"
+      ],
+      "category": "ai",
+      "definition_short": "Частина нейромережі, що визначає, які елементи вхідних даних найважливіші для обробки поточного.",
+      "uk_gloss": "механізм уваги"
+    },
+    {
+      "term_id": "term_embedding",
+      "canonical_term": "embedding",
+      "aliases": [
+        "embeddings"
+      ],
+      "category": "ai",
+      "definition_short": "Подання слова, тексту чи зображення вектором чисел, у якому схожі за змістом об'єкти розташовані близько.",
+      "uk_gloss": "векторне подання",
+      "required_context": [
+        "\\bvectors?\\b",
+        "\\bmodels?\\b",
+        "\\btokens?\\b",
+        "\\bsemantic\\b",
+        "\\bsearch\\b",
+        "\\bwords?\\b",
+        "\\bdimension\\w*\\b",
+        "\\bsentences?\\b",
+        "\\bsimilarity\\b"
+      ]
+    },
+    {
+      "term_id": "term_tokenizer",
+      "canonical_term": "tokenizer",
+      "aliases": [
+        "tokenizers",
+        "tokeniser",
+        "tokenisers"
+      ],
+      "category": "ai",
+      "definition_short": "Компонент, що ділить текст на токени: слова, частини слів або символи, з якими далі працює програма.",
+      "uk_gloss": "токенізатор"
+    },
+    {
+      "term_id": "term_fine_tuning",
+      "canonical_term": "fine-tuning",
+      "aliases": [
+        "fine tuning",
+        "finetuning"
+      ],
+      "category": "ai",
+      "definition_short": "Додаткове навчання готової моделі на невеликому спеціалізованому наборі даних для певного завдання.",
+      "uk_gloss": "донавчання",
+      "required_context": [
+        "\\bmodels?\\b",
+        "\\bdata\\w*\\b",
+        "\\btrain\\w*\\b",
+        "\\bLLMs?\\b",
+        "\\bGPT\\b",
+        "\\bLoRA\\b",
+        "\\bprompt\\w*\\b",
+        "\\bneural\\b"
+      ]
+    },
+    {
+      "term_id": "term_prompt_engineering",
+      "canonical_term": "prompt engineering",
+      "category": "ai",
+      "definition_short": "Добір і уточнення інструкцій для мовної моделі, щоб вона давала точніші та стабільніші відповіді.",
+      "uk_gloss": "складання промптів"
+    },
+    {
+      "term_id": "term_prompt_injection",
+      "canonical_term": "prompt injection",
+      "aliases": [
+        "prompt injections"
+      ],
+      "category": "ai",
+      "definition_short": "Атака, за якої в текст для мовної моделі приховують інструкції, щоб вона порушила задані їй правила.",
+      "uk_gloss": "ін'єкція промпту"
+    },
+    {
+      "term_id": "term_rag",
+      "canonical_term": "RAG",
+      "aliases": [
+        "retrieval-augmented generation",
+        "retrieval augmented generation"
+      ],
+      "category": "ai",
+      "definition_short": "Підхід, за якого система спершу знаходить потрібні документи, а мовна модель відповідає на їхній основі.",
+      "uk_gloss": "генерація з пошуком у документах",
+      "required_context": [
+        "\\bretriev\\w*\\b",
+        "\\bLLMs?\\b",
+        "\\bdocuments?\\b",
+        "\\bvectors?\\b",
+        "\\bmodels?\\b",
+        "\\bembeddings?\\b",
+        "\\bpipelines?\\b",
+        "\\bknowledge\\b",
+        "\\bAI\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_hallucination",
+      "canonical_term": "hallucination",
+      "aliases": [
+        "hallucinations"
+      ],
+      "category": "ai",
+      "definition_short": "Правдоподібна, але хибна або вигадана відповідь мовної моделі, подана як факт.",
+      "uk_gloss": "галюцинація моделі",
+      "required_context": [
+        "\\bmodels?\\b",
+        "\\bLLMs?\\b",
+        "\\b(?:Chat)?GPT\\b",
+        "\\bAI\\b",
+        "\\bRAG\\b",
+        "\\bchatbots?\\b",
+        "\\bprompts?\\b"
+      ]
+    },
+    {
+      "term_id": "term_inference",
+      "canonical_term": "inference",
+      "category": "ai",
+      "definition_short": "Робота вже навченої моделі: вона отримує нові дані й видає результат. Відбувається після навчання.",
+      "uk_gloss": "застосування моделі",
+      "required_context": [
+        "\\bmodels?\\b",
+        "\\bGPUs?\\b",
+        "\\btraining\\b",
+        "\\bneural\\b",
+        "\\bLLMs?\\b",
+        "\\btokens?\\b",
+        "\\bAI\\b",
+        "\\blatency\\b",
+        "\\bCPUs?\\b",
+        "\\bbatch\\w*\\b"
+      ],
+      "negative_context": [
+        "\\b(?:statistical|causal|bayesian|logical)\\s+inference\\b"
+      ]
+    },
+    {
+      "term_id": "term_overfitting",
+      "canonical_term": "overfitting",
+      "category": "ai",
+      "definition_short": "Стан, коли модель запам'ятала навчальні дані разом із випадковим шумом і погано працює з новими.",
+      "uk_gloss": "перенавчання"
+    },
+    {
+      "term_id": "term_gradient_descent",
+      "canonical_term": "gradient descent",
+      "category": "ai",
+      "definition_short": "Метод оптимізації, що крок за кроком змінює параметри в напрямку, де функція втрат зменшується найшвидше.",
+      "uk_gloss": "градієнтний спуск"
+    },
+    {
+      "term_id": "term_backpropagation",
+      "canonical_term": "backpropagation",
+      "aliases": [
+        "back propagation",
+        "back-propagation",
+        "backprop"
+      ],
+      "category": "ai",
+      "definition_short": "Алгоритм навчання нейромереж: обчислює, як кожна вага вплинула на помилку, рухаючись від виходу до входу.",
+      "uk_gloss": "зворотне поширення помилки"
+    },
+    {
+      "term_id": "term_reinforcement_learning",
+      "canonical_term": "reinforcement learning",
+      "category": "ai",
+      "definition_short": "Навчання через спроби: програма діє в середовищі й отримує винагороди або штрафи за свої дії.",
+      "uk_gloss": "навчання з підкріпленням"
+    },
+    {
+      "term_id": "term_supervised_learning",
+      "canonical_term": "supervised learning",
+      "category": "ai",
+      "definition_short": "Навчання на прикладах, для яких уже відома правильна відповідь, наприклад на зображеннях із підписами.",
+      "uk_gloss": "навчання з учителем"
+    },
+    {
+      "term_id": "term_unsupervised_learning",
+      "canonical_term": "unsupervised learning",
+      "category": "ai",
+      "definition_short": "Навчання на даних без готових відповідей: алгоритм сам шукає групи, структуру чи закономірності.",
+      "uk_gloss": "навчання без учителя"
+    },
+    {
+      "term_id": "term_computer_vision",
+      "canonical_term": "computer vision",
+      "category": "ai",
+      "definition_short": "Галузь ШІ, що навчає програми розпізнавати об'єкти, текст і рухи на зображеннях та відео.",
+      "uk_gloss": "комп'ютерний зір"
+    },
+    {
+      "term_id": "term_nlp",
+      "canonical_term": "NLP",
+      "aliases": [
+        "natural language processing"
+      ],
+      "category": "ai",
+      "definition_short": "Галузь, що навчає комп'ютер працювати з людською мовою: аналізувати, перекладати й створювати тексти.",
+      "uk_gloss": "обробка природної мови",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_cuda",
+      "canonical_term": "CUDA",
+      "category": "ai",
+      "definition_short": "Платформа NVIDIA для обчислень загального призначення на її відеокартах. Широко вживана в навчанні ШІ.",
+      "uk_gloss": "CUDA",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_pytorch",
+      "canonical_term": "PyTorch",
+      "aliases": [
+        "Pi Torch"
+      ],
+      "category": "ai",
+      "definition_short": "Бібліотека з відкритим кодом для створення й навчання нейромереж мовою Python, започаткована в Meta.",
+      "uk_gloss": "PyTorch",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_tensorflow",
+      "canonical_term": "TensorFlow",
+      "aliases": [
+        "Tensor Flow"
+      ],
+      "category": "ai",
+      "definition_short": "Платформа машинного навчання з відкритим кодом від Google для створення й запуску моделей.",
+      "uk_gloss": "TensorFlow",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_hugging_face",
+      "canonical_term": "Hugging Face",
+      "aliases": [
+        "HuggingFace"
+      ],
+      "category": "ai",
+      "definition_short": "Платформа, де публікують і завантажують відкриті моделі ШІ та набори даних, а також бібліотеки для них.",
+      "uk_gloss": "Hugging Face",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_vector_database",
+      "canonical_term": "vector database",
+      "aliases": [
+        "vector databases"
+      ],
+      "category": "ai",
+      "definition_short": "База, що зберігає векторні подання об'єктів і швидко знаходить найближчі, тобто схожі за змістом.",
+      "uk_gloss": "векторна база даних"
+    },
+    {
+      "term_id": "term_loss_function",
+      "canonical_term": "loss function",
+      "aliases": [
+        "loss functions"
+      ],
+      "category": "ai",
+      "definition_short": "Функція, що числом показує, наскільки відповіді моделі відрізняються від правильних. Навчання її зменшує.",
+      "uk_gloss": "функція втрат"
+    },
+    {
+      "term_id": "term_learning_rate",
+      "canonical_term": "learning rate",
+      "aliases": [
+        "learning rates"
+      ],
+      "category": "ai",
+      "definition_short": "Параметр, що визначає, наскільки сильно змінюються ваги моделі на кожному кроці навчання.",
+      "uk_gloss": "темп навчання"
+    },
+    {
+      "term_id": "term_diffusion_model",
+      "canonical_term": "diffusion model",
+      "aliases": [
+        "diffusion models"
+      ],
+      "category": "ai",
+      "definition_short": "Модель, що створює зображення, поступово прибираючи шум. На цьому принципі працює Stable Diffusion.",
+      "uk_gloss": "дифузійна модель"
+    },
+    {
+      "term_id": "term_quantization",
+      "canonical_term": "quantization",
+      "aliases": [
+        "quantisation"
+      ],
+      "category": "ai",
+      "definition_short": "Зберігання ваг моделі числами меншої точності, щоб вона займала менше пам'яті та працювала швидше.",
+      "uk_gloss": "квантування",
+      "required_context": [
+        "\\bmodels?\\b",
+        "\\bweights?\\b",
+        "\\bbits?\\b",
+        "\\bprecision\\b",
+        "\\bint8\\b",
+        "\\bLLMs?\\b",
+        "\\bneural\\b",
+        "\\bmemory\\b"
+      ]
+    },
+    {
+      "term_id": "term_context_window",
+      "canonical_term": "context window",
+      "aliases": [
+        "context windows"
+      ],
+      "category": "ai",
+      "definition_short": "Найбільша кількість токенів, які мовна модель може врахувати за один раз, разом із запитом і відповіддю.",
+      "uk_gloss": "контекстне вікно"
+    },
+    {
+      "term_id": "term_ai_agent",
+      "canonical_term": "AI agent",
+      "aliases": [
+        "AI agents"
+      ],
+      "category": "ai",
+      "definition_short": "Програма на основі мовної моделі, що сама планує кроки й користується інструментами, щоб виконати завдання.",
+      "uk_gloss": "ШІ-агент"
+    },
+    {
+      "term_id": "term_mcp",
+      "canonical_term": "MCP",
+      "aliases": [
+        "Model Context Protocol"
+      ],
+      "category": "ai",
+      "definition_short": "Model Context Protocol: відкритий протокол, яким програми з ШІ під'єднуються до зовнішніх даних та інструментів.",
+      "uk_gloss": "MCP",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_batch_size",
+      "canonical_term": "batch size",
+      "aliases": [
+        "batch sizes"
+      ],
+      "category": "ai",
+      "definition_short": "Кількість прикладів, які модель обробляє за один крок навчання, перш ніж оновити ваги.",
+      "uk_gloss": "розмір пакета"
+    },
+    {
+      "term_id": "term_generative_ai",
+      "canonical_term": "generative AI",
+      "aliases": [
+        "gen AI"
+      ],
+      "category": "ai",
+      "definition_short": "ШІ, що створює новий вміст, наприклад текст, зображення, музику або код, на основі навчальних даних.",
+      "uk_gloss": "генеративний ШІ"
+    },
+    {
+      "term_id": "term_gpt",
+      "canonical_term": "GPT",
+      "aliases": [
+        "GPTs"
+      ],
+      "category": "ai",
+      "definition_short": "Generative Pre-trained Transformer: тип мовних моделей на архітектурі трансформера, відомий за моделями OpenAI.",
+      "uk_gloss": "GPT",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_api",
+      "canonical_term": "API",
+      "aliases": [
+        "APIs",
+        "application programming interface"
+      ],
+      "category": "programming",
+      "definition_short": "Набір правил і команд, через які одна програма користується можливостями іншої.",
+      "uk_gloss": "прикладний програмний інтерфейс",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_sdk",
+      "canonical_term": "SDK",
+      "aliases": [
+        "SDKs",
+        "software development kit"
+      ],
+      "category": "programming",
+      "definition_short": "Набір бібліотек, інструментів і документації для створення програм під певну платформу чи сервіс.",
+      "uk_gloss": "набір засобів розробки",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ide",
+      "canonical_term": "IDE",
+      "aliases": [
+        "IDEs",
+        "integrated development environment"
+      ],
+      "category": "programming",
+      "definition_short": "Програма, що об'єднує редактор коду, налагоджувач і засоби збірки, наприклад IntelliJ IDEA чи Visual Studio.",
+      "uk_gloss": "середовище розробки",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_cli",
+      "canonical_term": "CLI",
+      "aliases": [
+        "CLIs",
+        "command-line interface",
+        "command line interface"
+      ],
+      "category": "programming",
+      "definition_short": "Керування програмою за допомогою текстових команд у терміналі, без вікон і кнопок.",
+      "uk_gloss": "інтерфейс командного рядка",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_gui",
+      "canonical_term": "GUI",
+      "aliases": [
+        "GUIs",
+        "graphical user interface"
+      ],
+      "category": "programming",
+      "definition_short": "Керування програмою через вікна, кнопки й меню, а не текстовими командами.",
+      "uk_gloss": "графічний інтерфейс",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_framework",
+      "canonical_term": "framework",
+      "aliases": [
+        "frameworks"
+      ],
+      "category": "programming",
+      "definition_short": "Готова основа програми: задає її структуру та дає типові компоненти, а розробник додає власну логіку.",
+      "uk_gloss": "фреймворк",
+      "required_context": [
+        "\\bweb\\b",
+        "\\bapps?\\b",
+        "\\bapplications?\\b",
+        "\\bjava\\s*script\\b",
+        "\\btypescript\\b",
+        "\\bpython\\b",
+        "\\bjava\\b",
+        "\\breact\\b",
+        "\\bangular\\b",
+        "\\bvue\\b",
+        "\\bdjango\\b",
+        "\\blibrar(?:y|ies)\\b",
+        "\\bcod(?:e|ing)\\b",
+        "\\b(?:front|back)[- ]?end\\b",
+        "\\btesting\\b",
+        "\\bUI\\b",
+        "\\bsoftware\\b",
+        "\\bprogramming\\b",
+        "\\bopen[- ]source\\b"
+      ],
+      "negative_context": [
+        "\\b(?:legal|regulatory|policy|conceptual|theoretical)\\s+frameworks?\\b"
+      ]
+    },
+    {
+      "term_id": "term_compiler",
+      "canonical_term": "compiler",
+      "aliases": [
+        "compilers"
+      ],
+      "category": "programming",
+      "definition_short": "Програма, що перетворює вихідний код на машинний або проміжний код, зазвичай ще до запуску.",
+      "uk_gloss": "компілятор"
+    },
+    {
+      "term_id": "term_jit",
+      "canonical_term": "JIT",
+      "aliases": [
+        "JIT compiler",
+        "JIT compilation",
+        "just-in-time compilation",
+        "just in time compilation",
+        "just-in-time compiler"
+      ],
+      "category": "programming",
+      "definition_short": "Компіляція в машинний код під час роботи програми, зазвичай лише тих частин, що виконуються найчастіше.",
+      "uk_gloss": "компіляція під час виконання",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_jvm",
+      "canonical_term": "JVM",
+      "aliases": [
+        "JVMs",
+        "Java virtual machine"
+      ],
+      "category": "programming",
+      "definition_short": "Віртуальна машина, що виконує байт-код Java, Kotlin та інших мов однаково на різних операційних системах.",
+      "uk_gloss": "віртуальна машина Java",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_debugger",
+      "canonical_term": "debugger",
+      "aliases": [
+        "debuggers"
+      ],
+      "category": "programming",
+      "definition_short": "Інструмент, що зупиняє програму в потрібному місці й показує значення змінних та порядок викликів.",
+      "uk_gloss": "налагоджувач"
+    },
+    {
+      "term_id": "term_breakpoint",
+      "canonical_term": "breakpoint",
+      "aliases": [
+        "breakpoints"
+      ],
+      "category": "programming",
+      "definition_short": "Позначка в коді, на якій налагоджувач призупиняє програму, щоб можна було перевірити її стан.",
+      "uk_gloss": "точка зупину"
+    },
+    {
+      "term_id": "term_heap",
+      "canonical_term": "heap",
+      "aliases": [
+        "heaps"
+      ],
+      "category": "programming",
+      "definition_short": "Область пам'яті, де програма розміщує дані під час роботи, коли їхній розмір чи час життя наперед невідомі.",
+      "uk_gloss": "купа",
+      "required_context": [
+        "\\bgarbage\\s+collect\\w*\\b",
+        "\\bout[- ]of[- ]bounds\\b",
+        "\\bleaks?\\b",
+        "\\bmemory\\b",
+        "\\ballocat\\w*\\b",
+        "\\bstacks?\\b",
+        "\\bobjects?\\b",
+        "\\bgarbage\\b",
+        "\\boverflows?\\b",
+        "\\bcorrupt\\w*\\b",
+        "\\bpointers?\\b",
+        "\\bkernel\\b",
+        "\\bspray\\w*\\b",
+        "\\bexploit\\w*\\b",
+        "\\bfreed\\b"
+      ],
+      "negative_context": [
+        "\\b(?:scrap|garbage|trash|compost)\\s+heaps?\\b"
+      ]
+    },
+    {
+      "term_id": "term_call_stack",
+      "canonical_term": "call stack",
+      "aliases": [
+        "call stacks"
+      ],
+      "category": "programming",
+      "definition_short": "Область пам'яті, де програма запам'ятовує, які функції виконуються і куди повернутися після кожної.",
+      "uk_gloss": "стек викликів"
+    },
+    {
+      "term_id": "term_recursion",
+      "canonical_term": "recursion",
+      "category": "programming",
+      "definition_short": "Прийом, коли функція викликає саму себе для меншої частини задачі, доки не дійде до простого випадку.",
+      "uk_gloss": "рекурсія"
+    },
+    {
+      "term_id": "term_lambda_function",
+      "canonical_term": "lambda function",
+      "aliases": [
+        "lambda functions",
+        "lambda expression",
+        "lambda expressions"
+      ],
+      "category": "programming",
+      "definition_short": "Функція без імені, оголошена там, де потрібна. В AWS Lambda так називають код, що запускається на подію.",
+      "uk_gloss": "анонімна функція"
+    },
+    {
+      "term_id": "term_higher_order_function",
+      "canonical_term": "higher-order function",
+      "aliases": [
+        "higher-order functions",
+        "higher order function",
+        "higher order functions"
+      ],
+      "category": "programming",
+      "definition_short": "Функція, що приймає іншу функцію як аргумент або повертає її як результат.",
+      "uk_gloss": "функція вищого порядку"
+    },
+    {
+      "term_id": "term_pure_function",
+      "canonical_term": "pure function",
+      "aliases": [
+        "pure functions"
+      ],
+      "category": "programming",
+      "definition_short": "Функція, результат якої залежить лише від аргументів, а виклик нічого не змінює поза нею.",
+      "uk_gloss": "чиста функція"
+    },
+    {
+      "term_id": "term_side_effect",
+      "canonical_term": "side effect",
+      "aliases": [
+        "side effects"
+      ],
+      "category": "programming",
+      "definition_short": "Будь-яка зміна поза функцією, яку спричиняє її виклик: запис у файл, оновлення змінної, вивід на екран.",
+      "uk_gloss": "побічний ефект",
+      "required_context": [
+        "\\bfunctions?\\b",
+        "\\bpure\\b",
+        "\\breact\\b",
+        "\\bstate\\b",
+        "\\bcode\\b",
+        "\\brender\\w*\\b",
+        "\\bcompilers?\\b",
+        "\\bfunctional\\b",
+        "\\bhooks?\\b",
+        "\\bmethods?\\b"
+      ]
+    },
+    {
+      "term_id": "term_immutable",
+      "canonical_term": "immutable",
+      "category": "programming",
+      "definition_short": "Про об'єкт, який не можна змінити після створення. Замість зміни створюють новий.",
+      "uk_gloss": "незмінний"
+    },
+    {
+      "term_id": "term_immutability",
+      "canonical_term": "immutability",
+      "category": "programming",
+      "definition_short": "Властивість даних не змінюватися після створення. Спрощує паралельний код і пошук помилок.",
+      "uk_gloss": "незмінність"
+    },
+    {
+      "term_id": "term_polymorphism",
+      "canonical_term": "polymorphism",
+      "category": "programming",
+      "definition_short": "Здатність коду однаково працювати з об'єктами різних типів, кожен з яких виконує дію по-своєму.",
+      "uk_gloss": "поліморфізм",
+      "negative_context": [
+        "\\b(?:genetic|nucleotide|gene)\\s+polymorphism\\b"
+      ]
+    },
+    {
+      "term_id": "term_encapsulation",
+      "canonical_term": "encapsulation",
+      "category": "programming",
+      "definition_short": "Приховування внутрішнього стану об'єкта за набором методів, щоб інший код не змінював його напряму.",
+      "uk_gloss": "інкапсуляція"
+    },
+    {
+      "term_id": "term_design_pattern",
+      "canonical_term": "design pattern",
+      "aliases": [
+        "design patterns"
+      ],
+      "category": "programming",
+      "definition_short": "Перевірений спосіб розв'язати типову задачу в будові програми, який пристосовують до свого коду.",
+      "uk_gloss": "шаблон проєктування"
+    },
+    {
+      "term_id": "term_observer_pattern",
+      "canonical_term": "observer pattern",
+      "category": "programming",
+      "definition_short": "Шаблон проєктування, за якого об'єкт сповіщає всіх підписників про зміну свого стану.",
+      "uk_gloss": "шаблон «Спостерігач»"
+    },
+    {
+      "term_id": "term_factory_pattern",
+      "canonical_term": "factory pattern",
+      "aliases": [
+        "factory method pattern"
+      ],
+      "category": "programming",
+      "definition_short": "Шаблон проєктування, за якого створення об'єктів доручають окремому методу чи класу.",
+      "uk_gloss": "шаблон «Фабрика»"
+    },
+    {
+      "term_id": "term_solid_principles",
+      "canonical_term": "SOLID principles",
+      "category": "programming",
+      "definition_short": "П'ять принципів об'єктно-орієнтованого проєктування, що роблять код гнучким і простішим у супроводі.",
+      "uk_gloss": "принципи SOLID",
+      "required_context": [
+        "\\bobjects?\\b",
+        "\\bcode\\b",
+        "\\bclass\\w*\\b",
+        "\\bdesign\\b",
+        "\\bsoftware\\b",
+        "\\boriented\\b",
+        "\\bOOP\\b"
+      ]
+    },
+    {
+      "term_id": "term_technical_debt",
+      "canonical_term": "technical debt",
+      "aliases": [
+        "tech debt"
+      ],
+      "category": "programming",
+      "definition_short": "Наслідки швидких, але недосконалих рішень у коді: кожна наступна зміна забирає дедалі більше часу.",
+      "uk_gloss": "технічний борг"
+    },
+    {
+      "term_id": "term_legacy_code",
+      "canonical_term": "legacy code",
+      "category": "programming",
+      "definition_short": "Старий код, який і далі працює, але важко змінюється: бракує тестів, документації або його авторів.",
+      "uk_gloss": "успадкований код"
+    },
+    {
+      "term_id": "term_edge_case",
+      "canonical_term": "edge case",
+      "aliases": [
+        "edge cases"
+      ],
+      "category": "programming",
+      "definition_short": "Рідкісна ситуація на межі допустимих умов, наприклад порожній список, яку легко не врахувати в коді.",
+      "uk_gloss": "граничний випадок"
+    },
+    {
+      "term_id": "term_regex",
+      "canonical_term": "regex",
+      "aliases": [
+        "regexes",
+        "regular expression",
+        "regular expressions"
+      ],
+      "category": "programming",
+      "definition_short": "Шаблон, що описує набір рядків. Ним шукають, перевіряють і замінюють текст.",
+      "uk_gloss": "регулярний вираз"
+    },
+    {
+      "term_id": "term_syntactic_sugar",
+      "canonical_term": "syntactic sugar",
+      "category": "programming",
+      "definition_short": "Зручніший запис того, що мовою вже можна виразити інакше. Нових можливостей не додає.",
+      "uk_gloss": "синтаксичний цукор"
+    },
+    {
+      "term_id": "term_duck_typing",
+      "canonical_term": "duck typing",
+      "category": "programming",
+      "definition_short": "Підхід, за якого важливий не клас об'єкта, а наявність у нього потрібних методів і властивостей.",
+      "uk_gloss": "качина типізація"
+    },
+    {
+      "term_id": "term_static_typing",
+      "canonical_term": "static typing",
+      "category": "programming",
+      "definition_short": "Перевірка типів до запуску програми, зазвичай під час компіляції, щоб частину помилок знайти завчасно.",
+      "uk_gloss": "статична типізація"
+    },
+    {
+      "term_id": "term_dynamic_typing",
+      "canonical_term": "dynamic typing",
+      "category": "programming",
+      "definition_short": "Перевірка типів під час виконання. Тип належить значенню, тож змінна може зберігати дані різних типів.",
+      "uk_gloss": "динамічна типізація"
+    },
+    {
+      "term_id": "term_generics",
+      "canonical_term": "generics",
+      "category": "programming",
+      "definition_short": "Можливість писати класи й функції, що працюють з різними типами, зі збереженням перевірки типів.",
+      "uk_gloss": "узагальнені типи",
+      "required_context": [
+        "\\bcompilers?\\b",
+        "\\btypes?\\b",
+        "\\bjava\\b",
+        "\\btypescript\\b",
+        "\\bgo(?:lang)?\\b",
+        "\\brust\\b",
+        "\\bC#",
+        "\\bclass\\w*\\b",
+        "\\bfunctions?\\b",
+        "\\bcode\\b"
+      ]
+    },
+    {
+      "term_id": "term_enum",
+      "canonical_term": "enum",
+      "aliases": [
+        "enums"
+      ],
+      "category": "programming",
+      "definition_short": "Тип, змінна якого може мати лише одне значення з наперед заданого переліку, наприклад дні тижня.",
+      "uk_gloss": "перелічуваний тип"
+    },
+    {
+      "term_id": "term_decorator",
+      "canonical_term": "decorator",
+      "aliases": [
+        "decorators"
+      ],
+      "category": "programming",
+      "definition_short": "Обгортка, що додає функції чи об'єкту нову поведінку без зміни їхнього коду.",
+      "uk_gloss": "декоратор",
+      "required_context": [
+        "\\bpython\\b",
+        "\\bfunctions?\\b",
+        "\\bclass(?:es)?\\b",
+        "\\bpatterns?\\b",
+        "\\btypescript\\b",
+        "\\bmethods?\\b",
+        "\\bangular\\b",
+        "\\bwrap\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_iterator",
+      "canonical_term": "iterator",
+      "aliases": [
+        "iterators"
+      ],
+      "category": "programming",
+      "definition_short": "Об'єкт, що по черзі видає елементи колекції, не розкриваючи, як вона влаштована.",
+      "uk_gloss": "ітератор"
+    },
+    {
+      "term_id": "term_binary_search",
+      "canonical_term": "binary search",
+      "category": "programming",
+      "definition_short": "Пошук у впорядкованому масиві, який на кожному кроці відкидає половину елементів, що лишилися.",
+      "uk_gloss": "двійковий пошук"
+    },
+    {
+      "term_id": "term_binary_search_tree",
+      "canonical_term": "binary search tree",
+      "aliases": [
+        "binary search trees"
+      ],
+      "category": "programming",
+      "definition_short": "Дерево, де ключі ліворуч від вузла менші за його ключ, а праворуч більші. Це пришвидшує пошук.",
+      "uk_gloss": "двійкове дерево пошуку"
+    },
+    {
+      "term_id": "term_binary_tree",
+      "canonical_term": "binary tree",
+      "aliases": [
+        "binary trees"
+      ],
+      "category": "programming",
+      "definition_short": "Структура даних, у якій кожен вузол має щонайбільше два дочірні вузли.",
+      "uk_gloss": "двійкове дерево"
+    },
+    {
+      "term_id": "term_hash_function",
+      "canonical_term": "hash function",
+      "aliases": [
+        "hash functions"
+      ],
+      "category": "programming",
+      "definition_short": "Функція, що перетворює дані будь-якого розміру на значення сталої довжини: для таблиць чи перевірки цілісності.",
+      "uk_gloss": "хеш-функція"
+    },
+    {
+      "term_id": "term_priority_queue",
+      "canonical_term": "priority queue",
+      "aliases": [
+        "priority queues"
+      ],
+      "category": "programming",
+      "definition_short": "Черга, з якої першим дістають не найдавніший елемент, а той, що має найвищий пріоритет.",
+      "uk_gloss": "черга з пріоритетом"
+    },
+    {
+      "term_id": "term_dynamic_programming",
+      "canonical_term": "dynamic programming",
+      "category": "programming",
+      "definition_short": "Метод, що ділить задачу на менші, які перетинаються, розв'язує кожну один раз і зберігає результат.",
+      "uk_gloss": "динамічне програмування"
+    },
+    {
+      "term_id": "term_breadth_first_search",
+      "canonical_term": "breadth-first search",
+      "aliases": [
+        "breadth first search",
+        "BFS"
+      ],
+      "category": "programming",
+      "definition_short": "Обхід графа рівнями: спершу всі сусіди початкової вершини, потім сусіди цих сусідів.",
+      "uk_gloss": "пошук у ширину"
+    },
+    {
+      "term_id": "term_depth_first_search",
+      "canonical_term": "depth-first search",
+      "aliases": [
+        "depth first search",
+        "DFS"
+      ],
+      "category": "programming",
+      "definition_short": "Обхід графа, що йде однією гілкою до кінця, а потім повертається й пробує наступну.",
+      "uk_gloss": "пошук у глибину"
+    },
+    {
+      "term_id": "term_time_complexity",
+      "canonical_term": "time complexity",
+      "category": "programming",
+      "definition_short": "Оцінка того, як кількість кроків алгоритму зростає зі збільшенням обсягу вхідних даних.",
+      "uk_gloss": "часова складність"
+    },
+    {
+      "term_id": "term_greedy_algorithm",
+      "canonical_term": "greedy algorithm",
+      "aliases": [
+        "greedy algorithms"
+      ],
+      "category": "programming",
+      "definition_short": "Алгоритм, що щокроку бере найкращий на цей момент варіант. Найкращий загальний результат не гарантовано.",
+      "uk_gloss": "жадібний алгоритм"
+    },
+    {
+      "term_id": "term_unicode",
+      "canonical_term": "Unicode",
+      "category": "programming",
+      "definition_short": "Стандарт, що присвоює унікальний номер символам майже всіх писемностей світу.",
+      "uk_gloss": "Unicode",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_utf_8",
+      "canonical_term": "UTF-8",
+      "aliases": [
+        "UTF 8",
+        "UTF8"
+      ],
+      "category": "programming",
+      "definition_short": "Кодування Unicode, у якому символ займає від 1 до 4 байтів. Найпоширеніше в інтернеті.",
+      "uk_gloss": "UTF-8",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_serialization",
+      "canonical_term": "serialization",
+      "aliases": [
+        "serialisation"
+      ],
+      "category": "programming",
+      "definition_short": "Перетворення об'єкта з пам'яті на послідовність байтів або текст, щоб зберегти чи передати його.",
+      "uk_gloss": "серіалізація"
+    },
+    {
+      "term_id": "term_breaking_change",
+      "canonical_term": "breaking change",
+      "aliases": [
+        "breaking changes"
+      ],
+      "category": "programming",
+      "definition_short": "Зміна в бібліотеці чи API, після якої код, що від них залежить, перестає працювати без правок.",
+      "uk_gloss": "несумісна зміна"
+    },
+    {
+      "term_id": "term_semantic_versioning",
+      "canonical_term": "semantic versioning",
+      "aliases": [
+        "semver"
+      ],
+      "category": "programming",
+      "definition_short": "Нумерація версій: перше число для несумісних змін, друге для нових функцій, третє для виправлень.",
+      "uk_gloss": "семантичне версіювання"
+    },
+    {
+      "term_id": "term_package_manager",
+      "canonical_term": "package manager",
+      "aliases": [
+        "package managers"
+      ],
+      "category": "programming",
+      "definition_short": "Інструмент, що встановлює та оновлює бібліотеки й програми разом з їхніми залежностями, наприклад npm чи apt.",
+      "uk_gloss": "менеджер пакетів"
+    },
+    {
+      "term_id": "term_npm",
+      "canonical_term": "npm",
+      "category": "programming",
+      "definition_short": "Менеджер пакетів для Node.js і найбільший реєстр бібліотек JavaScript.",
+      "uk_gloss": "npm",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_open_source",
+      "canonical_term": "open source",
+      "aliases": [
+        "open-source"
+      ],
+      "category": "programming",
+      "definition_short": "Про програму, код якої кожен може переглядати, змінювати й поширювати на умовах її ліцензії.",
+      "uk_gloss": "відкритий код"
+    },
+    {
+      "term_id": "term_code_smell",
+      "canonical_term": "code smell",
+      "aliases": [
+        "code smells"
+      ],
+      "category": "programming",
+      "definition_short": "Ознака в коді, що натякає на глибшу проблему, хоча він ще працює: дублювання, завеликі функції.",
+      "uk_gloss": "«запах» коду"
+    },
+    {
+      "term_id": "term_bug",
+      "canonical_term": "bug",
+      "aliases": [
+        "bugs"
+      ],
+      "category": "programming",
+      "definition_short": "Помилка в коді, через яку програма працює не так, як задумано.",
+      "uk_gloss": "помилка в програмі",
+      "required_context": [
+        "\\bfix\\w*\\b",
+        "\\breport\\w*\\b",
+        "\\bcode\\b",
+        "\\bsoftware\\b",
+        "\\bkernel\\b",
+        "\\bsecurity\\b",
+        "\\bcrash\\w*\\b",
+        "\\breproduc\\w*\\b",
+        "\\btrack\\w*\\b",
+        "\\bdebug\\w*\\b",
+        "\\bprograms?\\b",
+        "\\bexploit\\w*\\b",
+        "\\bcritical\\b",
+        "\\btest(?:s|ing)?\\b"
+      ],
+      "negative_context": [
+        "\\bbed\\s+bugs?\\b"
+      ]
+    },
+    {
+      "term_id": "term_concurrency",
+      "canonical_term": "concurrency",
+      "category": "concurrency",
+      "definition_short": "Здатність програми вести кілька завдань упереміш за той самий час, навіть на одному ядрі процесора.",
+      "uk_gloss": "одночасність"
+    },
+    {
+      "term_id": "term_parallelism",
+      "canonical_term": "parallelism",
+      "category": "concurrency",
+      "definition_short": "Одночасне виконання кількох обчислень на різних ядрах чи машинах, щоб швидше отримати результат.",
+      "uk_gloss": "паралелізм"
+    },
+    {
+      "term_id": "term_multithreading",
+      "canonical_term": "multithreading",
+      "aliases": [
+        "multi-threading",
+        "multi threading"
+      ],
+      "category": "concurrency",
+      "definition_short": "Виконання кількох потоків у межах одного процесу зі спільною пам'яттю.",
+      "uk_gloss": "багатопотоковість"
+    },
+    {
+      "term_id": "term_critical_section",
+      "canonical_term": "critical section",
+      "aliases": [
+        "critical sections"
+      ],
+      "category": "concurrency",
+      "definition_short": "Ділянка коду, яку в кожен момент може виконувати лише один потік, бо вона працює зі спільним ресурсом.",
+      "uk_gloss": "критична секція"
+    },
+    {
+      "term_id": "term_atomic_operation",
+      "canonical_term": "atomic operation",
+      "aliases": [
+        "atomic operations"
+      ],
+      "category": "concurrency",
+      "definition_short": "Операція, яку інші потоки бачать або повністю виконаною, або ще не розпочатою, без проміжного стану.",
+      "uk_gloss": "атомарна операція"
+    },
+    {
+      "term_id": "term_context_switch",
+      "canonical_term": "context switch",
+      "aliases": [
+        "context switches",
+        "context switching"
+      ],
+      "category": "concurrency",
+      "definition_short": "Перехід процесора від одного потоку до іншого зі збереженням стану. Часті перемикання сповільнюють роботу.",
+      "uk_gloss": "перемикання контексту"
+    },
+    {
+      "term_id": "term_actor_model",
+      "canonical_term": "actor model",
+      "category": "concurrency",
+      "definition_short": "Модель паралельних обчислень: незалежні актори не мають спільної пам'яті й обмінюються лише повідомленнями.",
+      "uk_gloss": "модель акторів"
+    },
+    {
+      "term_id": "term_acid",
+      "canonical_term": "ACID",
+      "category": "databases",
+      "definition_short": "Чотири гарантії транзакцій: атомарність, узгодженість, ізольованість і збереженість змін після завершення.",
+      "uk_gloss": "гарантії транзакцій",
+      "required_context": [
+        "\\btransact\\w*\\b",
+        "\\bdatabases?\\b",
+        "\\bcomplian\\w*\\b",
+        "\\bguarantees?\\b",
+        "\\bSQL\\b",
+        "\\bconsisten\\w*\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_sqlite",
+      "canonical_term": "SQLite",
+      "aliases": [
+        "SQL Lite"
+      ],
+      "category": "databases",
+      "definition_short": "Вбудована реляційна база даних: зберігає все в одному файлі й працює без окремого сервера.",
+      "uk_gloss": "SQLite",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_elasticsearch",
+      "canonical_term": "Elasticsearch",
+      "aliases": [
+        "Elastic Search"
+      ],
+      "category": "databases",
+      "definition_short": "Розподілений рушій для пошуку й аналізу даних. Часто вживаний для пошуку за текстом та журналів.",
+      "uk_gloss": "Elasticsearch",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_cassandra",
+      "canonical_term": "Cassandra",
+      "category": "databases",
+      "definition_short": "Розподілена база даних NoSQL від Apache, розрахована на великі обсяги записів на багатьох серверах.",
+      "uk_gloss": "Cassandra",
+      "required_context": [
+        "\\bdatabases?\\b",
+        "\\bapache\\b",
+        "\\bclusters?\\b",
+        "\\bnodes?\\b",
+        "\\bnosql\\b",
+        "\\bdynamo\\w*\\b",
+        "\\bkafka\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_dynamodb",
+      "canonical_term": "DynamoDB",
+      "aliases": [
+        "Dynamo DB"
+      ],
+      "category": "databases",
+      "definition_short": "Керована база даних NoSQL у хмарі AWS, що зберігає пари «ключ — значення» та документи.",
+      "uk_gloss": "DynamoDB",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_materialized_view",
+      "canonical_term": "materialized view",
+      "aliases": [
+        "materialized views",
+        "materialised view",
+        "materialised views"
+      ],
+      "category": "databases",
+      "definition_short": "Запит, результат якого база зберігає як таблицю, щоб не обчислювати щоразу. Його треба оновлювати.",
+      "uk_gloss": "матеріалізоване подання"
+    },
+    {
+      "term_id": "term_stored_procedure",
+      "canonical_term": "stored procedure",
+      "aliases": [
+        "stored procedures"
+      ],
+      "category": "databases",
+      "definition_short": "Підпрограма, що зберігається в самій базі даних і виконується на її сервері.",
+      "uk_gloss": "збережена процедура"
+    },
+    {
+      "term_id": "term_isolation_level",
+      "canonical_term": "isolation level",
+      "aliases": [
+        "isolation levels"
+      ],
+      "category": "databases",
+      "definition_short": "Налаштування, що визначає, які зміни паралельних транзакцій може бачити поточна.",
+      "uk_gloss": "рівень ізоляції"
+    },
+    {
+      "term_id": "term_optimistic_locking",
+      "canonical_term": "optimistic locking",
+      "category": "databases",
+      "definition_short": "Рядок не блокують, а перед записом перевіряють, чи не змінив його тим часом хтось інший.",
+      "uk_gloss": "оптимістичне блокування"
+    },
+    {
+      "term_id": "term_pessimistic_locking",
+      "canonical_term": "pessimistic locking",
+      "category": "databases",
+      "definition_short": "Рядок блокують ще під час читання, щоб ніхто не змінив його до кінця транзакції.",
+      "uk_gloss": "песимістичне блокування"
+    },
+    {
+      "term_id": "term_n_plus_one",
+      "canonical_term": "N+1",
+      "aliases": [
+        "N plus one",
+        "N plus 1"
+      ],
+      "category": "databases",
+      "definition_short": "Помилка продуктивності: замість одного запиту програма робить ще по одному на кожен рядок результату.",
+      "uk_gloss": "зайві запити до бази",
+      "required_context": [
+        "\\bquer\\w*\\b",
+        "\\bORMs?\\b",
+        "\\bdatabase\\b",
+        "\\bselects?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_database_migration",
+      "canonical_term": "database migration",
+      "aliases": [
+        "database migrations",
+        "schema migration",
+        "schema migrations"
+      ],
+      "category": "databases",
+      "definition_short": "Керована зміна структури бази даних або перенесення даних до іншої бази.",
+      "uk_gloss": "міграція бази даних"
+    },
+    {
+      "term_id": "term_replication",
+      "canonical_term": "replication",
+      "category": "databases",
+      "definition_short": "Постійне копіювання даних на кілька серверів, щоб витримати збій і розподілити читання.",
+      "uk_gloss": "реплікація",
+      "required_context": [
+        "\\bdatabases?\\b",
+        "\\bleaders?\\b",
+        "\\bfollowers?\\b",
+        "\\bprimary\\b",
+        "\\breplicas?\\b",
+        "\\bpostgres\\w*\\b",
+        "\\bmysql\\b",
+        "\\bkafka\\b",
+        "\\blag\\b",
+        "\\bnodes?\\b",
+        "\\bclusters?\\b",
+        "\\bsharding\\b"
+      ]
+    },
+    {
+      "term_id": "term_data_warehouse",
+      "canonical_term": "data warehouse",
+      "aliases": [
+        "data warehouses"
+      ],
+      "category": "databases",
+      "definition_short": "База для аналітики, куди зводять упорядковані дані з різних систем компанії.",
+      "uk_gloss": "сховище даних"
+    },
+    {
+      "term_id": "term_data_lake",
+      "canonical_term": "data lake",
+      "aliases": [
+        "data lakes"
+      ],
+      "category": "databases",
+      "definition_short": "Сховище великих обсягів даних у початковому вигляді, структуру яким надають уже під час аналізу.",
+      "uk_gloss": "озеро даних"
+    },
+    {
+      "term_id": "term_etl",
+      "canonical_term": "ETL",
+      "category": "databases",
+      "definition_short": "Процес, що видобуває дані з джерел, перетворює на потрібний вигляд і завантажує в інше сховище.",
+      "uk_gloss": "видобування, перетворення, завантаження",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_crud",
+      "canonical_term": "CRUD",
+      "category": "databases",
+      "definition_short": "Чотири базові дії з даними: створити, прочитати, оновити, видалити (create, read, update, delete).",
+      "uk_gloss": "базові дії з даними",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_cache_invalidation",
+      "canonical_term": "cache invalidation",
+      "category": "databases",
+      "definition_short": "Видалення або оновлення застарілих копій у кеші, коли змінилися початкові дані.",
+      "uk_gloss": "скидання кешу"
+    },
+    {
+      "term_id": "term_cap_theorem",
+      "canonical_term": "CAP theorem",
+      "category": "distributed_systems",
+      "definition_short": "Під час розриву мережі розподілена система може зберегти або узгодженість даних, або доступність, але не обидві.",
+      "uk_gloss": "теорема CAP"
+    },
+    {
+      "term_id": "term_raft",
+      "canonical_term": "Raft",
+      "category": "distributed_systems",
+      "definition_short": "Алгоритм консенсусу: вузли обирають лідера, який узгоджує журнал змін між усіма копіями.",
+      "uk_gloss": "Raft",
+      "required_context": [
+        "\\bconsensus\\b",
+        "\\bleaders?\\b",
+        "\\bpaxos\\b",
+        "\\betcd\\b",
+        "\\balgorithms?\\b",
+        "\\bprotocols?\\b",
+        "\\breplicat\\w*\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_paxos",
+      "canonical_term": "Paxos",
+      "category": "distributed_systems",
+      "definition_short": "Родина протоколів, за якими вузли ненадійної мережі погоджуються на одному значенні попри збої.",
+      "uk_gloss": "Paxos",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_consensus_algorithm",
+      "canonical_term": "consensus algorithm",
+      "aliases": [
+        "consensus algorithms",
+        "consensus protocol",
+        "consensus protocols"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Алгоритм, за яким вузли розподіленої системи доходять спільного рішення, навіть якщо частина з них відмовила.",
+      "uk_gloss": "алгоритм консенсусу"
+    },
+    {
+      "term_id": "term_two_phase_commit",
+      "canonical_term": "two-phase commit",
+      "aliases": [
+        "two phase commit"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Протокол, за яким кілька баз спершу підтверджують готовність, а потім разом фіксують або скасовують транзакцію.",
+      "uk_gloss": "двофазна фіксація"
+    },
+    {
+      "term_id": "term_leader_election",
+      "canonical_term": "leader election",
+      "category": "distributed_systems",
+      "definition_short": "Процедура, якою вузли обирають одного головного для узгодження дій, а після його збою обирають нового.",
+      "uk_gloss": "вибір лідера"
+    },
+    {
+      "term_id": "term_consistent_hashing",
+      "canonical_term": "consistent hashing",
+      "category": "distributed_systems",
+      "definition_short": "Розподіл ключів між серверами, за якого додавання чи вилучення сервера переміщує лише малу їх частину.",
+      "uk_gloss": "узгоджене хешування"
+    },
+    {
+      "term_id": "term_bloom_filter",
+      "canonical_term": "Bloom filter",
+      "aliases": [
+        "Bloom filters"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Компактна структура, що каже «точно немає» або «можливо, є». Помилитися може лише в другому випадку.",
+      "uk_gloss": "фільтр Блума"
+    },
+    {
+      "term_id": "term_event_sourcing",
+      "canonical_term": "event sourcing",
+      "category": "distributed_systems",
+      "definition_short": "Підхід, за якого зберігають не поточний стан, а всі події, що його змінили. Стан відновлюють за ними.",
+      "uk_gloss": "зберігання подій"
+    },
+    {
+      "term_id": "term_cqrs",
+      "canonical_term": "CQRS",
+      "category": "distributed_systems",
+      "definition_short": "Підхід, за якого зміну даних і їх читання обслуговують окремі моделі, а часом і окремі сховища.",
+      "uk_gloss": "розділення команд і запитів",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_event_driven_architecture",
+      "canonical_term": "event-driven architecture",
+      "aliases": [
+        "event driven architecture"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Архітектура, у якій сервіси обмінюються подіями й реагують на них, а не викликають один одного напряму.",
+      "uk_gloss": "подієва архітектура"
+    },
+    {
+      "term_id": "term_monolith",
+      "canonical_term": "monolith",
+      "aliases": [
+        "monoliths"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Застосунок, усі частини якого збирають і розгортають разом як одне ціле, на відміну від мікросервісів.",
+      "uk_gloss": "моноліт",
+      "required_context": [
+        "\\bmicroservices?\\b",
+        "\\bapplications?\\b",
+        "\\bservices?\\b",
+        "\\bcode\\w*\\b",
+        "\\bsplit\\w*\\b",
+        "\\bdeploy\\w*\\b",
+        "\\bapps?\\b",
+        "\\bmigrat\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_api_gateway",
+      "canonical_term": "API gateway",
+      "aliases": [
+        "API gateways"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Єдина точка входу до набору сервісів: спрямовує запити, перевіряє доступ і обмежує навантаження.",
+      "uk_gloss": "шлюз API"
+    },
+    {
+      "term_id": "term_service_discovery",
+      "canonical_term": "service discovery",
+      "category": "distributed_systems",
+      "definition_short": "Механізм, за яким сервіси знаходять актуальні адреси один одного, коли екземпляри з'являються та зникають.",
+      "uk_gloss": "виявлення сервісів"
+    },
+    {
+      "term_id": "term_message_queue",
+      "canonical_term": "message queue",
+      "aliases": [
+        "message queues"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Проміжне сховище, де повідомлення чекають, доки отримувач їх обробить. Відправник на це не чекає.",
+      "uk_gloss": "черга повідомлень"
+    },
+    {
+      "term_id": "term_pub_sub",
+      "canonical_term": "pub/sub",
+      "aliases": [
+        "pub sub",
+        "pubsub",
+        "publish-subscribe",
+        "publish subscribe",
+        "publish/subscribe"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Модель обміну: відправник публікує повідомлення в тему, і їх отримують усі, хто на неї підписаний.",
+      "uk_gloss": "видавець і підписники"
+    },
+    {
+      "term_id": "term_horizontal_scaling",
+      "canonical_term": "horizontal scaling",
+      "category": "distributed_systems",
+      "definition_short": "Збільшення потужності системи додаванням нових серверів, а не посиленням наявного.",
+      "uk_gloss": "горизонтальне масштабування"
+    },
+    {
+      "term_id": "term_vertical_scaling",
+      "canonical_term": "vertical scaling",
+      "category": "distributed_systems",
+      "definition_short": "Збільшення потужності одного сервера: швидший процесор, більше пам'яті або дисків.",
+      "uk_gloss": "вертикальне масштабування"
+    },
+    {
+      "term_id": "term_autoscaling",
+      "canonical_term": "autoscaling",
+      "aliases": [
+        "auto-scaling",
+        "auto scaling"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Автоматична зміна кількості серверів чи контейнерів залежно від навантаження.",
+      "uk_gloss": "автомасштабування"
+    },
+    {
+      "term_id": "term_failover",
+      "canonical_term": "failover",
+      "aliases": [
+        "failovers"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Автоматичний перехід на резервний сервер або систему, коли основна відмовила.",
+      "uk_gloss": "перемикання на резерв"
+    },
+    {
+      "term_id": "term_high_availability",
+      "canonical_term": "high availability",
+      "category": "distributed_systems",
+      "definition_short": "Здатність системи працювати майже безперервно завдяки резервуванню та швидкому відновленню після збоїв.",
+      "uk_gloss": "висока доступність"
+    },
+    {
+      "term_id": "term_single_point_of_failure",
+      "canonical_term": "single point of failure",
+      "category": "distributed_systems",
+      "definition_short": "Частина системи, збій якої зупиняє її всю, бо резерву для неї немає.",
+      "uk_gloss": "єдина точка відмови"
+    },
+    {
+      "term_id": "term_exponential_backoff",
+      "canonical_term": "exponential backoff",
+      "aliases": [
+        "exponential back-off",
+        "exponential back off"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Повторення невдалого запиту з дедалі довшими паузами, щоб не перевантажити сервіс, який відновлюється.",
+      "uk_gloss": "експоненційна затримка"
+    },
+    {
+      "term_id": "term_round_robin",
+      "canonical_term": "round-robin",
+      "aliases": [
+        "round robin"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Розподіл запитів або процесорного часу по колу, так що кожен учасник по черзі отримує однакову частку.",
+      "uk_gloss": "циклічний розподіл",
+      "required_context": [
+        "\\bload\\b",
+        "\\bbalanc\\w*\\b",
+        "\\bschedul\\w*\\b",
+        "\\bDNS\\b",
+        "\\bservers?\\b",
+        "\\brequests?\\b",
+        "\\balgorithms?\\b"
+      ]
+    },
+    {
+      "term_id": "term_sla",
+      "canonical_term": "SLA",
+      "aliases": [
+        "SLAs",
+        "service level agreement",
+        "service-level agreement"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Договір, де постачальник обіцяє певну якість сервісу, наприклад доступність 99,9 %, і відповідає за порушення.",
+      "uk_gloss": "угода про рівень обслуговування",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_slo",
+      "canonical_term": "SLO",
+      "aliases": [
+        "SLOs",
+        "service level objective",
+        "service-level objective"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Вимірювана ціль якості сервісу, наприклад: 99 % запитів виконуються швидше ніж за 200 мс.",
+      "uk_gloss": "цільовий рівень обслуговування",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_http",
+      "canonical_term": "HTTP",
+      "category": "networking",
+      "definition_short": "Протокол вебу за принципом «запит — відповідь»: браузер просить ресурс, сервер надсилає його.",
+      "uk_gloss": "протокол передавання гіпертексту",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_https",
+      "canonical_term": "HTTPS",
+      "category": "networking",
+      "definition_short": "HTTP поверх шифрування TLS: ніхто на шляху не може прочитати дані чи непомітно змінити їх.",
+      "uk_gloss": "захищений HTTP",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_dns",
+      "canonical_term": "DNS",
+      "category": "networking",
+      "definition_short": "Система, що перетворює доменні імена, як-от example.com, на IP-адреси серверів.",
+      "uk_gloss": "система доменних імен",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_tls",
+      "canonical_term": "TLS",
+      "category": "networking",
+      "definition_short": "Протокол, що шифрує з'єднання, перевіряє справжність сервера й захищає дані від змін. Основа HTTPS.",
+      "uk_gloss": "захист транспортного рівня",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ssl",
+      "canonical_term": "SSL",
+      "category": "networking",
+      "definition_short": "Попередник TLS із відомими вразливостями. Назву досі вживають, коли мають на увазі TLS.",
+      "uk_gloss": "рівень захищених сокетів",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ssh",
+      "canonical_term": "SSH",
+      "aliases": [
+        "secure shell"
+      ],
+      "category": "networking",
+      "definition_short": "Протокол для керування віддаленим комп'ютером через зашифроване з'єднання.",
+      "uk_gloss": "захищена оболонка",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_tcp",
+      "canonical_term": "TCP",
+      "category": "networking",
+      "definition_short": "Протокол, що доставляє дані без втрат і в правильному порядку, повторно надсилаючи загублені пакети.",
+      "uk_gloss": "протокол керування передаванням",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_udp",
+      "canonical_term": "UDP",
+      "category": "networking",
+      "definition_short": "Протокол, що надсилає пакети без перевірки доставки. Має меншу затримку, ніж TCP, тому зручний для дзвінків та ігор.",
+      "uk_gloss": "протокол датаграм користувача",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ip_address",
+      "canonical_term": "IP address",
+      "aliases": [
+        "IP addresses"
+      ],
+      "category": "networking",
+      "definition_short": "Числова адреса пристрою в мережі, за якою до нього надходять пакети, наприклад 192.168.0.1.",
+      "uk_gloss": "IP-адреса"
+    },
+    {
+      "term_id": "term_vpn",
+      "canonical_term": "VPN",
+      "aliases": [
+        "VPNs"
+      ],
+      "category": "networking",
+      "definition_short": "Зашифрований канал через інтернет, що під'єднує пристрій до віддаленої мережі, ніби він у ній самій.",
+      "uk_gloss": "віртуальна приватна мережа",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_cdn",
+      "canonical_term": "CDN",
+      "aliases": [
+        "CDNs",
+        "content delivery network",
+        "content delivery networks"
+      ],
+      "category": "networking",
+      "definition_short": "Мережа серверів у різних місцях світу, що віддає копії файлів з найближчого до користувача.",
+      "uk_gloss": "мережа доставлення вмісту",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_firewall",
+      "canonical_term": "firewall",
+      "aliases": [
+        "firewalls"
+      ],
+      "category": "networking",
+      "definition_short": "Програма або пристрій, що пропускає чи блокує мережевий трафік за заданими правилами.",
+      "uk_gloss": "мережевий екран"
+    },
+    {
+      "term_id": "term_peer_to_peer",
+      "canonical_term": "peer-to-peer",
+      "aliases": [
+        "peer to peer",
+        "P2P"
+      ],
+      "category": "networking",
+      "definition_short": "Про мережу, де комп'ютери обмінюються даними напряму як рівні, без центрального сервера.",
+      "uk_gloss": "рівний з рівним"
+    },
+    {
+      "term_id": "term_localhost",
+      "canonical_term": "localhost",
+      "category": "networking",
+      "definition_short": "Ім'я, яким комп'ютер звертається сам до себе, зазвичай за адресою 127.0.0.1.",
+      "uk_gloss": "localhost",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_payload",
+      "canonical_term": "payload",
+      "aliases": [
+        "payloads"
+      ],
+      "category": "networking",
+      "definition_short": "Дані повідомлення без службових заголовків. У безпеці: частина шкідливого коду, що виконує саму дію.",
+      "uk_gloss": "корисне навантаження",
+      "required_context": [
+        "\\brequests?\\b",
+        "\\bJSON\\b",
+        "\\bHTTP\\b",
+        "\\bAPIs?\\b",
+        "\\bmessages?\\b",
+        "\\bmalware\\b",
+        "\\bexploit\\w*\\b",
+        "\\bpackets?\\b",
+        "\\bmalicious\\b",
+        "\\bresponses?\\b",
+        "\\bheaders?\\b",
+        "\\bwebhooks?\\b",
+        "\\bservers?\\b",
+        "\\binject\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_ttl",
+      "canonical_term": "TTL",
+      "aliases": [
+        "time-to-live"
+      ],
+      "category": "networking",
+      "definition_short": "Строк, після якого запис у кеші чи DNS вважають застарілим. У мережах обмежує кількість пересилань пакета.",
+      "uk_gloss": "час життя",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_webrtc",
+      "canonical_term": "WebRTC",
+      "aliases": [
+        "Web RTC"
+      ],
+      "category": "networking",
+      "definition_short": "Технологія для відео, звуку й даних напряму між браузерами в реальному часі, без додаткових програм.",
+      "uk_gloss": "WebRTC",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_protobuf",
+      "canonical_term": "Protobuf",
+      "aliases": [
+        "Protobufs",
+        "Protocol Buffers"
+      ],
+      "category": "networking",
+      "definition_short": "Формат серіалізації від Google: компактні двійкові дані за описаною наперед схемою. Використовується в gRPC.",
+      "uk_gloss": "Protobuf",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_long_polling",
+      "canonical_term": "long polling",
+      "aliases": [
+        "long-polling"
+      ],
+      "category": "networking",
+      "definition_short": "Сервер тримає запит відкритим, доки не з'являться нові дані, а потім клієнт одразу надсилає наступний.",
+      "uk_gloss": "довге опитування"
+    },
+    {
+      "term_id": "term_url",
+      "canonical_term": "URL",
+      "aliases": [
+        "URLs"
+      ],
+      "category": "networking",
+      "definition_short": "Адреса ресурсу в інтернеті: протокол, ім'я сервера та шлях, наприклад https://example.com/page.",
+      "uk_gloss": "адреса ресурсу",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_devops",
+      "canonical_term": "DevOps",
+      "aliases": [
+        "Dev Ops"
+      ],
+      "category": "devops",
+      "definition_short": "Підхід, що об'єднує розробку й експлуатацію програм, щоб випускати зміни часто, автоматично й надійно.",
+      "uk_gloss": "DevOps",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_aws",
+      "canonical_term": "AWS",
+      "aliases": [
+        "Amazon Web Services"
+      ],
+      "category": "devops",
+      "definition_short": "Хмарна платформа Amazon: сервери, бази даних, сховища та сотні інших послуг з оплатою за використання.",
+      "uk_gloss": "AWS",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_azure",
+      "canonical_term": "Azure",
+      "aliases": [
+        "Microsoft Azure"
+      ],
+      "category": "devops",
+      "definition_short": "Хмарна платформа Microsoft для запуску програм, баз даних і сервісів ШІ.",
+      "uk_gloss": "Azure",
+      "required_context": [
+        "\\bmicrosoft\\b",
+        "\\bclouds?\\b",
+        "\\bAWS\\b",
+        "\\bgoogle\\b",
+        "\\bdeploy\\w*\\b",
+        "\\bfunctions?\\b",
+        "\\bdevops\\b",
+        "\\bservices?\\b",
+        "\\bkubernetes\\b",
+        "\\bportal\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_google_cloud",
+      "canonical_term": "Google Cloud",
+      "aliases": [
+        "Google Cloud Platform",
+        "GCP"
+      ],
+      "category": "devops",
+      "definition_short": "Хмарна платформа Google: обчислення, сховища, аналітика даних і машинне навчання.",
+      "uk_gloss": "Google Cloud",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_s3",
+      "canonical_term": "S3",
+      "aliases": [
+        "Amazon S3"
+      ],
+      "category": "devops",
+      "definition_short": "Хмарне сховище AWS. Зберігає об'єкти, тобто файли з описом, у контейнерах, які називають бакетами.",
+      "uk_gloss": "S3",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_dockerfile",
+      "canonical_term": "Dockerfile",
+      "aliases": [
+        "Dockerfiles",
+        "Docker file",
+        "Docker files"
+      ],
+      "category": "devops",
+      "definition_short": "Текстовий файл з інструкціями, за якими Docker крок за кроком збирає образ контейнера.",
+      "uk_gloss": "Dockerfile",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_docker_compose",
+      "canonical_term": "Docker Compose",
+      "category": "devops",
+      "definition_short": "Інструмент, що описує кілька пов'язаних контейнерів в одному файлі й запускає їх однією командою.",
+      "uk_gloss": "Docker Compose",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_helm",
+      "canonical_term": "Helm",
+      "category": "devops",
+      "definition_short": "Менеджер пакетів для Kubernetes. Встановлює застосунки за готовими шаблонами, які називають чартами.",
+      "uk_gloss": "Helm",
+      "required_context": [
+        "\\bkubernetes\\b",
+        "\\bcharts?\\b",
+        "\\binstall\\w*\\b",
+        "\\bK8s\\b",
+        "\\bdeploy\\w*\\b",
+        "\\bterraform\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ansible",
+      "canonical_term": "Ansible",
+      "category": "devops",
+      "definition_short": "Інструмент автоматизації: налаштовує сервери й розгортає програми за сценаріями YAML, без агентів на серверах.",
+      "uk_gloss": "Ansible",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_jenkins",
+      "canonical_term": "Jenkins",
+      "category": "devops",
+      "definition_short": "Сервер автоматизації з відкритим кодом для збирання, тестування й розгортання програм.",
+      "uk_gloss": "Jenkins",
+      "required_context": [
+        "\\bpipelines?\\b",
+        "\\bjobs?\\b",
+        "\\bbuilds?\\b",
+        "\\bCI\\b",
+        "\\bservers?\\b",
+        "\\bplugins?\\b",
+        "\\bdeploy\\w*\\b",
+        "\\bgit\\w*\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_github_actions",
+      "canonical_term": "GitHub Actions",
+      "category": "devops",
+      "definition_short": "Вбудована в GitHub автоматизація: запускає збірку, тести й розгортання у відповідь на події в репозиторії.",
+      "uk_gloss": "GitHub Actions",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_gitlab",
+      "canonical_term": "GitLab",
+      "aliases": [
+        "Git Lab"
+      ],
+      "category": "devops",
+      "definition_short": "Платформа для спільної розробки з репозиторіями Git, вбудованим CI/CD і керуванням завданнями.",
+      "uk_gloss": "GitLab",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_prometheus",
+      "canonical_term": "Prometheus",
+      "category": "devops",
+      "definition_short": "Система моніторингу, що регулярно збирає числові показники сервісів, зберігає їх і надсилає сповіщення.",
+      "uk_gloss": "Prometheus",
+      "required_context": [
+        "\\bmetrics?\\b",
+        "\\bgrafana\\b",
+        "\\bmonitor\\w*\\b",
+        "\\balert\\w*\\b",
+        "\\bscrap\\w*\\b",
+        "\\bkubernetes\\b",
+        "\\bquer\\w*\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_grafana",
+      "canonical_term": "Grafana",
+      "category": "devops",
+      "definition_short": "Інструмент, що показує показники й журнали з різних джерел на графіках та інформаційних панелях.",
+      "uk_gloss": "Grafana",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_nginx",
+      "canonical_term": "Nginx",
+      "category": "devops",
+      "definition_short": "Вебсервер, який часто використовують також як зворотний проксі, балансувальник навантаження й кеш.",
+      "uk_gloss": "Nginx",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_infrastructure_as_code",
+      "canonical_term": "infrastructure as code",
+      "aliases": [
+        "infrastructure-as-code",
+        "IaC"
+      ],
+      "category": "devops",
+      "definition_short": "Опис серверів, мереж і налаштувань у файлах під керуванням версій, за якими їх створюють автоматично.",
+      "uk_gloss": "інфраструктура як код"
+    },
+    {
+      "term_id": "term_gitops",
+      "canonical_term": "GitOps",
+      "category": "devops",
+      "definition_short": "Підхід, за якого бажаний стан інфраструктури зберігають у Git, а система автоматично приводить її до нього.",
+      "uk_gloss": "GitOps",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_blue_green_deployment",
+      "canonical_term": "blue-green deployment",
+      "aliases": [
+        "blue-green deployments",
+        "blue green deployment",
+        "blue green deployments",
+        "blue/green deployment"
+      ],
+      "category": "devops",
+      "definition_short": "Два однакові середовища: нову версію готують у неактивному, а потім перемикають на нього трафік.",
+      "uk_gloss": "синьо-зелене розгортання"
+    },
+    {
+      "term_id": "term_rolling_update",
+      "canonical_term": "rolling update",
+      "aliases": [
+        "rolling updates",
+        "rolling deployment",
+        "rolling deployments"
+      ],
+      "category": "devops",
+      "definition_short": "Заміна старої версії новою частинами, по кілька екземплярів, щоб сервіс увесь час працював.",
+      "uk_gloss": "поступове оновлення"
+    },
+    {
+      "term_id": "term_observability",
+      "canonical_term": "observability",
+      "category": "devops",
+      "definition_short": "Можливість зрозуміти внутрішній стан системи за її журналами, показниками та трасуваннями.",
+      "uk_gloss": "спостережуваність"
+    },
+    {
+      "term_id": "term_distributed_tracing",
+      "canonical_term": "distributed tracing",
+      "category": "devops",
+      "definition_short": "Відстеження одного запиту через усі сервіси, щоб побачити, де саме виникла затримка чи помилка.",
+      "uk_gloss": "розподілене трасування"
+    },
+    {
+      "term_id": "term_staging",
+      "canonical_term": "staging",
+      "category": "devops",
+      "definition_short": "Середовище, максимально схоже на робоче, де зміни перевіряють востаннє перед випуском.",
+      "uk_gloss": "проміжне середовище",
+      "required_context": [
+        "\\benvironments?\\b",
+        "\\bproduction\\b",
+        "\\bdeploy\\w*\\b",
+        "\\bservers?\\b"
+      ]
+    },
+    {
+      "term_id": "term_chaos_engineering",
+      "canonical_term": "chaos engineering",
+      "category": "devops",
+      "definition_short": "Навмисне створення збоїв у системі, щоб перевірити її стійкість, перш ніж проблема станеться насправді.",
+      "uk_gloss": "хаос-інженерія"
+    },
+    {
+      "term_id": "term_sre",
+      "canonical_term": "SRE",
+      "aliases": [
+        "site reliability engineering"
+      ],
+      "category": "devops",
+      "definition_short": "Підхід, започаткований у Google: експлуатацію систем ведуть методами програмної інженерії, щоб вони були надійними.",
+      "uk_gloss": "інженерія надійності",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_edge_computing",
+      "canonical_term": "edge computing",
+      "category": "devops",
+      "definition_short": "Обробка даних поблизу місця, де вони виникають, а не в далекому дата-центрі, щоб зменшити затримку.",
+      "uk_gloss": "периферійні обчислення"
+    },
+    {
+      "term_id": "term_vendor_lock_in",
+      "canonical_term": "vendor lock-in",
+      "aliases": [
+        "vendor lock in"
+      ],
+      "category": "devops",
+      "definition_short": "Ситуація, коли перейти до іншого постачальника надто дорого, бо система побудована на його технологіях.",
+      "uk_gloss": "залежність від постачальника"
+    },
+    {
+      "term_id": "term_on_premises",
+      "canonical_term": "on-premises",
+      "aliases": [
+        "on-premise",
+        "on-prem",
+        "on prem"
+      ],
+      "category": "devops",
+      "definition_short": "Про системи, що працюють на обладнанні самої компанії, а не в хмарі.",
+      "uk_gloss": "на власних серверах"
+    },
+    {
+      "term_id": "term_saas",
+      "canonical_term": "SaaS",
+      "aliases": [
+        "software as a service",
+        "software-as-a-service"
+      ],
+      "category": "devops",
+      "definition_short": "Програма, якою користуються через інтернет, зазвичай за підпискою, а обслуговує її постачальник.",
+      "uk_gloss": "програма як послуга"
+    },
+    {
+      "term_id": "term_cold_start",
+      "canonical_term": "cold start",
+      "aliases": [
+        "cold starts"
+      ],
+      "category": "devops",
+      "definition_short": "Затримка першого запиту до безсерверної функції, поки хмара готує для неї середовище.",
+      "uk_gloss": "холодний старт",
+      "required_context": [
+        "\\blambdas?\\b",
+        "\\bfunctions?\\b",
+        "\\bserverless\\b",
+        "\\bcontainers?\\b",
+        "\\blatency\\b",
+        "\\binstances?\\b"
+      ]
+    },
+    {
+      "term_id": "term_continuous_integration",
+      "canonical_term": "continuous integration",
+      "category": "devops",
+      "definition_short": "Практика часто зливати зміни в спільну гілку, де кожну одразу автоматично збирають і тестують.",
+      "uk_gloss": "безперервна інтеграція"
+    },
+    {
+      "term_id": "term_continuous_delivery",
+      "canonical_term": "continuous delivery",
+      "category": "devops",
+      "definition_short": "Практика, за якої код після автоматичних перевірок завжди готовий до випуску, а рішення випустити ухвалює людина.",
+      "uk_gloss": "безперервне доставлення"
+    },
+    {
+      "term_id": "term_continuous_deployment",
+      "canonical_term": "continuous deployment",
+      "category": "devops",
+      "definition_short": "Практика, за якої кожна зміна, що пройшла автоматичні перевірки, сама потрапляє до користувачів.",
+      "uk_gloss": "безперервне розгортання"
+    },
+    {
+      "term_id": "term_version_control",
+      "canonical_term": "version control",
+      "category": "version_control",
+      "definition_short": "Облік змін у файлах, що дає змогу повертатися до попередніх версій і працювати над кодом разом.",
+      "uk_gloss": "керування версіями"
+    },
+    {
+      "term_id": "term_commit",
+      "canonical_term": "commit",
+      "aliases": [
+        "commits"
+      ],
+      "category": "version_control",
+      "definition_short": "Збережений у Git знімок проєкту з описом, автором і часом. З комітів складається історія змін.",
+      "uk_gloss": "коміт",
+      "required_context": [
+        "\\bgit\\w*\\b",
+        "\\bbranch\\w*\\b",
+        "\\bmerg\\w*\\b",
+        "\\bpush\\w*\\b",
+        "\\brepo\\w*\\b",
+        "\\bmessages?\\b",
+        "\\bhash\\w*\\b",
+        "\\bhistory\\b",
+        "\\bsquash\\w*\\b",
+        "\\brebas\\w*\\b",
+        "\\brevert\\w*\\b"
+      ],
+      "negative_context": [
+        "\\b(?:to|you|we|I|they|can|will|must|should)\\s+commit\\b"
+      ]
+    },
+    {
+      "term_id": "term_repository",
+      "canonical_term": "repository",
+      "aliases": [
+        "repositories",
+        "repo",
+        "repos"
+      ],
+      "category": "version_control",
+      "definition_short": "Сховище файлів проєкту разом з історією їхніх змін, зазвичай під керуванням Git.",
+      "uk_gloss": "репозиторій"
+    },
+    {
+      "term_id": "term_fork",
+      "canonical_term": "fork",
+      "aliases": [
+        "forks"
+      ],
+      "category": "version_control",
+      "definition_short": "Власна копія чужого репозиторію, яку розвивають окремо, не змінюючи оригінал.",
+      "uk_gloss": "форк",
+      "required_context": [
+        "\\bgithub\\b",
+        "\\bgitlab\\b",
+        "\\brepo\\w*\\b",
+        "\\bopen[- ]source\\b",
+        "\\bupstream\\b"
+      ],
+      "negative_context": [
+        "\\b(?:to|you|we|I|they|can)\\s+fork\\b"
+      ]
+    },
+    {
+      "term_id": "term_cherry_pick",
+      "canonical_term": "cherry-pick",
+      "aliases": [
+        "cherry pick"
+      ],
+      "category": "version_control",
+      "definition_short": "Команда Git, що переносить на поточну гілку зміни з окремого коміту, а не всю гілку.",
+      "uk_gloss": "перенесення окремого коміту",
+      "required_context": [
+        "\\bgit\\b",
+        "\\bcommits?\\b",
+        "\\bbranch\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_merge_request",
+      "canonical_term": "merge request",
+      "aliases": [
+        "merge requests"
+      ],
+      "category": "version_control",
+      "definition_short": "Пропозиція влити свою гілку в основну після перевірки. Так у GitLab називають pull request.",
+      "uk_gloss": "запит на злиття"
+    },
+    {
+      "term_id": "term_code_review",
+      "canonical_term": "code review",
+      "aliases": [
+        "code reviews"
+      ],
+      "category": "version_control",
+      "definition_short": "Перегляд змін іншим розробником перед злиттям, щоб знайти помилки й поділитися знаннями.",
+      "uk_gloss": "перевірка коду"
+    },
+    {
+      "term_id": "term_hotfix",
+      "canonical_term": "hotfix",
+      "aliases": [
+        "hotfixes"
+      ],
+      "category": "version_control",
+      "definition_short": "Швидке виправлення критичної помилки в робочій системі поза звичайним графіком випусків.",
+      "uk_gloss": "термінове виправлення"
+    },
+    {
+      "term_id": "term_monorepo",
+      "canonical_term": "monorepo",
+      "aliases": [
+        "monorepos"
+      ],
+      "category": "version_control",
+      "definition_short": "Один репозиторій для коду багатьох проєктів або сервісів, замість окремого для кожного.",
+      "uk_gloss": "монорепозиторій"
+    },
+    {
+      "term_id": "term_linux",
+      "canonical_term": "Linux",
+      "category": "operating_systems",
+      "definition_short": "Ядро з відкритим кодом і операційні системи на його основі. Працює на більшості серверів і в Android.",
+      "uk_gloss": "Linux",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_unix",
+      "canonical_term": "Unix",
+      "category": "operating_systems",
+      "definition_short": "Сімейство операційних систем, започатковане в Bell Labs. Його ідеї успадкували Linux і macOS.",
+      "uk_gloss": "Unix",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_bash",
+      "canonical_term": "Bash",
+      "category": "operating_systems",
+      "definition_short": "Командна оболонка Unix і мова сценаріїв, типова для багатьох дистрибутивів Linux.",
+      "uk_gloss": "Bash",
+      "required_context": [
+        "\\bscript\\w*\\b",
+        "\\bshells?\\b",
+        "\\bcommands?\\b",
+        "\\bterminal\\b",
+        "\\blinux\\b",
+        "\\bzsh\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_kernel",
+      "canonical_term": "kernel",
+      "aliases": [
+        "kernels"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Центральна частина операційної системи: керує пам'яттю, процесами й доступом програм до обладнання.",
+      "uk_gloss": "ядро операційної системи",
+      "required_context": [
+        "\\boverflow\\w*\\b",
+        "\\bbypass\\w*\\b",
+        "\\bprivileges?\\b",
+        "\\bhypervisor\\b",
+        "\\blinux\\b",
+        "\\bunix\\b",
+        "\\bwindows\\b",
+        "\\buser\\b",
+        "\\bspace\\b",
+        "\\bdrivers?\\b",
+        "\\bmodules?\\b",
+        "\\bOS\\b",
+        "\\boperating\\b",
+        "\\bpanics?\\b",
+        "\\bsys(?:tem\\s+)?calls?\\b",
+        "\\bexploit\\w*\\b",
+        "\\bmemory\\b",
+        "\\be?BPF\\b"
+      ]
+    },
+    {
+      "term_id": "term_system_call",
+      "canonical_term": "system call",
+      "aliases": [
+        "system calls",
+        "syscall",
+        "syscalls"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Звернення програми до ядра операційної системи, наприклад щоб прочитати файл чи створити процес.",
+      "uk_gloss": "системний виклик"
+    },
+    {
+      "term_id": "term_virtual_machine",
+      "canonical_term": "virtual machine",
+      "aliases": [
+        "virtual machines",
+        "VM",
+        "VMs"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Програмна імітація комп'ютера з власною операційною системою, що працює всередині іншого комп'ютера.",
+      "uk_gloss": "віртуальна машина"
+    },
+    {
+      "term_id": "term_hypervisor",
+      "canonical_term": "hypervisor",
+      "aliases": [
+        "hypervisors"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Програма, що створює віртуальні машини, ділить між ними ресурси комп'ютера та ізолює їх одну від одної.",
+      "uk_gloss": "гіпервізор"
+    },
+    {
+      "term_id": "term_virtual_memory",
+      "canonical_term": "virtual memory",
+      "category": "operating_systems",
+      "definition_short": "Механізм, що дає кожному процесу власний адресний простір і відображає його на фізичну пам'ять або диск.",
+      "uk_gloss": "віртуальна пам'ять"
+    },
+    {
+      "term_id": "term_page_fault",
+      "canonical_term": "page fault",
+      "aliases": [
+        "page faults"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Подія, коли програма звертається до сторінки, ще не розміщеної у фізичній пам'яті, і нею займається ядро.",
+      "uk_gloss": "відсутність сторінки в пам'яті"
+    },
+    {
+      "term_id": "term_firmware",
+      "canonical_term": "firmware",
+      "category": "operating_systems",
+      "definition_short": "Програма, вбудована в пристрій, що керує його роботою на найнижчому рівні.",
+      "uk_gloss": "мікропрограма"
+    },
+    {
+      "term_id": "term_cpu",
+      "canonical_term": "CPU",
+      "aliases": [
+        "CPUs"
+      ],
+      "category": "hardware",
+      "definition_short": "Центральний процесор: виконує інструкції програм і керує роботою інших частин комп'ютера.",
+      "uk_gloss": "центральний процесор",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_gpu",
+      "canonical_term": "GPU",
+      "aliases": [
+        "GPUs"
+      ],
+      "category": "hardware",
+      "definition_short": "Графічний процесор: виконує тисячі однотипних обчислень паралельно, тому потрібен і для графіки, і для ШІ.",
+      "uk_gloss": "графічний процесор",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ram",
+      "canonical_term": "RAM",
+      "aliases": [
+        "random access memory",
+        "random-access memory"
+      ],
+      "category": "hardware",
+      "definition_short": "Швидка пам'ять, де програми тримають дані під час роботи. Без живлення її вміст зникає.",
+      "uk_gloss": "оперативна пам'ять",
+      "required_context": [
+        "\\bmemory\\b",
+        "\\bgigabytes?\\b",
+        "\\bmegabytes?\\b",
+        "\\b[GM]B\\b",
+        "\\b[CG]PUs?\\b",
+        "\\busage\\b",
+        "\\bdisks?\\b",
+        "\\bload\\w*\\b",
+        "\\bswap\\w*\\b",
+        "\\bservers?\\b",
+        "\\bcache\\w*\\b",
+        "\\bSSDs?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ssd",
+      "canonical_term": "SSD",
+      "aliases": [
+        "SSDs",
+        "solid-state drive",
+        "solid-state drives",
+        "solid state drive"
+      ],
+      "category": "hardware",
+      "definition_short": "Накопичувач на мікросхемах пам'яті без рухомих частин. Значно швидший за звичайний жорсткий диск.",
+      "uk_gloss": "твердотільний накопичувач",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_fpga",
+      "canonical_term": "FPGA",
+      "aliases": [
+        "FPGAs"
+      ],
+      "category": "hardware",
+      "definition_short": "Мікросхема, внутрішню логіку якої можна переналаштувати після виготовлення під конкретну задачу.",
+      "uk_gloss": "програмована логічна мікросхема",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_x86",
+      "canonical_term": "x86",
+      "aliases": [
+        "x86-64"
+      ],
+      "category": "hardware",
+      "definition_short": "Архітектура процесорів Intel та AMD, на якій працює більшість настільних комп'ютерів і серверів.",
+      "uk_gloss": "x86",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_risc_v",
+      "canonical_term": "RISC-V",
+      "aliases": [
+        "RISC V"
+      ],
+      "category": "hardware",
+      "definition_short": "Відкрита архітектура команд процесора, яку кожен може використовувати без ліцензійних платежів.",
+      "uk_gloss": "RISC-V",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_iot",
+      "canonical_term": "IoT",
+      "aliases": [
+        "Internet of Things"
+      ],
+      "category": "hardware",
+      "definition_short": "Мережа пристроїв, як-от датчиків, ламп чи камер, що обмінюються даними через інтернет.",
+      "uk_gloss": "інтернет речей"
+    },
+    {
+      "term_id": "term_raspberry_pi",
+      "canonical_term": "Raspberry Pi",
+      "category": "hardware",
+      "definition_short": "Недорогий одноплатний комп'ютер для навчання, саморобних пристроїв і невеликих серверів.",
+      "uk_gloss": "Raspberry Pi",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_frontend",
+      "canonical_term": "frontend",
+      "aliases": [
+        "frontends",
+        "front-end",
+        "front end"
+      ],
+      "category": "frontend",
+      "definition_short": "Частина програми, яку бачить користувач і з якою взаємодіє, зазвичай інтерфейс у браузері.",
+      "uk_gloss": "клієнтська частина",
+      "negative_context": [
+        "\\bfront[- ]end\\s+(?:loaders?|collision|of\\s+(?:the|a|my|your|his|her)\\s+(?:car|truck|vehicle|bus))\\b"
+      ]
+    },
+    {
+      "term_id": "term_backend",
+      "canonical_term": "backend",
+      "aliases": [
+        "backends",
+        "back-end",
+        "back end"
+      ],
+      "category": "frontend",
+      "definition_short": "Частина програми, що працює на сервері: обробляє запити, виконує бізнес-логіку, зберігає дані.",
+      "uk_gloss": "серверна частина",
+      "negative_context": [
+        "\\bback[- ]end\\s+of\\s+(?:the|a|my|your|his|her)\\s+(?:year|car|truck|season|house)\\b"
+      ]
+    },
+    {
+      "term_id": "term_full_stack",
+      "canonical_term": "full-stack",
+      "aliases": [
+        "full stack"
+      ],
+      "category": "frontend",
+      "definition_short": "Про розробника, який працює і з клієнтською, і з серверною частиною застосунку.",
+      "uk_gloss": "клієнт і сервер разом",
+      "required_context": [
+        "\\bdevelop\\w*\\b",
+        "\\bengineers?\\b",
+        "\\bweb\\b",
+        "\\bapps?\\b",
+        "\\bframeworks?\\b",
+        "\\bapplications?\\b"
+      ]
+    },
+    {
+      "term_id": "term_html",
+      "canonical_term": "HTML",
+      "category": "frontend",
+      "definition_short": "Мова розмітки, що описує структуру й вміст вебсторінки: заголовки, абзаци, посилання, зображення.",
+      "uk_gloss": "мова розмітки гіпертексту",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_css",
+      "canonical_term": "CSS",
+      "category": "frontend",
+      "definition_short": "Мова, що описує вигляд вебсторінки: кольори, шрифти, відступи й розташування елементів.",
+      "uk_gloss": "каскадні таблиці стилів",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_xml",
+      "canonical_term": "XML",
+      "category": "frontend",
+      "definition_short": "Текстовий формат, що описує структуру даних вкладеними тегами, назви яких можна задавати самостійно.",
+      "uk_gloss": "розширювана мова розмітки",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_csv",
+      "canonical_term": "CSV",
+      "aliases": [
+        "CSVs"
+      ],
+      "category": "frontend",
+      "definition_short": "Текстовий формат таблиць: кожен рядок є записом, а значення в ньому розділені комами.",
+      "uk_gloss": "значення, розділені комами",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_vue",
+      "canonical_term": "Vue",
+      "aliases": [
+        "Vue.js",
+        "VueJS",
+        "Vue JS"
+      ],
+      "category": "frontend",
+      "definition_short": "Фреймворк JavaScript для побудови вебінтерфейсів із компонентів, який можна впроваджувати поступово.",
+      "uk_gloss": "Vue",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_angular",
+      "canonical_term": "Angular",
+      "category": "frontend",
+      "definition_short": "Фреймворк від Google для створення вебзастосунків мовою TypeScript.",
+      "uk_gloss": "Angular",
+      "required_context": [
+        "\\bframeworks?\\b",
+        "\\breact\\b",
+        "\\bvue\\b",
+        "\\bgoogle\\b",
+        "\\btypescript\\b",
+        "\\bcomponents?\\b",
+        "\\bapps?\\b",
+        "\\bweb\\b",
+        "\\bfront[- ]?end\\b",
+        "\\bdevelopers?\\b"
+      ],
+      "negative_context": [
+        "\\bangular\\s+(?:momentum|velocity|acceleration|frequency|size|shape)\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_svelte",
+      "canonical_term": "Svelte",
+      "category": "frontend",
+      "definition_short": "Фреймворк, що під час збірки перетворює компоненти на компактний JavaScript і обходиться без віртуального DOM.",
+      "uk_gloss": "Svelte",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_nextjs",
+      "canonical_term": "Next.js",
+      "aliases": [
+        "NextJS",
+        "Next JS"
+      ],
+      "category": "frontend",
+      "definition_short": "Фреймворк на основі React для вебзастосунків із маршрутами, серверним рендерингом і статичними сторінками.",
+      "uk_gloss": "Next.js",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_react_native",
+      "canonical_term": "React Native",
+      "category": "frontend",
+      "definition_short": "Фреймворк від Meta для мобільних застосунків під iOS та Android на основі React.",
+      "uk_gloss": "React Native",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_flutter",
+      "canonical_term": "Flutter",
+      "category": "frontend",
+      "definition_short": "Набір інструментів Google для створення мобільних, веб- і настільних застосунків з одного коду мовою Dart.",
+      "uk_gloss": "Flutter",
+      "required_context": [
+        "\\bdart\\b",
+        "\\bapps?\\b",
+        "\\bgoogle\\b",
+        "\\bmobile\\b",
+        "\\bframeworks?\\b",
+        "\\bwidgets?\\b",
+        "\\breact\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_redux",
+      "canonical_term": "Redux",
+      "category": "frontend",
+      "definition_short": "Бібліотека, що тримає стан застосунку в одному сховищі й змінює його лише через описані дії.",
+      "uk_gloss": "Redux",
+      "required_context": [
+        "\\breact\\b",
+        "\\bstate\\b",
+        "\\bstores?\\b",
+        "\\bactions?\\b",
+        "\\breducers?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_tailwind_css",
+      "canonical_term": "Tailwind CSS",
+      "category": "frontend",
+      "definition_short": "Фреймворк CSS із готовими дрібними класами, з яких складають стиль просто в розмітці сторінки.",
+      "uk_gloss": "Tailwind CSS",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_jquery",
+      "canonical_term": "jQuery",
+      "category": "frontend",
+      "definition_short": "Бібліотека JavaScript, що спрощує роботу зі сторінкою, подіями й запитами. Поширена на старіших сайтах.",
+      "uk_gloss": "jQuery",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_webpack",
+      "canonical_term": "webpack",
+      "category": "frontend",
+      "definition_short": "Збирач, що об'єднує модулі JavaScript, стилі та зображення у файли для браузера.",
+      "uk_gloss": "webpack",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_vite",
+      "canonical_term": "Vite",
+      "category": "frontend",
+      "definition_short": "Інструмент збірки для вебу з дуже швидким запуском і миттєвим оновленням сторінки під час розробки.",
+      "uk_gloss": "Vite",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_bundler",
+      "canonical_term": "bundler",
+      "aliases": [
+        "bundlers"
+      ],
+      "category": "frontend",
+      "definition_short": "Інструмент, що об'єднує багато файлів коду та їхні залежності в кілька оптимізованих для браузера.",
+      "uk_gloss": "збирач модулів"
+    },
+    {
+      "term_id": "term_transpiler",
+      "canonical_term": "transpiler",
+      "aliases": [
+        "transpilers"
+      ],
+      "category": "frontend",
+      "definition_short": "Програма, що перекладає код з однієї мови на іншу подібного рівня, наприклад з TypeScript на JavaScript.",
+      "uk_gloss": "транспілятор"
+    },
+    {
+      "term_id": "term_polyfill",
+      "canonical_term": "polyfill",
+      "aliases": [
+        "polyfills"
+      ],
+      "category": "frontend",
+      "definition_short": "Код, що додає старому браузеру можливість, якої в ньому ще немає.",
+      "uk_gloss": "поліфіл"
+    },
+    {
+      "term_id": "term_webassembly",
+      "canonical_term": "WebAssembly",
+      "aliases": [
+        "Web Assembly",
+        "WASM"
+      ],
+      "category": "frontend",
+      "definition_short": "Двійковий формат, у якому код на C++, Rust та інших мовах працює в браузері зі швидкістю, близькою до звичайної.",
+      "uk_gloss": "WebAssembly",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_service_worker",
+      "canonical_term": "service worker",
+      "aliases": [
+        "service workers"
+      ],
+      "category": "frontend",
+      "definition_short": "Скрипт, який браузер виконує у фоні окремо від сторінки. Дає офлайн-режим, кешування та сповіщення.",
+      "uk_gloss": "сервісний воркер",
+      "required_context": [
+        "\\bbrowsers?\\b",
+        "\\bcach\\w*\\b",
+        "\\boffline\\b",
+        "\\bweb\\b",
+        "\\bjavascript\\b",
+        "\\bregister\\w*\\b",
+        "\\bapps?\\b",
+        "\\bscripts?\\b"
+      ]
+    },
+    {
+      "term_id": "term_local_storage",
+      "canonical_term": "localStorage",
+      "aliases": [
+        "local storage"
+      ],
+      "category": "frontend",
+      "definition_short": "Сховище «ключ — значення» в браузері, дані якого залишаються після закриття вікна.",
+      "uk_gloss": "локальне сховище браузера",
+      "required_context": [
+        "\\bbrowsers?\\b",
+        "\\bjavascript\\b",
+        "\\btokens?\\b",
+        "\\bcookies?\\b",
+        "\\bsessions?\\b",
+        "\\bweb\\b",
+        "\\blocalStorage\\b"
+      ]
+    },
+    {
+      "term_id": "term_cookie",
+      "canonical_term": "cookie",
+      "aliases": [
+        "cookies"
+      ],
+      "category": "frontend",
+      "definition_short": "Невеликі дані, які сайт зберігає в браузері й отримує назад з наступними запитами, наприклад для входу.",
+      "uk_gloss": "файл cookie",
+      "required_context": [
+        "\\bbrowsers?\\b",
+        "\\bsessions?\\b",
+        "\\b(?:web)?sites?\\b",
+        "\\bHTTPS?\\b",
+        "\\bheaders?\\b",
+        "\\bconsent\\b",
+        "\\bthird[- ]party\\b",
+        "\\btokens?\\b",
+        "\\bauth\\w*\\b",
+        "\\btracking\\b"
+      ]
+    },
+    {
+      "term_id": "term_single_page_application",
+      "canonical_term": "single-page application",
+      "aliases": [
+        "single-page applications",
+        "single page application",
+        "single page applications",
+        "single-page app",
+        "single page app"
+      ],
+      "category": "frontend",
+      "definition_short": "Вебзастосунок, що завантажує одну сторінку й далі оновлює її вміст без повного перезавантаження.",
+      "uk_gloss": "односторінковий застосунок"
+    },
+    {
+      "term_id": "term_responsive_design",
+      "canonical_term": "responsive design",
+      "aliases": [
+        "responsive web design"
+      ],
+      "category": "frontend",
+      "definition_short": "Верстка, що сама підлаштовується під розмір екрана: від телефона до великого монітора.",
+      "uk_gloss": "адаптивний дизайн"
+    },
+    {
+      "term_id": "term_state_management",
+      "canonical_term": "state management",
+      "category": "frontend",
+      "definition_short": "Спосіб зберігати й оновлювати дані інтерфейсу так, щоб усі його частини показували одне й те саме.",
+      "uk_gloss": "керування станом"
+    },
+    {
+      "term_id": "term_props",
+      "canonical_term": "props",
+      "category": "frontend",
+      "definition_short": "Дані, які батьківський компонент React передає дочірньому. Сам дочірній їх не змінює.",
+      "uk_gloss": "властивості компонента",
+      "required_context": [
+        "\\breact\\b",
+        "\\bcomponents?\\b",
+        "\\bpass\\w*\\b",
+        "\\bstate\\b"
+      ]
+    },
+    {
+      "term_id": "term_lazy_loading",
+      "canonical_term": "lazy loading",
+      "aliases": [
+        "lazy-loading"
+      ],
+      "category": "frontend",
+      "definition_short": "Завантаження даних чи частин програми лише тоді, коли вони справді знадобилися.",
+      "uk_gloss": "відкладене завантаження"
+    },
+    {
+      "term_id": "term_tree_shaking",
+      "canonical_term": "tree shaking",
+      "aliases": [
+        "tree-shaking"
+      ],
+      "category": "frontend",
+      "definition_short": "Вилучення зі збірки коду, який програма ніде не використовує, щоб зменшити розмір файлів.",
+      "uk_gloss": "видалення невживаного коду"
+    },
+    {
+      "term_id": "term_hydration",
+      "canonical_term": "hydration",
+      "category": "frontend",
+      "definition_short": "Під'єднання JavaScript до готового HTML із сервера, після чого сторінка стає інтерактивною.",
+      "uk_gloss": "гідратація",
+      "required_context": [
+        "\\breact\\b",
+        "\\bclient\\b",
+        "\\bservers?\\b",
+        "\\bcomponents?\\b",
+        "\\bHTML\\b",
+        "\\bjavascript\\b",
+        "\\bSSR\\b",
+        "\\brender\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_debounce",
+      "canonical_term": "debounce",
+      "aliases": [
+        "debouncing"
+      ],
+      "category": "frontend",
+      "definition_short": "Відкладення дії, доки події не припиняться на певний час, наприклад пошуку, поки людина набирає текст.",
+      "uk_gloss": "відкладення частих викликів"
+    },
+    {
+      "term_id": "term_ui",
+      "canonical_term": "UI",
+      "aliases": [
+        "UIs"
+      ],
+      "category": "frontend",
+      "definition_short": "Усе, з чим взаємодіє користувач програми: екрани, кнопки, меню, поля введення.",
+      "uk_gloss": "інтерфейс користувача",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ux",
+      "canonical_term": "UX",
+      "aliases": [
+        "user experience"
+      ],
+      "category": "frontend",
+      "definition_short": "Загальне враження людини від роботи з продуктом: наскільки він зрозумілий, зручний і корисний.",
+      "uk_gloss": "досвід користувача",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_php",
+      "canonical_term": "PHP",
+      "category": "languages",
+      "definition_short": "Мова сценаріїв для серверної частини сайтів. На ній написано, зокрема, WordPress.",
+      "uk_gloss": "PHP",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_kotlin",
+      "canonical_term": "Kotlin",
+      "category": "languages",
+      "definition_short": "Мова від JetBrains зі статичною типізацією, сумісна з Java. Основна для розробки під Android.",
+      "uk_gloss": "Kotlin",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_swift",
+      "canonical_term": "Swift",
+      "category": "languages",
+      "definition_short": "Компільована мова від Apple для програм під iOS, macOS та інші її платформи.",
+      "uk_gloss": "Swift",
+      "required_context": [
+        "\\bapple\\b",
+        "\\biOS\\b",
+        "\\bxcode\\b",
+        "\\blanguages?\\b",
+        "\\bswiftUI\\b",
+        "\\bobjective-c\\b",
+        "\\bmacOS\\b",
+        "\\bprogramming\\b",
+        "\\bkotlin\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_haskell",
+      "canonical_term": "Haskell",
+      "category": "languages",
+      "definition_short": "Функціональна мова зі статичною типізацією та лінивими обчисленнями: вирази рахують, лише коли потрібно.",
+      "uk_gloss": "Haskell",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_scala",
+      "canonical_term": "Scala",
+      "category": "languages",
+      "definition_short": "Мова для віртуальної машини Java, що поєднує об'єктно-орієнтований і функціональний стилі.",
+      "uk_gloss": "Scala",
+      "negative_context": [
+        "\\bla\\s+scala\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_assembly_language",
+      "canonical_term": "assembly language",
+      "category": "languages",
+      "definition_short": "Мова низького рівня, команди якої майже напряму відповідають інструкціям конкретного процесора.",
+      "uk_gloss": "мова асемблера"
+    },
+    {
+      "term_id": "term_ruby_on_rails",
+      "canonical_term": "Ruby on Rails",
+      "category": "frameworks",
+      "definition_short": "Фреймворк мовою Ruby для швидкої розробки вебзастосунків за усталеними домовленостями.",
+      "uk_gloss": "Ruby on Rails",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_django",
+      "canonical_term": "Django",
+      "category": "frameworks",
+      "definition_short": "Вебфреймворк мовою Python із готовими моделями даних, панеллю адміністратора й захистом від типових атак.",
+      "uk_gloss": "Django",
+      "negative_context": [
+        "\\bdjango\\s+(?:unchained|reinhardt)\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_flask",
+      "canonical_term": "Flask",
+      "category": "frameworks",
+      "definition_short": "Легкий вебфреймворк мовою Python, до якого потрібні можливості додають окремо.",
+      "uk_gloss": "Flask",
+      "required_context": [
+        "\\bpython\\b",
+        "\\bapps?\\b",
+        "\\bdjango\\b",
+        "\\bfastapi\\b",
+        "\\bweb\\b",
+        "\\bframeworks?\\b",
+        "\\bservers?\\b",
+        "\\bAPIs?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_fastapi",
+      "canonical_term": "FastAPI",
+      "aliases": [
+        "Fast API"
+      ],
+      "category": "frameworks",
+      "definition_short": "Вебфреймворк мовою Python для створення API з перевіркою даних за типами та автоматичною документацією.",
+      "uk_gloss": "FastAPI",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_spring_boot",
+      "canonical_term": "Spring Boot",
+      "category": "frameworks",
+      "definition_short": "Фреймворк мовою Java, що дає змогу швидко запустити застосунок Spring із мінімумом налаштувань.",
+      "uk_gloss": "Spring Boot",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_laravel",
+      "canonical_term": "Laravel",
+      "category": "frameworks",
+      "definition_short": "Вебфреймворк мовою PHP із готовими засобами для маршрутів, бази даних, черг і входу користувачів.",
+      "uk_gloss": "Laravel",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_numpy",
+      "canonical_term": "NumPy",
+      "category": "frameworks",
+      "definition_short": "Бібліотека Python для швидких обчислень із багатовимірними масивами чисел.",
+      "uk_gloss": "NumPy",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_pandas",
+      "canonical_term": "pandas",
+      "category": "frameworks",
+      "definition_short": "Бібліотека Python для обробки й аналізу даних у таблицях.",
+      "uk_gloss": "pandas",
+      "required_context": [
+        "\\bpython\\b",
+        "\\bdata\\s?frames?\\b",
+        "\\bnumpy\\b",
+        "\\blibrary\\b",
+        "\\bimport\\w*\\b",
+        "\\bCSV\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_jupyter",
+      "canonical_term": "Jupyter",
+      "aliases": [
+        "Jupyter notebook",
+        "Jupyter notebooks"
+      ],
+      "category": "frameworks",
+      "definition_short": "Інтерактивні документи, де код, його результати, графіки й пояснення стоять поруч.",
+      "uk_gloss": "Jupyter",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_vs_code",
+      "canonical_term": "VS Code",
+      "aliases": [
+        "VSCode",
+        "Visual Studio Code"
+      ],
+      "category": "frameworks",
+      "definition_short": "Безплатний редактор коду від Microsoft, який розширюють додатками для різних мов.",
+      "uk_gloss": "VS Code",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_zero_day",
+      "canonical_term": "zero-day",
+      "aliases": [
+        "zero-days",
+        "zero day"
+      ],
+      "category": "security",
+      "definition_short": "Уразливість, про яку розробник ще не знає або для якої не встиг випустити виправлення.",
+      "uk_gloss": "уразливість нульового дня"
+    },
+    {
+      "term_id": "term_exploit",
+      "canonical_term": "exploit",
+      "aliases": [
+        "exploits"
+      ],
+      "category": "security",
+      "definition_short": "Код або прийом, що використовує вразливість програми, щоб зробити те, чого вона не дозволяє.",
+      "uk_gloss": "експлойт",
+      "required_context": [
+        "\\boverflow\\w*\\b",
+        "\\bpatch\\w*\\b",
+        "\\bvulnerabilit\\w*\\b",
+        "\\bbugs?\\b",
+        "\\bkernel\\b",
+        "\\bzero\\b",
+        "\\battack\\w*\\b",
+        "\\bwr(?:ite|iting|ote|itten)\\b",
+        "\\bchain\\w*\\b",
+        "\\bpayloads?\\b",
+        "\\bworking\\b",
+        "\\bremote\\b",
+        "\\bpublic\\b",
+        "\\bcode\\b"
+      ],
+      "negative_context": [
+        "\\b(?:to|can|could|will|would|may|might|they|we|you|I|attackers?|ahead\\s+and)\\s+(?:\\w+ly\\s+)?exploit\\b",
+        "\\b(?:that|which|it|who|attack)\\s+exploits\\b"
+      ]
+    },
+    {
+      "term_id": "term_cve",
+      "canonical_term": "CVE",
+      "aliases": [
+        "CVEs"
+      ],
+      "category": "security",
+      "definition_short": "Перелік відомих уразливостей, де кожна має унікальний номер, наприклад CVE-2021-44228.",
+      "uk_gloss": "CVE",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_malware",
+      "canonical_term": "malware",
+      "category": "security",
+      "definition_short": "Будь-яка програма, створена, щоб зашкодити, викрасти дані або отримати контроль над комп'ютером.",
+      "uk_gloss": "шкідлива програма"
+    },
+    {
+      "term_id": "term_ransomware",
+      "canonical_term": "ransomware",
+      "category": "security",
+      "definition_short": "Шкідлива програма, що шифрує або блокує файли й вимагає викуп за відновлення доступу.",
+      "uk_gloss": "програма-вимагач"
+    },
+    {
+      "term_id": "term_phishing",
+      "canonical_term": "phishing",
+      "category": "security",
+      "definition_short": "Обман, за якого зловмисник видає себе за надійного відправника, щоб виманити паролі чи гроші.",
+      "uk_gloss": "фішинг"
+    },
+    {
+      "term_id": "term_botnet",
+      "canonical_term": "botnet",
+      "aliases": [
+        "botnets"
+      ],
+      "category": "security",
+      "definition_short": "Мережа заражених пристроїв, якими зловмисник керує віддалено, наприклад для спаму чи DDoS-атак.",
+      "uk_gloss": "ботнет"
+    },
+    {
+      "term_id": "term_backdoor",
+      "canonical_term": "backdoor",
+      "aliases": [
+        "backdoors"
+      ],
+      "category": "security",
+      "definition_short": "Прихований спосіб увійти в систему в обхід звичайної перевірки доступу.",
+      "uk_gloss": "бекдор"
+    },
+    {
+      "term_id": "term_rootkit",
+      "canonical_term": "rootkit",
+      "aliases": [
+        "rootkits"
+      ],
+      "category": "security",
+      "definition_short": "Набір шкідливих програм, що приховує свою присутність і зберігає зловмиснику повні права в системі.",
+      "uk_gloss": "руткіт"
+    },
+    {
+      "term_id": "term_ddos",
+      "canonical_term": "DDoS",
+      "aliases": [
+        "distributed denial of service"
+      ],
+      "category": "security",
+      "definition_short": "Атака, за якої безліч пристроїв одночасно перевантажує сервіс запитами, щоб він став недоступним.",
+      "uk_gloss": "розподілена атака на відмову"
+    },
+    {
+      "term_id": "term_brute_force_attack",
+      "canonical_term": "brute-force attack",
+      "aliases": [
+        "brute-force attacks",
+        "brute force attack",
+        "brute force attacks"
+      ],
+      "category": "security",
+      "definition_short": "Підбір пароля чи ключа послідовною перевіркою всіх можливих варіантів.",
+      "uk_gloss": "атака перебором"
+    },
+    {
+      "term_id": "term_public_key",
+      "canonical_term": "public key",
+      "aliases": [
+        "public keys"
+      ],
+      "category": "security",
+      "definition_short": "Ключ, який можна показувати всім. Ним шифрують повідомлення для власника або перевіряють його підпис.",
+      "uk_gloss": "відкритий ключ"
+    },
+    {
+      "term_id": "term_private_key",
+      "canonical_term": "private key",
+      "aliases": [
+        "private keys"
+      ],
+      "category": "security",
+      "definition_short": "Секретний ключ власника. Ним розшифровують повідомлення та створюють цифровий підпис.",
+      "uk_gloss": "закритий ключ"
+    },
+    {
+      "term_id": "term_end_to_end_encryption",
+      "canonical_term": "end-to-end encryption",
+      "aliases": [
+        "end to end encryption"
+      ],
+      "category": "security",
+      "definition_short": "Шифрування, за якого прочитати повідомлення можуть лише відправник і отримувач, але не сервіс між ними.",
+      "uk_gloss": "наскрізне шифрування"
+    },
+    {
+      "term_id": "term_two_factor_authentication",
+      "canonical_term": "two-factor authentication",
+      "aliases": [
+        "two factor authentication",
+        "2FA"
+      ],
+      "category": "security",
+      "definition_short": "Вхід із двома різними підтвердженнями: наприклад, паролем і кодом із телефона.",
+      "uk_gloss": "двофакторна автентифікація"
+    },
+    {
+      "term_id": "term_sso",
+      "canonical_term": "SSO",
+      "aliases": [
+        "single sign-on",
+        "single sign on"
+      ],
+      "category": "security",
+      "definition_short": "Один вхід для кількох сервісів: користувач підтверджує особу раз, а інші програми довіряють цьому.",
+      "uk_gloss": "єдиний вхід",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_rbac",
+      "canonical_term": "RBAC",
+      "aliases": [
+        "role-based access control",
+        "role based access control"
+      ],
+      "category": "security",
+      "definition_short": "Права надають ролям, наприклад «редактор», а користувачі отримують їх разом із роллю.",
+      "uk_gloss": "доступ на основі ролей",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_csrf",
+      "canonical_term": "CSRF",
+      "aliases": [
+        "cross-site request forgery"
+      ],
+      "category": "security",
+      "definition_short": "Атака, за якої чужий сайт змушує браузер користувача надіслати запит туди, де він уже ввійшов.",
+      "uk_gloss": "міжсайтова підробка запиту",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_sandbox",
+      "canonical_term": "sandbox",
+      "aliases": [
+        "sandboxes"
+      ],
+      "category": "security",
+      "definition_short": "Ізольоване середовище, де програма працює з обмеженими правами й не може зашкодити решті системи.",
+      "uk_gloss": "пісочниця",
+      "required_context": [
+        "\\brun\\w*\\b",
+        "\\bbrowsers?\\b",
+        "\\bprocess\\w*\\b",
+        "\\bescape\\w*\\b",
+        "\\bcode\\b",
+        "\\bisolat\\w*\\b",
+        "\\bsecurity\\b",
+        "\\bchrome\\b",
+        "\\bapps?\\b",
+        "\\bapplications?\\b",
+        "\\bmalware\\b",
+        "\\benvironments?\\b"
+      ]
+    },
+    {
+      "term_id": "term_fuzzing",
+      "canonical_term": "fuzzing",
+      "category": "security",
+      "definition_short": "Тестування випадковими або навмисно зіпсованими даними, щоб знайти збої та вразливості.",
+      "uk_gloss": "фазинг"
+    },
+    {
+      "term_id": "term_reverse_engineering",
+      "canonical_term": "reverse engineering",
+      "aliases": [
+        "reverse-engineering"
+      ],
+      "category": "security",
+      "definition_short": "Дослідження готової програми чи пристрою, щоб зрозуміти їхню будову без вихідного коду чи креслень.",
+      "uk_gloss": "зворотна розробка"
+    },
+    {
+      "term_id": "term_social_engineering",
+      "canonical_term": "social engineering",
+      "category": "security",
+      "definition_short": "Маніпуляція людьми, щоб вони самі розкрили секрет або виконали потрібну зловмиснику дію.",
+      "uk_gloss": "соціальна інженерія"
+    },
+    {
+      "term_id": "term_penetration_testing",
+      "canonical_term": "penetration testing",
+      "aliases": [
+        "penetration test",
+        "penetration tests",
+        "pen testing",
+        "pentest",
+        "pentests",
+        "pentesting"
+      ],
+      "category": "security",
+      "definition_short": "Дозволена власником імітація атаки на систему, щоб знайти слабкі місця раніше за зловмисників.",
+      "uk_gloss": "тестування на проникнення"
+    },
+    {
+      "term_id": "term_honeypot",
+      "canonical_term": "honeypot",
+      "aliases": [
+        "honeypots"
+      ],
+      "category": "security",
+      "definition_short": "Навмисно вразлива на вигляд система, яка приваблює зловмисників, щоб вивчити їхні дії.",
+      "uk_gloss": "приманка"
+    },
+    {
+      "term_id": "term_least_privilege",
+      "canonical_term": "least privilege",
+      "aliases": [
+        "principle of least privilege"
+      ],
+      "category": "security",
+      "definition_short": "Правило, за яким користувач або програма має лише ті права, які справді потрібні для роботи.",
+      "uk_gloss": "принцип найменших прав"
+    },
+    {
+      "term_id": "term_remote_code_execution",
+      "canonical_term": "remote code execution",
+      "aliases": [
+        "RCE"
+      ],
+      "category": "security",
+      "definition_short": "Уразливість, що дає зловмиснику змогу запускати власний код на чужому комп'ютері через мережу.",
+      "uk_gloss": "віддалене виконання коду"
+    },
+    {
+      "term_id": "term_privilege_escalation",
+      "canonical_term": "privilege escalation",
+      "category": "security",
+      "definition_short": "Отримання більших прав, ніж надано, наприклад прав адміністратора зі звичайного облікового запису.",
+      "uk_gloss": "підвищення привілеїв"
+    },
+    {
+      "term_id": "term_buffer_overflow",
+      "canonical_term": "buffer overflow",
+      "aliases": [
+        "buffer overflows"
+      ],
+      "category": "security",
+      "definition_short": "Запис за межі виділеної пам'яті. Спричиняє збій або дає змогу виконати чужий код.",
+      "uk_gloss": "переповнення буфера"
+    },
+    {
+      "term_id": "term_use_after_free",
+      "canonical_term": "use-after-free",
+      "aliases": [
+        "use after free"
+      ],
+      "category": "security",
+      "definition_short": "Помилка, коли програма звертається до пам'яті, яку вже звільнила. Часто стає вразливістю.",
+      "uk_gloss": "використання після звільнення"
+    },
+    {
+      "term_id": "term_side_channel",
+      "canonical_term": "side channel",
+      "aliases": [
+        "side channels",
+        "side-channel"
+      ],
+      "category": "security",
+      "definition_short": "Побічна ознака роботи системи, що може видати секрет: час виконання, споживання струму, звук.",
+      "uk_gloss": "сторонній канал"
+    },
+    {
+      "term_id": "term_side_channel_attack",
+      "canonical_term": "side-channel attack",
+      "aliases": [
+        "side-channel attacks",
+        "side channel attack",
+        "side channel attacks"
+      ],
+      "category": "security",
+      "definition_short": "Отримання секретів не через помилку в алгоритмі, а за побічними ознаками, як-от час роботи чи споживання струму.",
+      "uk_gloss": "атака сторонніми каналами"
+    },
+    {
+      "term_id": "term_spectre",
+      "canonical_term": "Spectre",
+      "category": "security",
+      "definition_short": "Уразливість процесорів: через спекулятивне виконання програма може прочитати чужі дані з пам'яті.",
+      "uk_gloss": "Spectre",
+      "required_context": [
+        "\\bmeltdown\\b",
+        "\\battack\\w*\\b",
+        "\\bvulnerabilit\\w*\\b",
+        "\\bCPUs?\\b",
+        "\\bspeculat\\w*\\b",
+        "\\bprocessors?\\b",
+        "\\bintel\\b",
+        "\\bmitigat\\w*\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_meltdown",
+      "canonical_term": "Meltdown",
+      "category": "security",
+      "definition_short": "Уразливість процесорів, оприлюднена 2018 року: звичайна програма могла читати захищену пам'ять ядра.",
+      "uk_gloss": "Meltdown",
+      "required_context": [
+        "\\bspectre\\b",
+        "\\bCPUs?\\b",
+        "\\bintel\\b",
+        "\\bvulnerabilit\\w*\\b",
+        "\\bprocessors?\\b",
+        "\\bkernel\\b",
+        "\\bspeculat\\w*\\b"
+      ],
+      "negative_context": [
+        "\\b(?:nuclear|market|financial|reactor|core)\\s+meltdowns?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_api_key",
+      "canonical_term": "API key",
+      "aliases": [
+        "API keys"
+      ],
+      "category": "security",
+      "definition_short": "Секретний рядок, за яким сервіс розпізнає програму, що надсилає запити до його API.",
+      "uk_gloss": "ключ API"
+    },
+    {
+      "term_id": "term_access_token",
+      "canonical_term": "access token",
+      "aliases": [
+        "access tokens"
+      ],
+      "category": "security",
+      "definition_short": "Рядок з обмеженим строком дії, який програма додає до запиту, щоб підтвердити надані їй права.",
+      "uk_gloss": "токен доступу"
+    },
+    {
+      "term_id": "term_bug_bounty",
+      "canonical_term": "bug bounty",
+      "aliases": [
+        "bug bounties"
+      ],
+      "category": "security",
+      "definition_short": "Програма, у якій компанія платить дослідникам за знайдені й повідомлені їй уразливості.",
+      "uk_gloss": "винагорода за вразливості"
+    },
+    {
+      "term_id": "term_blockchain",
+      "canonical_term": "blockchain",
+      "aliases": [
+        "blockchains"
+      ],
+      "category": "security",
+      "definition_short": "Розподілений журнал записів у зв'язаних хешами блоках, тож непомітно змінити старий запис майже неможливо.",
+      "uk_gloss": "блокчейн"
+    },
+    {
+      "term_id": "term_smart_contract",
+      "canonical_term": "smart contract",
+      "aliases": [
+        "smart contracts"
+      ],
+      "category": "security",
+      "definition_short": "Програма в блокчейні, що сама виконує умови угоди, коли їх дотримано.",
+      "uk_gloss": "розумний контракт"
+    },
+    {
+      "term_id": "term_integration_test",
+      "canonical_term": "integration test",
+      "aliases": [
+        "integration tests",
+        "integration testing"
+      ],
+      "category": "testing",
+      "definition_short": "Перевірка того, чи правильно кілька частин системи працюють разом, наприклад код і база даних.",
+      "uk_gloss": "інтеграційний тест"
+    },
+    {
+      "term_id": "term_regression_test",
+      "canonical_term": "regression test",
+      "aliases": [
+        "regression tests",
+        "regression testing"
+      ],
+      "category": "testing",
+      "definition_short": "Повторна перевірка після змін, яка показує, чи не зламалося те, що працювало раніше.",
+      "uk_gloss": "регресійний тест"
+    },
+    {
+      "term_id": "term_smoke_test",
+      "canonical_term": "smoke test",
+      "aliases": [
+        "smoke tests"
+      ],
+      "category": "testing",
+      "definition_short": "Швидка перевірка основних функцій, після якої вирішують, чи варто тестувати збірку далі.",
+      "uk_gloss": "димовий тест"
+    },
+    {
+      "term_id": "term_load_testing",
+      "canonical_term": "load testing",
+      "aliases": [
+        "load test",
+        "load tests"
+      ],
+      "category": "testing",
+      "definition_short": "Перевірка того, як система працює під очікуваною або підвищеною кількістю запитів.",
+      "uk_gloss": "навантажувальне тестування"
+    },
+    {
+      "term_id": "term_mock",
+      "canonical_term": "mock",
+      "aliases": [
+        "mocks",
+        "mock object",
+        "mock objects"
+      ],
+      "category": "testing",
+      "definition_short": "Підроблений об'єкт, що заступає в тесті справжню залежність і показує, як до нього зверталися.",
+      "uk_gloss": "імітація залежності",
+      "required_context": [
+        "\\btest(?:s|ing)?\\b",
+        "\\bobjects?\\b",
+        "\\bAPIs?\\b",
+        "\\bfunctions?\\b",
+        "\\bdependenc\\w*\\b",
+        "\\bstubs?\\b",
+        "\\bdatabase\\b",
+        "\\bunit\\b"
+      ],
+      "negative_context": [
+        "\\b(?:to|you|we|I|they|can)\\s+mock\\b",
+        "\\bmock\\s+(?:exam|interview|trial|test)s?\\b"
+      ]
+    },
+    {
+      "term_id": "term_code_coverage",
+      "canonical_term": "code coverage",
+      "aliases": [
+        "test coverage"
+      ],
+      "category": "testing",
+      "definition_short": "Частка коду, яку виконують автоматичні тести. Високий відсоток ще не гарантує відсутності помилок.",
+      "uk_gloss": "покриття коду тестами"
+    },
+    {
+      "term_id": "term_tdd",
+      "canonical_term": "TDD",
+      "aliases": [
+        "test-driven development",
+        "test driven development"
+      ],
+      "category": "testing",
+      "definition_short": "Підхід, за якого спершу пишуть тест, потім код, що його проходить, а далі поліпшують цей код.",
+      "uk_gloss": "розробка через тестування",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_flaky_test",
+      "canonical_term": "flaky test",
+      "aliases": [
+        "flaky tests"
+      ],
+      "category": "testing",
+      "definition_short": "Тест, що без змін у коді то проходить, то ні, часто через порядок виконання чи затримки.",
+      "uk_gloss": "нестабільний тест"
+    },
+    {
+      "term_id": "term_ab_test",
+      "canonical_term": "A/B test",
+      "aliases": [
+        "A/B tests",
+        "A/B testing",
+        "AB test",
+        "AB tests",
+        "AB testing"
+      ],
+      "category": "testing",
+      "definition_short": "Порівняння двох варіантів: користувачів випадково ділять на групи й дивляться, який дає кращий показник.",
+      "uk_gloss": "A/B-тест"
+    },
+    {
+      "term_id": "term_qa",
+      "canonical_term": "QA",
+      "aliases": [
+        "quality assurance"
+      ],
+      "category": "testing",
+      "definition_short": "Процеси й перевірки, що допомагають не допустити помилок у продукті та знайти їх до випуску.",
+      "uk_gloss": "забезпечення якості",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_benchmark",
+      "canonical_term": "benchmark",
+      "aliases": [
+        "benchmarks"
+      ],
+      "category": "performance",
+      "definition_short": "Тест, що вимірює швидкість або якість за однакових умов, щоб порівняти програми, пристрої чи моделі.",
+      "uk_gloss": "еталонний тест",
+      "required_context": [
+        "\\bperformance\\b",
+        "\\brun(?:s|ning)?\\b",
+        "\\bscores?\\b",
+        "\\btests?\\b",
+        "\\bmodels?\\b",
+        "\\b[CG]PUs?\\b",
+        "\\bresults?\\b",
+        "\\blatency\\b",
+        "\\bthroughput\\b",
+        "\\bcode\\b",
+        "\\bfaster\\b",
+        "\\bslower\\b",
+        "\\bLLMs?\\b"
+      ],
+      "negative_context": [
+        "\\bbenchmark\\s+(?:interest|rates?|index|price)\\b"
+      ]
+    },
+    {
+      "term_id": "term_flame_graph",
+      "canonical_term": "flame graph",
+      "aliases": [
+        "flame graphs"
+      ],
+      "category": "performance",
+      "definition_short": "Діаграма, на якій ширина смуги показує, скільки часу програма провела в кожній функції.",
+      "uk_gloss": "полум'яний графік"
+    },
+    {
+      "term_id": "term_branch_prediction",
+      "canonical_term": "branch prediction",
+      "aliases": [
+        "branch predictor",
+        "branch predictors"
+      ],
+      "category": "performance",
+      "definition_short": "Здогад процесора, куди піде виконання після умови, щоб готувати команди наперед і не простоювати.",
+      "uk_gloss": "передбачення переходів"
+    },
+    {
+      "term_id": "term_speculative_execution",
+      "canonical_term": "speculative execution",
+      "category": "performance",
+      "definition_short": "Виконання процесором команд наперед, ще до підтвердження, що вони потрібні. Зайвий результат відкидають.",
+      "uk_gloss": "спекулятивне виконання"
+    },
+    {
+      "term_id": "term_simd",
+      "canonical_term": "SIMD",
+      "category": "performance",
+      "definition_short": "Режим процесора, коли одна команда обробляє одразу кілька чисел. Пришвидшує звук, графіку, ШІ.",
+      "uk_gloss": "одна команда, багато даних",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_false_sharing",
+      "canonical_term": "false sharing",
+      "category": "performance",
+      "definition_short": "Сповільнення, коли потоки змінюють різні змінні в одному рядку кешу, і ядра постійно оновлюють його копії.",
+      "uk_gloss": "хибне спільне використання"
+    },
+    {
+      "term_id": "term_agile",
+      "canonical_term": "Agile",
+      "category": "process",
+      "definition_short": "Підхід, за якого продукт створюють короткими етапами, часто показують замовнику й змінюють за відгуками.",
+      "uk_gloss": "гнучка розробка",
+      "required_context": [
+        "\\bteams?\\b",
+        "\\bscrum\\b",
+        "\\bdevelopment\\b",
+        "\\bmethod\\w*\\b",
+        "\\bsprints?\\b",
+        "\\bmanifesto\\b",
+        "\\bsoftware\\b",
+        "\\bcoach\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_scrum",
+      "canonical_term": "Scrum",
+      "category": "process",
+      "definition_short": "Методика командної роботи короткими циклами, спринтами, з визначеними ролями та регулярними зустрічами.",
+      "uk_gloss": "Scrum",
+      "required_context": [
+        "\\bsprints?\\b",
+        "\\bteams?\\b",
+        "\\bmasters?\\b",
+        "\\bagile\\b",
+        "\\bdaily\\b",
+        "\\bbacklog\\b",
+        "\\bkanban\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_kanban",
+      "canonical_term": "Kanban",
+      "category": "process",
+      "definition_short": "Метод керування роботою: завдання рухаються колонками дошки, а кількість розпочатих обмежують.",
+      "uk_gloss": "Kanban",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_sprint",
+      "canonical_term": "sprint",
+      "aliases": [
+        "sprints"
+      ],
+      "category": "process",
+      "definition_short": "Відтинок роботи в Scrum, не довший за місяць, за який команда готує завершену частину продукту.",
+      "uk_gloss": "спринт",
+      "required_context": [
+        "\\bscrum\\b",
+        "\\bbacklog\\b",
+        "\\bplanning\\b",
+        "\\bagile\\b",
+        "\\bretro\\w*\\b",
+        "\\btickets?\\b",
+        "\\bstor(?:y|ies)\\b"
+      ]
+    },
+    {
+      "term_id": "term_backlog",
+      "canonical_term": "backlog",
+      "aliases": [
+        "backlogs"
+      ],
+      "category": "process",
+      "definition_short": "Упорядкований за важливістю список завдань, які команда ще має виконати для продукту.",
+      "uk_gloss": "беклог",
+      "required_context": [
+        "\\bproducts?\\b",
+        "\\bsprints?\\b",
+        "\\btickets?\\b",
+        "\\bscrum\\b",
+        "\\bgrooming\\b",
+        "\\brefin\\w*\\b",
+        "\\bfeatures?\\b",
+        "\\btasks?\\b"
+      ]
+    },
+    {
+      "term_id": "term_mvp",
+      "canonical_term": "MVP",
+      "aliases": [
+        "MVPs",
+        "minimum viable product"
+      ],
+      "category": "process",
+      "definition_short": "Найпростіша робоча версія продукту, якої досить, щоб перевірити ідею на справжніх користувачах.",
+      "uk_gloss": "мінімально життєздатний продукт",
+      "required_context": [
+        "\\bproducts?\\b",
+        "\\bstart-?ups?\\b",
+        "\\bbuild\\w*\\b",
+        "\\bbuilt\\b",
+        "\\blaunch\\w*\\b",
+        "\\bship\\w*\\b",
+        "\\bfeatures?\\b",
+        "\\busers?\\b"
+      ],
       "lock_mode": "exact"
     }
   ]

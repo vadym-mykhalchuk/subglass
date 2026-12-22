@@ -4,9 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- 337 new glossary terms, 473 in total: AI, security, networking, Git, Linux, hardware, frontend, testing and more.
+  Words with an everyday meaning, such as *cookie*, *commit* or *kernel*, count as terms only next to other IT words.
+
 ### Changed
 
-- All 136 definitions in the glossary are rewritten, with official documentation and Wikipedia as references. Units
+- All 136 earlier definitions in the glossary are rewritten, with official documentation and Wikipedia as references. Units
   now say how much they are, and *latency*, *foreign key*, *lock-free* and others are now accurate.
 - Pointing at a term opens a card with the term, its Ukrainian name and the definition. It wraps, and it stays on the
   screen when the subtitles are at the top.

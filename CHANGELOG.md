@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-23
+
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.2.2/SubGlass-Setup.exe)**
+
+Великий словник: 2215 ІТ-термінів замість 136. Закрийте SubGlass у треї та запустіть новий інсталятор: налаштування й моделі залишаться.
+
+A much larger glossary: 2,215 IT terms instead of 136. Exit SubGlass from the tray and run the new installer. Your settings and models stay.
+
 ### Added
 
 - 2,079 new glossary terms, 2,215 in total. Besides the basics of AI, security, networking, Git and Linux, there are

@@ -135,9 +135,9 @@ One process, five threads, bounded queues between them. More in
 | IT terms recognised in the English transcript | **40 of 42** |
 | Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
-| Tests | 271 on Windows, with 89 % coverage |
+| Tests | 365 on Windows, with 89 % coverage |
 
-Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.2.1 Windows test run.
+Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.2.2 Windows test run.
 
 <details>
 <summary>Delay, talk by talk</summary>

@@ -50,10 +50,10 @@ TOPICS = {
     "ai": ("Штучний інтелект", "AI & ML"),
 }
 SAMPLES = {
-    "uk": "Натисніть cache",
-    "en": "Click cache",
-    "pl": "Kliknij cache",
-    "ru": "Нажмите cache",
+    "uk": "Ми вже очистили cache, але нічого не змінилося.",
+    "en": "We already cleared the cache, but nothing changed.",
+    "pl": "Wyczyściliśmy już cache, ale nic się nie zmieniło.",
+    "ru": "Мы уже очистили cache, но ничего не изменилось.",
 }
 SAMPLE_TERM = GlossaryMatch(
     *("term_cache", "cache", "cache", "", 0, 5, "", "exact"),
@@ -145,11 +145,11 @@ class Preview(QWidget):
 
     def __init__(self, config: SubGlassConfig) -> None:
         super().__init__()
-        self.setFixedHeight(132)
+        self.setMinimumHeight(132)
         self.config = config
         self.target = config.translation.target_lang
         self.caption = QLabel()
-        self.caption.setMinimumWidth(1)  # large letters must not widen the window
+        self.caption.setWordWrap(True)
         self.caption.setTextInteractionFlags(
             Qt.TextInteractionFlag.LinksAccessibleByMouse
             | Qt.TextInteractionFlag.LinksAccessibleByKeyboard
@@ -157,10 +157,9 @@ class Preview(QWidget):
         self.caption.linkActivated.connect(self.show_term)
         self.caption.linkHovered.connect(self.show_term)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(19, 0, 19, 17)
-        layout.addWidget(
-            self.caption, 1, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom
-        )
+        layout.setContentsMargins(14, 0, 14, 14)
+        layout.addStretch()
+        layout.addWidget(self.caption)
         self.refresh()
 
     def refresh(self) -> None:
@@ -170,7 +169,7 @@ class Preview(QWidget):
             utterance_html(RenderedUtterance("", 1, "", text, [SAMPLE_TERM], True, 0, 0))
         )
         self.caption.setStyleSheet(
-            f"QLabel {{font:600 {ui.font_size_pt}pt 'Segoe UI';padding:8px 18px;border-radius:11px;"
+            f"QLabel {{font:600 {ui.font_size_pt}pt 'Segoe UI';padding:9px 13px;border-radius:11px;"
             f"background:rgba(12,16,24,{round(ui.opacity * 255)})}}"
             f"{CARD_STYLE} QToolTip {{font:{QToolTip.font().pointSize()}pt 'Segoe UI'}}"
         )
@@ -178,7 +177,7 @@ class Preview(QWidget):
     def show_term(self, link: str) -> None:
         if link:
             box = self.caption.geometry()
-            at = self.mapToGlobal(QPoint(19, box.center().y()))
+            at = self.mapToGlobal(QPoint(box.x(), box.center().y()))
             show_card(self.caption, SAMPLE_TERM, at, box.height() // 2 + 14)
         else:
             QToolTip.hideText()

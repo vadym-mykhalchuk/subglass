@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import threading
 import time
@@ -200,3 +201,31 @@ def test_real_device_monitor_registers_and_unregisters() -> None:
     thread.start()
     thread.join(5)
     assert errors == []
+
+
+@pytest.mark.windows_only
+@pytest.mark.skipif(sys.platform != "win32", reason="needs COM")
+def test_device_monitor_leaves_com_of_the_main_thread_alone() -> None:
+    script = """
+import atexit, ctypes, os, threading
+from subglass.audio.device_monitor import watch_default_output
+
+ole32 = ctypes.windll.ole32
+
+def check():  # registered before comtypes loads, so it runs after the comtypes handler
+    kind, qualifier = ctypes.c_int(), ctypes.c_int()
+    if ole32.CoGetApartmentType(ctypes.byref(kind), ctypes.byref(qualifier)):
+        os._exit(3)
+
+def work():
+    ole32.CoInitializeEx(None, 0)
+    watch_default_output(lambda: None).close()
+    ole32.CoUninitialize()
+
+atexit.register(check)
+ole32.CoInitializeEx(None, 2)  # as Qt does
+thread = threading.Thread(target=work)
+thread.start()
+thread.join()
+"""
+    assert subprocess.run([sys.executable, "-c", script], timeout=30).returncode == 0

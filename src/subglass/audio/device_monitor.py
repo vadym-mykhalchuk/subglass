@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import atexit
 import sys
 from collections.abc import Callable
 from importlib import import_module
@@ -28,6 +29,8 @@ def watch_default_output(on_change: Callable[[], None]) -> DeviceMonitor:
     # comtypes initialises COM for the importing thread, so tell it to use the MTA as well.
     sys.coinit_flags = 0  # type: ignore[attr-defined]
     comtypes: Any = import_module("comtypes")
+    # At exit comtypes would shut COM down on the main thread, where Qt still uses it.
+    atexit.unregister(comtypes._shutdown)
     COMMETHOD, GUID = comtypes.COMMETHOD, comtypes.GUID
     IUnknown: Any = comtypes.IUnknown
     COMObject: Any = comtypes.COMObject

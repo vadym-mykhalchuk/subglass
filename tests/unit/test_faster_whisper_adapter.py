@@ -1,0 +1,108 @@
+from collections.abc import Iterator
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import numpy as np
+import pytest
+
+from subglass.asr.base import ASRProvider
+from subglass.asr.faster_whisper import FasterWhisperProvider
+from subglass.config.models_store import asr_model_ids
+from subglass.config.schema import SubGlassConfig
+from subglass.contracts.models import PipelineHealthEvent, SpeechSegment
+
+CPU, GPU = Path("faster-whisper-small.en"), Path("faster-whisper-large-v3-turbo")
+
+
+class FakeLoader:
+    def __init__(self, fail_on: str = "") -> None:
+        self.fail_on = fail_on  # "load", "run" or nothing
+        self.loads: list[tuple[str, dict[str, Any]]] = []
+        self.runs: list[dict[str, Any]] = []
+
+    def __call__(self, path: str, **options: Any) -> "FakeLoader":
+        self.loads.append((path, options))
+        self.device = options["device"]
+        if self.fail_on == "load" and self.device == "cuda":
+            raise RuntimeError("Library cublas64_12.dll is not found or cannot be loaded")
+        return self
+
+    def transcribe(self, _audio: object, **options: Any) -> tuple[Iterator[Any], None]:
+        self.runs.append(options)
+        return self._segments(self.device), None
+
+    def _segments(self, device: str) -> Iterator[Any]:
+        if self.fail_on == "run" and device == "cuda":
+            raise RuntimeError("CUDA failed with error out of memory")
+        word = SimpleNamespace(word=" closure", start=0.5, end=0.9, probability=0.8)
+        common = {"avg_logprob": -0.2, "no_speech_prob": 0.1, "words": [word]}
+        yield SimpleNamespace(text=" A closure", compression_ratio=1.0, **common)
+        yield SimpleNamespace(text=" works.", compression_ratio=1.5, **(common | {"words": None}))
+
+
+def speech(partial: bool = False) -> SpeechSegment:
+    reason = "interim_cadence" if partial else "vad_silence"
+    return SpeechSegment("s", "u", 3, 1000, 2000, np.zeros(16000, np.float32), partial, reason)
+
+
+def provider(loader: FakeLoader, gpu: Path | None, **options: Any) -> FasterWhisperProvider:
+    return FasterWhisperProvider(lambda: CPU, gpu, load_model=loader, **options)
+
+
+def test_transcript_fields() -> None:
+    asr = provider(FakeLoader(), None)
+    assert isinstance(asr, ASRProvider)
+    result = asr.transcribe(speech())
+    assert result.text == "A closure works."
+    assert (result.utterance_id, result.revision, result.segment_end_ms) == ("u", 3, 2000)
+    assert [(w.start_ms, w.end_ms) for w in result.words] == [(1500, 1900)]
+    assert result.compression_ratio == 1.5
+    assert result.is_final and result.asr_latency_ms >= 0
+
+
+def test_gpu_options() -> None:
+    loader = FakeLoader()
+    asr = provider(loader, GPU)
+    asr.warmup()
+    asr.transcribe(speech(partial=True), "prompt")
+    asr.transcribe(speech())
+    assert loader.loads == [(str(GPU), {"device": "cuda", "compute_type": "int8_float16"})]
+    assert [run["beam_size"] for run in loader.runs] == [1, 1, 5]
+    assert loader.runs[1]["initial_prompt"] == "prompt"
+    assert all(r["word_timestamps"] and not r["vad_filter"] for r in loader.runs)
+    assert not asr.degraded
+
+
+@pytest.mark.parametrize(("lang", "model"), [("en", "small.en"), ("uk", "small"), ("pl", "small")])
+def test_cpu_model_follows_the_source_language(lang: str, model: str) -> None:
+    config = SubGlassConfig()
+    config.translation.source_lang = lang
+    assert asr_model_ids(config, "cpu") == (None, f"faster-whisper-{model}")
+    loader = FakeLoader()
+    asr = provider(loader, None, source_lang=lang)
+    asr.transcribe(speech())
+    (_, options), *_ = loader.loads
+    assert options["compute_type"] == "int8" and 1 <= options["cpu_threads"] <= 4
+    assert loader.runs[0]["language"] == lang
+
+
+@pytest.mark.parametrize("fail_on", ["load", "run"])
+def test_gpu_failure_falls_back_to_cpu_once(
+    fail_on: str, health: list[PipelineHealthEvent]
+) -> None:
+    loader = FakeLoader(fail_on)
+    asr = provider(loader, GPU, health_callback=health.append)
+    assert asr.transcribe(speech()).text == "A closure works."
+    assert asr.transcribe(speech()).text == "A closure works."
+    assert [options["device"] for _, options in loader.loads] == ["cuda", "cpu"]
+    assert asr.degraded and asr.model_id == CPU.name and asr.device == "cpu"
+    assert [e.code for e in health] == ["VRAM_PRESSURE_DEGRADE"]
+
+
+def test_cpu_errors_are_not_swallowed() -> None:
+    loader = FakeLoader()
+    asr = provider(loader, None)
+    loader.transcribe = lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("bad"))  # type: ignore
+    with pytest.raises(RuntimeError, match="bad"):
+        asr.transcribe(speech())

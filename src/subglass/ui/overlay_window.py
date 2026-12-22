@@ -64,6 +64,9 @@ class OverlayWindow(QWidget):
         app = QGuiApplication.instance()
         assert isinstance(app, QGuiApplication)
         app.screenRemoved.connect(self._return_to_visible_screen)
+        # A mouse move during the animation made Qt drop the definition instead of showing it.
+        for effect in (Qt.UIEffect.UI_AnimateTooltip, Qt.UIEffect.UI_FadeTooltip):
+            QApplication.setEffectEnabled(effect, False)
 
     # --- content ---------------------------------------------------------------------------
 

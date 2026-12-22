@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The definition of a term no longer disappears when the mouse moves while it is opening
 - Windows COM is no longer shut down at exit while Qt still uses it, which crashed the test run
 - The definition of a term no longer slips behind the subtitles after two seconds
 - The window no longer moves by one pixel with every restart

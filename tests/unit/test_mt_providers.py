@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 
@@ -6,7 +7,7 @@ import httpx
 import pytest
 
 from subglass.config.loader import asset_path
-from subglass.config.models_store import ModelMissingError, ModelsStore, mt_model_id
+from subglass.config.models_store import OPUS_EN_UK, ModelMissingError, ModelsStore, mt_model_id
 from subglass.contracts.models import PipelineHealthEvent
 from subglass.glossary.loader import LocalJsonGlossaryRepository
 from subglass.mt import cloud_api
@@ -108,3 +109,23 @@ def test_real_model_keeps_the_term(target_lang: str, monkeypatch: pytest.MonkeyP
     assert all(term in text for term in ("deadlock", "mutex", "event loop"))
     assert text.count(".") == 2
     assert dropped == []
+
+
+@pytest.mark.slow_model
+def test_unfinished_sentences_stay_ukrainian(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("SUBGLASS_CONFIG_DIR")
+    try:
+        translator = CTranslate2Translator(ModelsStore(offline=True).ensure(OPUS_EN_UK))
+    except ModelMissingError:
+        pytest.skip("opus-mt is not downloaded")
+    heard = [
+        "That happens because we...",
+        "Okay.",
+        "A lot.",
+        "So...",
+        "Just timing the access times.",
+    ]
+    for text in [*heard, "Still sends traffic there.", "Which is basically doing priming again."]:
+        translated = translator.translate(text, "en", "uk")
+        russian = r"[ыэёъ]|\b(?:что|как|потому|хорошо|много)\b"
+        assert not re.search(russian, translated, re.IGNORECASE), translated

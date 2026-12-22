@@ -11,6 +11,48 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # opus-mt damaged 7 of 27 `GLOSS00` tokens in a check on engineering sentences, and 0 of 27 `GL0`.
 _SENTINEL = re.compile(r"GLOSS(\d+)")
 _SHORT_SENTINEL = re.compile(r"\bGL ?(\d+)\b")
+# opus-mt slips into Russian on short or unfinished sentences, so these cannot be generated.
+_RUSSIAN_LETTERS = re.compile("[ыэёъ]", re.IGNORECASE)
+_RUSSIAN_WORDS = [
+    "более",
+    "будет",
+    "где",
+    "если",
+    "есть",
+    "еще",
+    "здесь",
+    "и",
+    "из",
+    "или",
+    "имеет",
+    "имею",
+    "как",
+    "когда",
+    "конечно",
+    "кто",
+    "меня",
+    "много",
+    "можно",
+    "нужно",
+    "однако",
+    "они",
+    "оно",
+    "отсюда",
+    "очень",
+    "потом",
+    "потому",
+    "поэтому",
+    "сделать",
+    "сейчас",
+    "тебя",
+    "тогда",
+    "тоже",
+    "только",
+    "хорошо",
+    "чего",
+    "чтобы",
+    "что",
+]
 # ISO 639-1 -> FLORES-200 codes used by NLLB.
 _NLLB_CODES = {
     "bg": "bul_Cyrl",
@@ -51,6 +93,10 @@ class CTranslate2Translator:
         self._source, self._target = (
             sentencepiece.SentencePieceProcessor(model_file=str(model_dir / name)) for name in names
         )
+        words = [form for word in _RUSSIAN_WORDS for form in (word, word.capitalize())]
+        self._not_ukrainian: list[list[str]] = self._target.encode(words, out_type=str)
+        vocabulary = map(self._target.id_to_piece, range(self._target.get_piece_size()))
+        self._not_ukrainian += [[p] for p in vocabulary if _RUSSIAN_LETTERS.search(p)]
         self._translator = ctranslate2.Translator(
             str(model_dir),
             device="cpu",
@@ -77,6 +123,7 @@ class CTranslate2Translator:
             target_prefix=prefix,
             beam_size=self._beam_size,
             max_decoding_length=256,
+            suppress_sequences=self._not_ukrainian if target_lang == "uk" else None,
         )
         skip = 1 if self._is_nllb else 0
         output = " ".join(self._target.decode(r.hypotheses[0][skip:]) for r in results).strip()

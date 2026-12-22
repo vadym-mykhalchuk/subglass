@@ -6,6 +6,7 @@ from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer
 from PyQt6.QtGui import (
     QColor,
     QFont,
+    QFontMetrics,
     QGuiApplication,
     QMouseEvent,
     QPainter,
@@ -55,6 +56,7 @@ class OverlayWindow(QWidget):
         self._document = QTextDocument(self)
         self._document.setDocumentMargin(0)
         self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
+        QToolTip.setFont(QFont("Segoe UI", round(ui.font_size_pt * 0.8)))
         self._place(placement)
         self._topmost_timer = QTimer(self)
         self._topmost_timer.timeout.connect(self.keep_on_top)
@@ -136,7 +138,8 @@ class OverlayWindow(QWidget):
 
     def keep_on_top(self) -> None:
         menu_open = self.tray_menu is not None and self.tray_menu.isVisible()
-        if self.isVisible() and not menu_open and QApplication.activePopupWidget() is None:
+        covers = menu_open or QToolTip.isVisible() or QApplication.activePopupWidget() is not None
+        if self.isVisible() and not covers:
             win32_interop.reassert_topmost(int(self.winId()))
 
     def tooltip_at(self, position: QPoint) -> str | None:
@@ -155,7 +158,9 @@ class OverlayWindow(QWidget):
         if a0 is None:
             return
         if definition := self.tooltip_at(a0.pos()):
-            QToolTip.showText(a0.globalPosition().toPoint(), definition, self)
+            # Qt puts the tooltip under the cursor, where it would hide the rest of the sentence.
+            above = QPoint(0, 3 * QFontMetrics(QToolTip.font()).height())
+            QToolTip.showText(a0.globalPosition().toPoint() - above, definition, self)
         else:
             QToolTip.hideText()
         corner = self._in_resize_corner(a0.pos())

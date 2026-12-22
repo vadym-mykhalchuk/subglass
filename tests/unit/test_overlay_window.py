@@ -9,7 +9,7 @@ if sys.platform != "win32":
 
 from PyQt6.QtCore import QPoint
 from PyQt6.QtGui import QColor, QIcon
-from PyQt6.QtWidgets import QApplication, QMenu
+from PyQt6.QtWidgets import QApplication, QMenu, QToolTip
 
 from subglass.config.schema import OverlayConfig, SubGlassConfig, UiConfig
 from subglass.contracts.models import (
@@ -131,7 +131,7 @@ def test_long_text_keeps_the_newest_line(window: OverlayWindow) -> None:
     assert "line2" in text and "line0" not in text
 
 
-def test_watchdog_waits_for_an_open_menu(
+def test_watchdog_waits_for_menus_and_tooltips(
     window: OverlayWindow, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     calls: list[int] = []
@@ -145,6 +145,10 @@ def test_watchdog_waits_for_an_open_menu(
     monkeypatch.setattr(QApplication, "activePopupWidget", lambda: window.tray_menu)
     window.keep_on_top()
     assert len(calls) == 1
+    monkeypatch.setattr(QApplication, "activePopupWidget", lambda: None)
+    monkeypatch.setattr(QToolTip, "isVisible", lambda: True)
+    window.keep_on_top()
+    assert len(calls) == 1  # a definition must not slip behind the subtitles
 
 
 def test_placement_round_trip(qtbot) -> None:

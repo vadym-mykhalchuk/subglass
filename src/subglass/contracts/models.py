@@ -115,6 +115,7 @@ class TranslationSegment:
     mt_latency_ms: float
     end_to_end_latency_ms: float
     provider_id: str
+    uncertain: bool = False  # the recogniser itself doubts what it heard
 
 
 @dataclass(slots=True, frozen=True)
@@ -127,6 +128,7 @@ class RenderedUtterance:
     is_final: bool
     created_ms: int
     expires_ms: int
+    uncertain: bool = False
 
 
 @dataclass(slots=True, frozen=True)

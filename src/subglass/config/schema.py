@@ -37,7 +37,7 @@ class VadConfig(_Section):
     onset_prob: float = Field(0.50, gt=0, lt=1)
     offset_prob: float = Field(0.35, gt=0, lt=1)
     preroll_ms: int = 320
-    hangover_ms: int = 320
+    hangover_ms: int = 480  # shorter pauses split people who stop to think
     min_speech_ms: int = 352
     soft_pause_ms: int = 128
     soft_max_ms: int = 6016

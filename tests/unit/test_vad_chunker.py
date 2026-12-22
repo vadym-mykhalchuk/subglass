@@ -104,11 +104,12 @@ def test_hard_cap_in_silence_returns_to_silence(frames: FrameMaker) -> None:
 
 
 def test_partials_share_the_utterance_and_grow(frames: FrameMaker) -> None:
-    segments = run(chunker(cadence=500), frames(0.9, 100), frames(0, 15))
+    segments = run(chunker(cadence=500), frames(0.9, 60), frames(0, 15))
     *partials, final = segments
-    assert len(partials) == 4
+    assert len(partials) == 4  # three while speaking, one as soon as the speaker pauses
     assert all(p.is_partial and p.boundary_reason == "interim_cadence" for p in partials)
-    assert partials[0].duration_ms > 1216
+    assert partials[0].duration_ms > 608
+    assert final.end_ms - partials[-1].end_ms == 10 * 32
     assert {s.utterance_id for s in segments} == {final.utterance_id}
     assert [s.revision for s in segments] == [1, 2, 3, 4, 5]
     assert not final.is_partial

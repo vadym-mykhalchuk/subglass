@@ -65,6 +65,18 @@ def test_terms_become_anchors_and_text_is_escaped() -> None:
     assert "enclosure" in html
 
 
+def test_confirmed_words_are_white_and_new_ones_grey() -> None:
+    state = SubtitleState()
+    versions = ["Кеш вирішує про-", "Кеш вирішує, <проблему>", "Кеш вирішує проблему."]
+    pages = []
+    for revision, text in enumerate(versions, 1):
+        state.apply(segment("a", revision, final=revision == 3, text=text), 0)
+        pages.append(utterance_html(state.visible(0)[0]))
+    assert "#ffffff" not in pages[0]
+    assert '<span style="color:#ffffff">Кеш вирішує,</span> &lt;проблему&gt;' in pages[1]
+    assert 'color:#ffffff">Кеш вирішує проблему.</p>' in pages[2]
+
+
 def test_doubtful_line_looks_different() -> None:
     state = SubtitleState()
     state.apply(segment("a", text="sure"), 0)

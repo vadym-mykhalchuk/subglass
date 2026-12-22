@@ -16,6 +16,7 @@ from subglass.glossary.loader import GlossaryEntry, GlossaryRepository
 from subglass.glossary.matcher import GlossaryMatcher
 from subglass.glossary.restorer import restore
 from subglass.mt.base import IdentityTranslationProvider, TranslationProvider
+from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
 
 # Below this, most lines in a check on accented and noisy speech were nonsense; above -0.5, few.
 _UNCERTAIN_LOGPROB = -0.7
@@ -44,6 +45,8 @@ class GlossaryTranslationService:
         if entries is not self._entries:
             self._entries, self._matcher = entries, GlossaryMatcher(entries)
         provider, target_lang = self.provider, self.target_lang  # the UI may swap them any time
+        if not transcript.is_final and isinstance(provider, CircuitBreakerTranslationProvider):
+            provider = provider.fallback  # a cloud service would bill every unfinished version
         style = provider.sentinel_style
         protected, matches = self._matcher.protect(transcript.text, self.lock_mode, style)
         if isinstance(provider, IdentityTranslationProvider):

@@ -90,6 +90,8 @@ def test_cloud_outage_still_locks_terms() -> None:
 
     breaker = CircuitBreakerTranslationProvider(Down(), PhraseBook())
     text = "Horizontal sharding distributes database writes across nodes."
+    service(breaker).translate(transcript(text, is_final=False))
+    assert not breaker._failures  # unfinished versions stay on this computer
     result = service(breaker).translate(transcript(text))
     assert result.translated_text.startswith("Горизонтальний sharding")
     assert result.provider_id == "mock"

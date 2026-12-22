@@ -179,8 +179,6 @@ class Pipeline:
             try:
                 raw = self._asr.transcribe(segment, self._stabilizer.initial_prompt)
                 self.metrics.record("asr", raw.asr_latency_ms)
-                if self._degraded_asr():  # a CPU cannot keep up with rolling partials
-                    self._chunker.partial_cadence_ms = 0
                 transcript = self._stabilizer.process(segment, raw)
             except Exception:
                 LOGGER.exception("speech recognition failed", extra={"component": "asr"})

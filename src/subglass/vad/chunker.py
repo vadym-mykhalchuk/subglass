@@ -13,6 +13,7 @@ from subglass.contracts.models import FRAME_MS, AudioFrame, BoundaryReason, Pcm,
 from subglass.vad.silero import SileroVadEngine
 
 _SOFT_SPLIT_PROB = 0.40
+_PAUSE = 160 // FRAME_MS  # shorter gaps are part of a word
 
 
 @dataclass(slots=True)
@@ -36,7 +37,7 @@ class VadChunker:
         self._rms_window = config.hard_cap_rms_window_ms // FRAME_MS
         self._overlap = config.overlap_ms // FRAME_MS
         self._gate = config.partial_speech_gate_ms // FRAME_MS
-        self.partial_cadence_ms = config.partial_cadence_ms
+        self._cadence = round(config.partial_cadence_ms / FRAME_MS)
         self._preroll: deque[_Scored] = deque(maxlen=config.preroll_ms // FRAME_MS)
         self._buffer: list[_Scored] = []
         self._end_ms = 0
@@ -118,11 +119,14 @@ class VadChunker:
         return [segment]
 
     def _partial(self) -> list[SpeechSegment]:
-        cadence = round(self.partial_cadence_ms / FRAME_MS)
         size = len(self._buffer)
-        if not cadence or self._voiced <= self._gate or size - self._last_partial < cadence:
+        if not self._cadence or self._voiced <= self._gate:
             return []
-        if self._silence_run:  # the final version is already on its way
+        if self._silence_run:  # show the last words now, not when the phrase is known to be over
+            due = self._silence_run == _PAUSE
+        else:
+            due = size - self._last_partial >= self._cadence
+        if not due:
             return []
         self._last_partial = size
         return [self._segment(self._buffer, "interim_cadence")]

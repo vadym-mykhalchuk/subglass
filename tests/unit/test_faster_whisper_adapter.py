@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from subglass.asr.base import ASRProvider
-from subglass.asr.faster_whisper import FasterWhisperProvider
+from subglass.asr.faster_whisper import FasterWhisperProvider, without_padding
 from subglass.config.models_store import asr_model_ids
 from subglass.config.schema import SubGlassConfig
 from subglass.contracts.models import PipelineHealthEvent, SpeechSegment
@@ -107,17 +107,28 @@ def test_collapsed_sentence_is_retried_without_the_prompt(retry_logprob: float, 
             text=content, words=None, avg_logprob=logprob, no_speech_prob=0.1, compression_ratio=1.0
         )
 
-    asr = provider(FakeLoader(), None)
+    loader = FakeLoader()
+    asr = provider(loader, None)
     prompts: list[str] = []
+    full: list[bool] = []
 
     def decode(_audio: object, _beam: int, prompt: str) -> list[SimpleNamespace]:
         prompts.append(prompt)
+        full.append(getattr(loader, "full_window", False))
         return [part("The", -2.2)] if prompt else [part("whole sentence", retry_logprob)]
 
     asr._decode = decode  # type: ignore[method-assign]
     assert asr.transcribe(speech(), "hint").text == text
     assert asr.transcribe(speech(partial=True), "hint").text == "The"
     assert prompts == ["hint", "", "hint"]
+    assert full == [False, True, False]
+
+
+@pytest.mark.parametrize(("spoken", "kept"), [(0, 1000), (300, 1000), (1000, 1400), (2900, 3000)])
+def test_window_is_as_long_as_the_phrase(spoken: int, kept: int) -> None:
+    features = np.zeros((80, 3000), np.float32)
+    features[:, :spoken] = 0.5
+    assert without_padding(features).shape == (80, kept)
 
 
 def test_cpu_errors_are_not_swallowed() -> None:

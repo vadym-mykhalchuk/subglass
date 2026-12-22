@@ -56,7 +56,6 @@ from subglass.ui.win32_interop import (
 )
 
 UI_TICK_MS = 33
-MIN_CPU_CADENCE_MS = 1500
 # Steers Whisper towards the right spelling of terms it rarely hears.
 DOMAIN_HINT = "Software engineering talk: closure, deadlock, mutex, sharding, CI/CD, Node.js, C++."
 _NOTIFY_CODES = {
@@ -74,11 +73,6 @@ def resolve_profile(requested: str) -> Profile:
     import ctranslate2
 
     return "gpu" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
-
-
-def partial_cadence(configured_ms: int, profile: Profile) -> int:
-    """On a CPU rolling partials stay off unless the user picked a slow cadence on purpose."""
-    return configured_ms if profile == "gpu" or configured_ms >= MIN_CPU_CADENCE_MS else 0
 
 
 def glossary_paths(config: SubGlassConfig) -> list[Path]:
@@ -139,11 +133,6 @@ class PipelineFactory:
         from subglass.vad.silero import OnnxSileroVad
 
         config = self._config
-        vad = config.vad.model_copy(
-            update={
-                "partial_cadence_ms": partial_cadence(config.vad.partial_cadence_ms, self._profile)
-            }
-        )
         engine = OnnxSileroVad(self._ensure(SILERO) / "silero_vad_v5.onnx")
         gpu, cpu = asr_model_ids(config, self._profile)
         target_lang = config.translation.target_lang
@@ -166,7 +155,7 @@ class PipelineFactory:
             lambda emit, health: CaptureThread(
                 emit, config.audio.device_id, config.audio.watchdog_silence_ms, health
             ),
-            VadChunker(vad, engine),
+            VadChunker(config.vad, engine),
             asr,
             translator,
             AsrStabilizer(DOMAIN_HINT if config.translation.source_lang == "en" else ""),

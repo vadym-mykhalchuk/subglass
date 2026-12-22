@@ -9,7 +9,8 @@
 
 ![SubGlass translates a conference talk into Ukrainian. The terms "cache" and "cache hit" stay in English and are highlighted, and pointing at one shows its definition.](docs/media/demo.gif)
 
-Recorded in real time, not sped up, on a laptop without an NVIDIA card.
+Recorded in real time, not sped up, on a laptop without an NVIDIA card. The recording is older than live
+translation, so there the text appears only after each phrase.
 
 <details>
 <summary><b>Watch 50 seconds with sound</b></summary>
@@ -35,6 +36,8 @@ and without the SubGlass glossary, into Ukrainian:
 
 ## What it does
 
+- **Translates while people are still talking.** A word appears about a second after it is spoken. Grey
+  words may still change, white ones are confirmed.
 - **Works with any sound**: a browser tab, a call, a video player. It listens to the system output,
   not the microphone.
 - **Runs on your computer.** Recognition and translation are local. Nothing is sent anywhere, and
@@ -87,8 +90,11 @@ One process, five threads, bounded queues between them. More in
 - **Translation models break placeholders.** Each term is swapped for a token before translation and
   put back afterwards. opus-mt damaged 7 of 27 tokens that looked like `GLOSS00`, and none of 27 that
   looked like `GL0`. If a token still gets lost, the term is added to the end of the line.
+- **Waiting for the end of a phrase made every word about 5 s late.** Whisper pads each phrase to 30 s,
+  so it was too slow to run more often. Most of the padding is now cut off, which makes it two to three
+  times faster, and the phrase is translated again every half a second.
 - **People do not speak in sentences.** Cutting at every short pause turned hesitant speech into
-  48 fragments. Waiting 480 ms instead of 320 ms gave 14 lines and cost 160 ms.
+  48 fragments. Waiting 480 ms instead of 320 ms gave 14 lines.
 - **Whisper makes things up.** It adds "Thanks for watching!" over music and repeats a misheard phrase
   for several lines. Only confident lines now serve as context for the next one, and lines it doubts
   are grey and start with `≈`.
@@ -99,28 +105,29 @@ One process, five threads, bounded queues between them. More in
 
 | What was measured | Result |
 | :--- | :--- |
-| Delay from the end of speech to the screen | **2.1 s** for a 3-second sentence, **2.7 s** for a 10-second one |
-| IT terms kept on four real talks | **29 of 29** |
-| Wrong words on the same talks | 5 %, 6 %, 10 %, and 25 % |
+| Delay from a spoken word to the screen | **0.8–1.0 s** for half of the words on four real talks |
+| IT terms kept on the same talks | **28 of 28** |
+| Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
-| Tests | 235, with 91 % coverage |
+| Tests | 239, with 91 % coverage |
 
 Measured on an Intel i5-12450HX laptop without an NVIDIA card, using Whisper `small.en` and opus-mt.
 
 <details>
-<summary>Delay, stage by stage</summary>
+<summary>Delay, talk by talk</summary>
 
-12 iterations of `benchmarks/latency_bench.py --profile cpu`. Median / 95th percentile, ms:
+From the moment a word is spoken to the moment its translation is on the screen. The last
+column is the version before live translation, which waited for whole phrases.
 
-| Stage | 2.9 s sentence | 10.2 s sentence |
-| :--- | ---: | ---: |
-| Speech recognition | 1587 / 1630 | 1950 / 2009 |
-| Glossary and translation | 52 / 62 | 225 / 238 |
-| Painting | 1.2 / 1.8 | 1.4 / 2.0 |
-| **From the end of speech to the screen**, with the 480 ms pause detection | **2114 / 2167** | **2653 / 2718** |
+| Talk | Half of the words | Slowest 10 % | Half of the words, before |
+| :--- | ---: | ---: | ---: |
+| Practical Cache Attacks | 0.8 s | from 1.4 s | 4.3 s |
+| Leaving legacy behind | 1.0 s | from 1.7 s | 6.3 s |
+| SELECT code_execution | 0.9 s | from 1.8 s | 5.8 s |
+| TrustZone is not enough | 0.8 s | from 2.4 s | 4.6 s |
 
-Recognition takes at least 1.5 s because Whisper always processes a 30-second window. With other
-programs open the same laptop needed about 0.6 s more.
+45 seconds of each talk in `benchmarks/messy_speech.py`, which plays the audio against a simulated clock
+and the real models. While somebody speaks, SubGlass keeps about 4 of the 12 processor threads busy.
 
 </details>
 
@@ -128,14 +135,15 @@ programs open the same laptop needed about 0.6 s more.
 <summary>Accuracy, talk by talk</summary>
 
 Two-minute excerpts of four conference talks by non-native speakers, compared with human-checked
-subtitles (`benchmarks/messy_speech.py`). The last two talks were not used for tuning.
+subtitles (`benchmarks/messy_speech.py`). The last two talks were used only to choose
+how much padding to cut off.
 
 | Talk | Wrong words | IT terms kept | Lines in Russian, before → now |
 | :--- | ---: | ---: | ---: |
-| [Practical Cache Attacks](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns) | 5 % | 17 of 17 | 3 → 0 |
-| [Leaving legacy behind](https://media.ccc.de/v/36c3-11172-leaving_legacy_behind) | 10 % | 5 of 5 | 2 → 0 |
+| [Practical Cache Attacks](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns) | 5 % | 15 of 15 | 3 → 0 |
+| [Leaving legacy behind](https://media.ccc.de/v/36c3-11172-leaving_legacy_behind) | 7 % | 5 of 5 | 2 → 0 |
 | [SELECT code_execution](https://media.ccc.de/v/36c3-10701-select_code_execution_from_using_sqlite) | 6 % | 4 of 4 | 1 → 0 |
-| [TrustZone is not enough](https://media.ccc.de/v/34c3-8831-trustzone_is_not_enough) | 25 % | 3 of 3 | 0 → 0 |
+| [TrustZone is not enough](https://media.ccc.de/v/34c3-8831-trustzone_is_not_enough) | 24 % | 4 of 4 | 0 → 0 |
 
 </details>
 

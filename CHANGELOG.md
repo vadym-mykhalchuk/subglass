@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Translation while the speaker is still talking: a word appears about 1 s after it is spoken instead of
+  5 s. Grey words may still change, white ones are confirmed
 - Clean-up of live speech: "um", "uh", false starts, and repeated words are left out
 - `≈` and a grey colour on a line the recogniser itself doubts
 - Subtitles can be hidden from screenshots and screen sharing
@@ -14,6 +16,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Recognition on a CPU takes 0.4 to 0.7 s instead of 1.5 s, because most of the padding is cut off
+- Subtitles are aligned to the left, so that a growing line stays still
+- Unfinished phrases are translated locally even when a cloud translator is chosen
 - The dark panel is only as tall as the text, except while you move the window
 - A definition is shown above the sentence, in a larger font
 - Opening the program twice no longer starts a second copy without hotkeys

@@ -52,7 +52,13 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
 ## Decisions worth knowing
 
 - **480 ms of silence ends a sentence**, not 320 ms as planned at first. On hesitant speech this
-  gave 14 lines instead of 48, for 160 ms of delay.
+  gave 14 lines instead of 48. The words do not wait for it: a partial goes out after 160 ms.
+- **On a CPU Whisper gets the phrase plus 4 s of padding, at least 10 s, instead of 30 s.** That takes
+  0.4 to 0.7 s instead of 1.5 s. With 2 s, or a window of 8 s, a strong accent gave 26 % wrong words
+  instead of 23 %. A phrase that still collapses is recognised again with the full window.
+- **Words are white once two versions in a row agree on them.** In a trial that showed nothing but
+  agreed words the text was twice as late, so new words are shown at once, in grey.
+- **Partials are always translated locally.** A cloud service would bill every version.
 - **Only confident lines become context for the next one.** With every line in the prompt one
   misheard phrase kept coming back. With none, Whisper lost an 11-second sentence of a real talk.
 - **Russian words are forbidden while decoding Ukrainian.** opus-mt slips into Russian on unfinished

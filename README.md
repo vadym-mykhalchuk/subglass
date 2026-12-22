@@ -72,7 +72,7 @@ and without the SubGlass glossary, into Ukrainian:
 - **Runs on your computer.** Recognition and translation run locally by default, and
   transcripts are not saved unless you ask for it.
 - **Stays out of the way.** The mouse clicks through the subtitles.
-- **Explains 473 IT terms**, from AI to security, and leaves the same words alone in everyday speech:
+- **Explains 1,121 IT terms**, from CPU caches and compilers to AI and cryptography, and leaves the same words alone in everyday speech:
   a *cookie* in a browser is a term, one in a jar is not. [Add your own](docs/glossary_authoring.md).
 
 Choose **Move** or press the active move shortcut to reposition the subtitles or hover over a term for its definition.
@@ -132,7 +132,7 @@ One process, five threads, bounded queues between them. More in
 | What was measured | Result |
 | :--- | :--- |
 | Simulated delay to a result covering the word’s audio | **0.8–1.0 s** for half of the words on four real talks |
-| IT terms recognised in the English transcript | **34 of 34** |
+| IT terms recognised in the English transcript | **38 of 38** |
 | Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
 | Tests | 271 on Windows, with 89 % coverage |
@@ -169,9 +169,9 @@ how much padding to cut off.
 | Talk | Wrong words | Terms recognised in English | Lines in Russian, before → now |
 | :--- | ---: | ---: | ---: |
 | [Practical Cache Attacks](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns) | 5 % | 18 of 18 | 3 → 0 |
-| [Leaving legacy behind](https://media.ccc.de/v/36c3-11172-leaving_legacy_behind) | 7 % | 6 of 6 | 2 → 0 |
-| [SELECT code_execution](https://media.ccc.de/v/36c3-10701-select_code_execution_from_using_sqlite) | 6 % | 6 of 6 | 1 → 0 |
-| [TrustZone is not enough](https://media.ccc.de/v/34c3-8831-trustzone_is_not_enough) | 24 % | 4 of 4 | 0 → 0 |
+| [Leaving legacy behind](https://media.ccc.de/v/36c3-11172-leaving_legacy_behind) | 7 % | 8 of 8 | 2 → 0 |
+| [SELECT code_execution](https://media.ccc.de/v/36c3-10701-select_code_execution_from_using_sqlite) | 6 % | 7 of 7 | 1 → 0 |
+| [TrustZone is not enough](https://media.ccc.de/v/34c3-8831-trustzone_is_not_enough) | 24 % | 5 of 5 | 0 → 0 |
 
 </details>
 

@@ -6,8 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- 337 new glossary terms, 473 in total: AI, security, networking, Git, Linux, hardware, frontend, testing and more.
-  Words with an everyday meaning, such as *cookie*, *commit* or *kernel*, count as terms only next to other IT words.
+- 985 new glossary terms, 1,121 in total. Besides the basics of AI, security, networking, Git and Linux, there are
+  advanced ones: CPU internals, compilers, type systems, database engines, consensus, cryptography, exploits, neural
+  networks and algorithms.
+- Words with an everyday meaning, such as *cookie*, *kernel* or *socket*, count as terms only next to other IT words.
 
 ### Changed
 

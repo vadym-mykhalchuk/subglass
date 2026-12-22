@@ -120,6 +120,21 @@ def test_context_rules(matcher: GlossaryMatcher, text: str, count: int) -> None:
         "The front end of the car was damaged.",
         "He will exploit every weakness of the other team.",
         "The mock exam was harder than the real one.",
+        "Gil locked the front door and went home.",
+        "The lamp plugs into a wall socket.",
+        "Home ownership costs more over a lifetime.",
+        "The playwright's scripts were performed in London last year.",
+        "A blood test showed low selenium levels.",
+        "Read their bios on the festival website.",
+        "The dropout rate of the training program was very high.",
+        "We share a shared memory of that summer by the lake.",
+        "Her chain of thought was interrupted by the phone.",
+        "He tries strings of different thickness on his guitar.",
+        "A postmortem examination showed the cause of death.",
+        "I vacuum under the tables every Saturday.",
+        "The interpreter translated the president's speech into French.",
+        "He tore his ACL during the football game.",
+        "The man in the middle of the room is my uncle.",
     ],
 )
 def test_everyday_words_are_left_alone(matcher: GlossaryMatcher, text: str) -> None:
@@ -135,12 +150,36 @@ def test_everyday_words_are_left_alone(matcher: GlossaryMatcher, text: str) -> N
         ("a buffer overflow in the Linux kernel", ["buffer overflow", "Linux", "kernel"]),
         ("side-channel attacks on the CPU", ["side-channel attacks", "CPU"]),
         ("The frontend calls our REST API", ["frontend", "REST API"]),
+        ("The GIL prevents Python threads from running", ["GIL", "Python"]),
+        ("store the password with a salt and hash it with bcrypt", ["salt", "bcrypt"]),
+        ("Compaction in RocksDB", ["Compaction", "RocksDB"]),
+        ("ownership rules in Rust", ["ownership", "Rust"]),
     ],
 )
 def test_same_words_are_terms_in_an_it_talk(
     matcher: GlossaryMatcher, text: str, expected: list[str]
 ) -> None:
     assert locked(matcher, text) == expected
+
+
+@pytest.mark.parametrize(
+    "term",
+    [
+        *("HTTP/3", "tight coupling", "imperative programming", "zero-shot", "exploding gradient"),
+        *(
+            "read amplification",
+            "Turing machine",
+            "adjacency matrix",
+            "Valgrind",
+            "Argon2",
+            "L3 cache",
+        ),
+    ],
+)
+def test_neighbouring_term_is_not_shown_as_another(matcher: GlossaryMatcher, term: str) -> None:
+    # The subtitle shows canonical_term, so an alias has to mean exactly the same thing.
+    (match,) = matcher.protect(f"the system uses {term}", "exact", "nmt_token")[1]
+    assert match.canonical_term == term
 
 
 def test_second_closure_is_the_locked_one(matcher: GlossaryMatcher) -> None:

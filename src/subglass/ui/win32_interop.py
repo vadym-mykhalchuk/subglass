@@ -22,6 +22,7 @@ WM_HOTKEY = 0x0312
 _MODIFIERS = {"alt": 0x1, "ctrl": 0x2, "shift": 0x4, "win": 0x8}
 _MOD_NOREPEAT = 0x4000
 _DPI_PER_MONITOR_AWARE_V2 = -4
+WDA_NONE, WDA_EXCLUDEFROMCAPTURE = 0x00, 0x11
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
@@ -30,6 +31,7 @@ user32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize
 user32.SetWindowLongPtrW.restype = ctypes.c_ssize_t
 user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, *[ctypes.c_int] * 4, wintypes.UINT]
 user32.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT]
+user32.SetWindowDisplayAffinity.argtypes = [wintypes.HWND, wintypes.DWORD]
 user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
 
 
@@ -45,6 +47,12 @@ def apply_overlay_styles(hwnd: int, click_through: bool) -> None:
     style = style | pass_through if click_through else style & ~pass_through
     user32.SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style)
     _set_topmost(hwnd, SWP_FRAMECHANGED)
+
+
+def hide_from_capture(hwnd: int, hidden: bool) -> bool:
+    """Leave the window out of screenshots and screen sharing. False when Windows refuses."""
+    affinity = WDA_EXCLUDEFROMCAPTURE if hidden else WDA_NONE
+    return bool(user32.SetWindowDisplayAffinity(hwnd, affinity))
 
 
 def reassert_topmost(hwnd: int) -> None:

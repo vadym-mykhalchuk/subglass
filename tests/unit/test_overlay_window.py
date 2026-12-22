@@ -139,6 +139,24 @@ def test_placement_round_trip(qtbot) -> None:
     assert window.x() >= -100 and window.y() >= -100
 
 
+def affinity(window: OverlayWindow) -> int:
+    value = ctypes.c_ulong()
+    assert ctypes.windll.user32.GetWindowDisplayAffinity(int(window.winId()), ctypes.byref(value))
+    return value.value
+
+
+def test_hiding_from_screen_share_survives_hide_and_show(window: OverlayWindow) -> None:
+    assert affinity(window) == win32_interop.WDA_NONE
+    assert win32_interop.hide_from_capture(int(window.winId()), True)
+    window.hide()
+    window.show()
+    window.set_interaction_mode("interactive")
+    assert affinity(window) == win32_interop.WDA_EXCLUDEFROMCAPTURE
+    assert win32_interop.hide_from_capture(int(window.winId()), False)
+    assert affinity(window) == win32_interop.WDA_NONE
+    assert not win32_interop.hide_from_capture(0, True)
+
+
 def test_hotkey_parsing() -> None:
     flags, key = parse_hotkey("Win+Alt+S")
     assert flags & 0xF == 0x8 | 0x1 and key == ord("S")
@@ -202,6 +220,7 @@ def test_tray_controls_work_without_hotkeys(qtbot) -> None:
         on_pause=note("pause"),
         on_hide=note("hide"),
         on_bilingual=log.append,
+        on_hide_from_share=lambda on: log.append(("share", on)),
         on_language=log.append,
         on_open_folder=note("folder"),
         on_quit=note("quit"),
@@ -212,8 +231,17 @@ def test_tray_controls_work_without_hotkeys(qtbot) -> None:
                 action.menu().actions()[1].trigger()
             else:
                 action.trigger()
-        assert log == ["interactive", "pause", "hide", True, "pl", "folder", "quit"]
+        assert log == [
+            "interactive",
+            "pause",
+            "hide",
+            True,
+            ("share", True),
+            "pl",
+            "folder",
+            "quit",
+        ]
         tray.interactive.setChecked(False)  # reflecting state must not call back
-        assert len(log) == 7
+        assert len(log) == 8
     finally:
         tray.icon.hide()

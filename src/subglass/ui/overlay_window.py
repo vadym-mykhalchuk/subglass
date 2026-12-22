@@ -199,11 +199,12 @@ class OverlayWindow(QWidget):
         screen = self.screen()
         assert screen is not None
         x, y, width, height = _work_area(screen)
-        center = self.geometry().center()
+        # QRect.center() rounds down, which moved the window one pixel with every save.
+        center_x, center_y = self.x() + self.width() / 2, self.y() + self.height() / 2
         return OverlayConfig(
             monitor_name=screen.name(),
-            rel_x=min(1.0, max(0.0, round((center.x() - x) / width, 4))),
-            rel_y=min(1.0, max(0.0, round((center.y() - y) / height, 4))),
+            rel_x=min(1.0, max(0.0, round((center_x - x) / width, 4))),
+            rel_y=min(1.0, max(0.0, round((center_y - y) / height, 4))),
             width=self.width(),
             height=self.height(),
         )

@@ -36,7 +36,8 @@ The download is about 800 MB. With an NVIDIA card, use `uv sync --extra cuda` an
 | `Win+Alt+H` | Hide and show |
 
 The tray menu does the same, and also changes the language (Ukrainian, Polish, Russian, or English
-without translation), turns on glosses such as `closure (замикання)`, and quits. All settings are in
+without translation), turns on glosses such as `closure (замикання)`, hides the subtitles
+from screenshots and screen sharing, and quits. All settings are in
 `%LOCALAPPDATA%\SubGlass\config.toml`.
 
 ## How it works
@@ -63,10 +64,11 @@ Intel i5-12450HX laptop, no NVIDIA card, `small.en` + opus-mt, 12 iterations of
 | Speech recognition | 1587 / 1630 | 1950 / 2009 |
 | Glossary and translation | 52 / 62 | 225 / 238 |
 | Painting | 1.2 / 1.8 | 1.4 / 2.0 |
-| **From the end of speech to the screen**, with the 320 ms pause detection | **1954 / 2007** | **2493 / 2558** |
+| **From the end of speech to the screen**, with the 480 ms pause detection | **2114 / 2167** | **2653 / 2718** |
 
 Peak memory is 750 MB. Long sentences meet the [specification](docs/spec/TECHNICAL_SPECIFICATION.md);
 short ones miss its 0.9 s recognition target, because Whisper always processes a 30-second window.
+With other programs open the same laptop needed about 0.6 s more.
 
 **Not measured:** the GPU profile. It is implemented and tested with fakes, but there was no NVIDIA
 card to run it on. The same goes for DeepL and OpenAI, which need a paid key.

@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Clean-up of live speech: "um", "uh", false starts, and repeated words are left out
 - `≈` and a grey colour on a line the recogniser itself doubts
+- Subtitles can be hidden from screenshots and screen sharing
 - `benchmarks/messy_speech.py`, which compares subtitles of real talks with human ones
 - Terms *cache hit*, *cache miss*, and *cache line*
 
@@ -18,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The window no longer moves by one pixel with every restart
 - Unfinished sentences are no longer translated into Russian instead of Ukrainian
 - A misheard phrase no longer returns in the following lines
 - A sentence that Whisper gives up on is recognised once more without the context

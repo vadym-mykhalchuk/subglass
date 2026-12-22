@@ -91,6 +91,7 @@ class UiConfig(_Section):
     max_visible_utterances: int = Field(3, ge=1, le=3)
     subtitle_ttl_ms: int = Field(7000, ge=500)
     interaction_mode: InteractionMode = "click_through"
+    hide_from_screen_share: bool = False
     hotkey_toggle_interactive: str = "Win+Alt+S"
     hotkey_pause: str = "Win+Alt+P"
     hotkey_hide: str = "Win+Alt+H"

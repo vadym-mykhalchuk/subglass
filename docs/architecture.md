@@ -41,7 +41,7 @@ flowchart LR
 | Three cloud translation failures in 30 s | Translate locally for 60 s, then probe the cloud | `MT_PROVIDER_FALLBACK` |
 | The translator loses a protected term | Put the term back, or append it as `[term]` | `SENTINEL_RESTORE_FALLBACK` |
 | Models missing while offline | Overlay shows the folder and the prefetch command | `MODEL_MISSING_OFFLINE` |
-| Broken `config.toml` | Rename it to `.bak`, start with defaults | `CONFIG_QUARANTINED` |
+| Broken `config.toml` | Rename it to `config.toml.corrupt.<time>`, start with defaults | `CONFIG_QUARANTINED` |
 
 ## Privacy
 

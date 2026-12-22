@@ -118,6 +118,22 @@ def test_controls(make_app, qtbot) -> None:
     assert load_config().glossary.lock_mode == "bilingual_gloss"
 
 
+def test_window_options_are_saved_and_restored(make_app, monkeypatch: pytest.MonkeyPatch) -> None:
+    app = make_app()
+    home = app.window.placement()
+    app.tray.hide_from_share.trigger()
+    app.shutdown()
+    saved = load_config()
+    assert saved.ui.hide_from_screen_share and saved.overlay == home
+
+    again = make_app(saved)
+    assert again.window.placement() == home
+    monkeypatch.setattr(app_module, "hide_from_capture", lambda *_: False)
+    again.tray.hide_from_share.trigger()
+    assert again.tray.hide_from_share.isChecked()  # still hidden, so the box stays ticked
+    assert load_config().ui.hide_from_screen_share
+
+
 def test_language_switch(make_app, qtbot) -> None:
     app = make_app()
     qtbot.waitUntil(lambda: app._status == "listening", timeout=3000)

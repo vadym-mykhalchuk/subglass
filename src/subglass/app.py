@@ -48,7 +48,11 @@ from subglass.pipeline.orchestrator import Pipeline
 from subglass.ui.overlay_state import SubtitleState
 from subglass.ui.overlay_window import OverlayWindow
 from subglass.ui.tray import SystemTrayController
-from subglass.ui.win32_interop import GlobalHotkeyManager, enable_per_monitor_dpi_v2
+from subglass.ui.win32_interop import (
+    GlobalHotkeyManager,
+    enable_per_monitor_dpi_v2,
+    hide_from_capture,
+)
 
 UI_TICK_MS = 33
 MIN_CPU_CADENCE_MS = 1500
@@ -59,6 +63,7 @@ _NOTIFY_CODES = {
     "CONFIG_QUARANTINED",
     "VRAM_PRESSURE_DEGRADE",
     "LANGUAGE_FAILED",
+    "SCREEN_SHARE_VISIBLE",
 }
 
 
@@ -192,6 +197,7 @@ class SubGlassApp:
             on_pause=self.toggle_pause,
             on_hide=self.toggle_hidden,
             on_bilingual=self.set_bilingual,
+            on_hide_from_share=self.set_hidden_from_share,
             on_language=self.set_language,
             on_open_folder=lambda: os.startfile(data_dir()),
             on_quit=self.quit,
@@ -207,6 +213,8 @@ class SubGlassApp:
         self._hotkeys.register(config.ui.hotkey_hide, self.toggle_hidden)
         for event in early_events:
             self.report(event)
+        if config.ui.hide_from_screen_share:
+            self._hide_from_share(True)
         self._timer = QTimer()
         self._timer.timeout.connect(self._tick)
         self._timer.start(UI_TICK_MS)
@@ -305,6 +313,24 @@ class SubGlassApp:
             saved.glossary.lock_mode = mode
 
         _edit_saved_config(edit)
+
+    def set_hidden_from_share(self, hidden: bool) -> None:
+        if not self._hide_from_share(hidden):
+            return
+
+        def edit(saved: SubGlassConfig) -> None:
+            saved.ui.hide_from_screen_share = hidden
+
+        _edit_saved_config(edit)
+
+    def _hide_from_share(self, hidden: bool) -> bool:
+        """Never leave the box ticked when the subtitles are in fact visible to others."""
+        done = hide_from_capture(int(self.window.winId()), hidden)
+        if not done:
+            self.tray.hide_from_share.setChecked(not hidden)
+            text = "Windows refused to change this. Others see the subtitles when you share."
+            self.report(PipelineHealthEvent("overlay", "warning", "SCREEN_SHARE_VISIBLE", text))
+        return done
 
     def set_language(self, language: str) -> None:
         self._config.translation.target_lang = language

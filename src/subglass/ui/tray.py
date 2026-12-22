@@ -22,6 +22,7 @@ class SystemTrayController(QObject):
         on_pause: Callable[[], None],
         on_hide: Callable[[], None],
         on_bilingual: Callable[[bool], None],
+        on_hide_from_share: Callable[[bool], None],
         on_language: Callable[[str], None],
         on_open_folder: Callable[[], None],
         on_quit: Callable[[], None],
@@ -41,6 +42,11 @@ class SystemTrayController(QObject):
         self.bilingual.setChecked(config.glossary.lock_mode == "bilingual_gloss")
         self.bilingual.toggled.connect(on_bilingual)
         self.menu.addAction(self.bilingual)
+        self.hide_from_share = QAction("Hide from screen sharing", self.menu)
+        self.hide_from_share.setCheckable(True)
+        self.hide_from_share.setChecked(ui.hide_from_screen_share)
+        self.hide_from_share.triggered.connect(on_hide_from_share)
+        self.menu.addAction(self.hide_from_share)
         language_menu = self.menu.addMenu("Subtitle language")
         assert language_menu is not None
         group = QActionGroup(language_menu)

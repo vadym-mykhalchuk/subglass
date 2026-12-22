@@ -10,7 +10,13 @@
 ![SubGlass translates a conference talk into Ukrainian. The terms "cache" and "cache hit" stay in English and are highlighted, and pointing at one shows its definition.](docs/media/demo.gif)
 
 Recorded in real time, not sped up, on a laptop without an NVIDIA card.
-**[Watch 50 seconds with sound](docs/media/demo.mp4)**
+
+<details>
+<summary><b>Watch 50 seconds with sound</b></summary>
+
+https://github.com/user-attachments/assets/75869f54-6b03-4bb2-b46e-1c3869a6190c
+
+</details>
 
 <sub>Talk: [Practical Cache Attacks from the Network and Bad Cat Puns](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns)
 by Michael Kurth, 36C3, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Excerpt, resized, subtitles added.</sub>

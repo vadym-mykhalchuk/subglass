@@ -101,7 +101,7 @@ def run(profile: str, iterations: int, mock: bool) -> dict[str, Any]:
     config = SubGlassConfig()
     if mock:
         vad: Any = EnergyVad()
-        asr: Any = ScriptedAsr([CLIPS["short 1-3 s"]])
+        asr: Any = ScriptedAsr()
         translator: Any = PhraseBook()
     else:
         store = ModelsStore()

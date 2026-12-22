@@ -1,0 +1,199 @@
+"""The composition root with a real window, tray and threads, and fake models."""
+
+import json
+import sys
+import time
+
+import numpy as np
+import pytest
+
+if sys.platform != "win32":
+    pytest.skip("needs Win32", allow_module_level=True)
+
+import subglass.app as app_module
+from benchmarks.fakes import EnergyVad, ManualCapture, PhraseBook, ScriptedAsr, noise, tone
+from subglass.app import (
+    PipelineFactory,
+    SubGlassApp,
+    glossary_paths,
+    partial_cadence,
+    resolve_profile,
+)
+from subglass.audio.resampler import StreamingResampler
+from subglass.config.loader import data_dir, load_config
+from subglass.config.models_store import ModelMissingError
+from subglass.config.schema import SubGlassConfig, VadConfig
+from subglass.contracts.models import FRAME_MS, AudioFrame, now_ms
+from subglass.glossary.loader import LocalJsonGlossaryRepository
+from subglass.mt.base import IdentityTranslationProvider
+from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
+from subglass.mt.service import GlossaryTranslationService
+from subglass.observability.logging import setup_logging
+from subglass.pipeline.orchestrator import Pipeline
+from subglass.vad.chunker import VadChunker
+
+pytestmark = [pytest.mark.windows_only, pytest.mark.integration]
+
+
+class FakeFactory:
+    error: Exception | None = None
+
+    def __init__(self, config: SubGlassConfig, health, _notice) -> None:
+        self.config, self.health = config, health
+
+    def provider(self, language: str):
+        if language == "pl":
+            raise ModelMissingError("nllb", data_dir())
+        return IdentityTranslationProvider() if language == "en" else PhraseBook()
+
+    def pipeline(self) -> Pipeline:
+        if self.error:
+            raise self.error
+        repository = LocalJsonGlossaryRepository(glossary_paths(self.config))
+        return Pipeline(
+            ManualCapture,
+            VadChunker(VadConfig(partial_cadence_ms=0), EnergyVad()),
+            ScriptedAsr(),
+            GlossaryTranslationService(repository, PhraseBook(), "uk"),
+            health_callback=self.health,
+        )
+
+
+# Qt objects must die on the UI thread, but a garbage collection may start on any thread.
+ALIVE: list[SubGlassApp] = []
+
+
+@pytest.fixture
+def make_app(qtbot, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(app_module, "PipelineFactory", FakeFactory)
+    started: list[SubGlassApp] = []
+
+    def make(config: SubGlassConfig | None = None) -> SubGlassApp:
+        config = config or SubGlassConfig()
+        config.ui.hotkey_toggle_interactive = "Ctrl+Alt+Shift+7"
+        config.ui.hotkey_pause = "Ctrl+Alt+Shift+8"
+        config.ui.hotkey_hide = "Ctrl+Alt+Shift+9"
+        setup_logging(config)
+        app = SubGlassApp(config, [])
+        qtbot.addWidget(app.window)
+        started.append(app)
+        ALIVE.append(app)
+        app.start()
+        return app
+
+    yield make
+    for app in started:
+        app.shutdown()
+
+
+def test_sound_becomes_a_subtitle(make_app, qtbot) -> None:
+    app = make_app()
+    assert app.window.isVisible()
+    qtbot.waitUntil(lambda: app._status == "listening", timeout=3000)
+    frames = StreamingResampler(48_000, 2).process(np.concatenate([tone(1.5), noise(1.0)]))
+    for i, pcm in enumerate(frames):
+        while app._pipeline.audio_queue.qsize() > 50:
+            time.sleep(0.001)
+        app._pipeline._capture.emit(AudioFrame(i, now_ms() + i * FRAME_MS, pcm, "test"))
+    qtbot.waitUntil(lambda: bool(app.window._payload.utterances), timeout=3000)
+    (line,) = app.window._payload.utterances
+    assert line.translated_text.startswith("closure захоплює")
+    assert app.window.notice == ""
+
+
+def test_controls(make_app, qtbot) -> None:
+    app = make_app()
+    qtbot.waitUntil(lambda: app._status == "listening", timeout=3000)
+    app.toggle_pause()
+    qtbot.waitUntil(lambda: app._status == "paused", timeout=1000)
+    assert app.tray.paused.isChecked()
+    app.toggle_pause()
+    qtbot.waitUntil(lambda: app._status == "listening", timeout=1000)
+    app.toggle_interactive()
+    assert app.window.interaction_mode == "interactive" and app.tray.interactive.isChecked()
+    app.toggle_hidden()
+    assert not app.window.isVisible() and app.tray.hidden.isChecked()
+    app.tray.bilingual.trigger()
+    assert app._pipeline.translator.lock_mode == "bilingual_gloss"
+    assert load_config().glossary.lock_mode == "bilingual_gloss"
+
+
+def test_language_switch(make_app, qtbot) -> None:
+    app = make_app()
+    qtbot.waitUntil(lambda: app._status == "listening", timeout=3000)
+    app.tray.languages["en"].trigger()
+    qtbot.waitUntil(lambda: app._pipeline.translator.target_lang == "en", timeout=2000)
+    qtbot.waitUntil(lambda: load_config().translation.target_lang == "en", timeout=2000)
+
+    app.tray.languages["pl"].trigger()  # its model cannot be loaded
+    qtbot.waitUntil(app.tray.languages["en"].isChecked, timeout=2000)
+    assert app._pipeline.translator.target_lang == "en"
+    assert load_config().translation.target_lang == "en"
+
+
+def test_language_picked_while_loading(make_app, qtbot) -> None:
+    config = SubGlassConfig()
+    config.translation.target_lang = "en"  # the fake pipeline always starts with "uk"
+    app = make_app(config)
+    qtbot.waitUntil(lambda: app._status == "listening", timeout=3000)
+    qtbot.waitUntil(lambda: app._pipeline.translator.target_lang == "en", timeout=2000)
+
+
+def test_only_placement_is_saved_on_exit(make_app) -> None:
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"  # as if it came from the command line
+    app = make_app(config)
+    app.window.resize(700, 200)
+    app.shutdown()
+    saved = load_config()
+    assert (saved.overlay.width, saved.overlay.height) == (700, 200)
+    assert saved.asr.profile == "auto"
+
+
+@pytest.mark.parametrize(
+    ("error", "notice", "code"),
+    [
+        (ModelMissingError("m", data_dir()), "subglass models prefetch", "MODEL_MISSING_OFFLINE"),
+        (MemoryError("bad allocation"), "Not enough free memory", None),
+    ],
+)
+def test_failed_start_is_explained(
+    make_app, qtbot, monkeypatch: pytest.MonkeyPatch, error: Exception, notice: str, code: str
+) -> None:
+    monkeypatch.setattr(FakeFactory, "error", error)
+    app = make_app()
+    qtbot.waitUntil(lambda: app._status == "error", timeout=3000)
+    qtbot.waitUntil(lambda: notice in app.window.notice, timeout=1000)
+    log = (data_dir() / "logs" / "subglass.jsonl").read_text(encoding="utf-8").splitlines()
+    codes = {json.loads(line).get("event_code") for line in log}
+    assert code in codes
+
+
+def test_factory_chooses_providers(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    monkeypatch.setattr(app_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
+    monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
+    monkeypatch.setattr("subglass.mt.cloud_api.get_secret", lambda name: "key")
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"
+    factory = PipelineFactory(config, lambda e: None, lambda text: None)
+    assert isinstance(factory.provider("en"), IdentityTranslationProvider)
+    assert factory.provider("uk") is factory.provider("uk")  # one copy of the model in memory
+    config.translation.mt_provider = "cloud_deepl"
+    assert isinstance(factory.provider("uk"), CircuitBreakerTranslationProvider)
+
+
+def test_unhandled_error_is_logged() -> None:
+    setup_logging(SubGlassConfig())
+    app_module.log_unhandled(ValueError, ValueError("boom"), None)
+    log = (data_dir() / "logs" / "subglass.jsonl").read_text(encoding="utf-8")
+    assert "ValueError: boom" in log
+
+
+def test_small_rules() -> None:
+    assert (resolve_profile("gpu"), resolve_profile("cpu")) == ("gpu", "cpu")
+    assert [partial_cadence(ms, "cpu") for ms in (500, 1499, 1500)] == [0, 0, 1500]
+    assert partial_cadence(500, "gpu") == 500
+    config = SubGlassConfig()
+    config.glossary.packs = ["assets/glossaries/en_it_core.json", "mine.json"]
+    bundled, own = glossary_paths(config)
+    assert bundled.exists() and own == data_dir() / "mine.json"

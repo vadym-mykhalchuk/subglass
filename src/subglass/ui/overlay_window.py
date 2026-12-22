@@ -1,0 +1,214 @@
+"""Translucent always-on-top subtitle window."""
+
+from __future__ import annotations
+
+from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer
+from PyQt6.QtGui import (
+    QColor,
+    QFont,
+    QGuiApplication,
+    QMouseEvent,
+    QPainter,
+    QPaintEvent,
+    QScreen,
+    QShowEvent,
+    QTextDocument,
+)
+from PyQt6.QtWidgets import QApplication, QMenu, QToolTip, QWidget
+
+from subglass.config.schema import OverlayConfig, UiConfig
+from subglass.contracts.models import InteractionMode, OverlayRenderPayload, now_ms
+from subglass.ui import win32_interop
+from subglass.ui.overlay_state import Rect, clamp_geometry_to_screens, utterance_html
+
+_BADGE_COLORS = {
+    "listening": "#3ddc84",
+    "paused": "#9aa4b2",
+    "degraded": "#ffb020",
+    "reconnecting": "#4da3ff",
+    "error": "#ff5a5a",
+}
+_PADDING = 14
+_BADGE_HEIGHT = 22
+_RESIZE_CORNER = 24
+_FADE_MS = 500
+_TOPMOST_INTERVAL_MS = 2000
+
+
+class OverlayWindow(QWidget):
+    def __init__(self, ui: UiConfig, placement: OverlayConfig) -> None:
+        super().__init__(
+            None,
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool,
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setMouseTracking(True)
+        self.setMinimumSize(200, 60)
+        self.interaction_mode: InteractionMode = ui.interaction_mode
+        self.notice = ""
+        self.tray_menu: QMenu | None = None
+        self._opacity = ui.opacity
+        self._payload = OverlayRenderPayload([], "reconnecting", self.interaction_mode, 0.0)
+        self._document = QTextDocument(self)
+        self._document.setDocumentMargin(0)
+        self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
+        self._place(placement)
+        self._topmost_timer = QTimer(self)
+        self._topmost_timer.timeout.connect(self.keep_on_top)
+        self._topmost_timer.start(_TOPMOST_INTERVAL_MS)
+        app = QGuiApplication.instance()
+        assert isinstance(app, QGuiApplication)
+        app.screenRemoved.connect(self._return_to_visible_screen)
+
+    # --- content ---------------------------------------------------------------------------
+
+    def show_payload(self, payload: OverlayRenderPayload, notice: str = "") -> None:
+        fading = any(u.expires_ms - now_ms() < _FADE_MS for u in payload.utterances[-1:])
+        if payload != self._payload or notice != self.notice or fading:
+            self._payload, self.notice = payload, notice
+            self.update()
+
+    def _layout_text(self) -> QPointF:
+        """Fill the document and return where it is painted."""
+        lines = [utterance_html(u) for u in self._payload.utterances]
+        if self.notice:
+            lines = [f'<p align="center" style="color:#ffd479">{self.notice}</p>']
+        available = self.height() - _BADGE_HEIGHT - _PADDING
+        self._document.setTextWidth(self.width() - 2 * _PADDING)
+        self._document.setHtml("".join(lines))
+        while len(lines) > 1 and self._document.size().height() > available:
+            lines.pop(0)  # the newest sentence matters most
+            self._document.setHtml("".join(lines))
+        top = self.height() - _PADDING - self._document.size().height()
+        return QPointF(_PADDING, max(_BADGE_HEIGHT, top))
+
+    def paintEvent(self, a0: QPaintEvent | None) -> None:
+        interactive = self.interaction_mode == "interactive"
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        utterances = self._payload.utterances
+        if utterances or self.notice or interactive:
+            if utterances and not (interactive or self.notice):
+                left = utterances[-1].expires_ms - now_ms()
+                painter.setOpacity(max(0.0, min(1.0, left / _FADE_MS)))
+            painter.setBrush(QColor(12, 16, 24, round(255 * self._opacity)))
+            painter.setPen(QColor("#4da3ff") if interactive else Qt.PenStyle.NoPen)
+            painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 12, 12)
+            painter.save()
+            painter.translate(self._layout_text())
+            self._document.drawContents(painter)
+            painter.restore()
+        self._paint_badge(painter, interactive)
+        painter.end()
+
+    def _paint_badge(self, painter: QPainter, interactive: bool) -> None:
+        painter.setOpacity(1.0)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(_BADGE_COLORS[self._payload.status_badge]))
+        painter.drawEllipse(QRectF(12, 9, 8, 8))
+        if self._payload.status_badge == "listening" and not interactive:
+            return  # a quiet dot is enough while everything works
+        label: str = self._payload.status_badge
+        if interactive and self._payload.latency_ms:
+            label += f"  {self._payload.latency_ms:.0f} ms"
+        painter.setPen(QColor("#d7dee8"))
+        painter.setFont(QFont("Segoe UI", 8))
+        painter.drawText(QPointF(26, 17), label)
+
+    # --- interaction -----------------------------------------------------------------------
+
+    def set_interaction_mode(self, mode: InteractionMode) -> None:
+        self.interaction_mode = mode
+        win32_interop.apply_overlay_styles(int(self.winId()), mode == "click_through")
+        QToolTip.hideText()
+        self.update()
+
+    def showEvent(self, a0: QShowEvent | None) -> None:
+        super().showEvent(a0)
+        self.set_interaction_mode(self.interaction_mode)  # Qt resets the styles on show
+
+    def keep_on_top(self) -> None:
+        menu_open = self.tray_menu is not None and self.tray_menu.isVisible()
+        if self.isVisible() and not menu_open and QApplication.activePopupWidget() is None:
+            win32_interop.reassert_topmost(int(self.winId()))
+
+    def tooltip_at(self, position: QPoint) -> str | None:
+        """Definition of the locked term under the cursor, in interactive mode only."""
+        layout = self._document.documentLayout()
+        if self.interaction_mode != "interactive" or layout is None:
+            return None
+        term_id = layout.anchorAt(QPointF(position) - self._layout_text())
+        for utterance in self._payload.utterances:
+            for term in utterance.locked_terms:
+                if term.term_id == term_id:
+                    return term.definition_short
+        return None
+
+    def mouseMoveEvent(self, a0: QMouseEvent | None) -> None:
+        if a0 is None:
+            return
+        if definition := self.tooltip_at(a0.pos()):
+            QToolTip.showText(a0.globalPosition().toPoint(), definition, self)
+        else:
+            QToolTip.hideText()
+        corner = self._in_resize_corner(a0.pos())
+        self.setCursor(Qt.CursorShape.SizeFDiagCursor if corner else Qt.CursorShape.SizeAllCursor)
+
+    def mousePressEvent(self, a0: QMouseEvent | None) -> None:
+        handle = self.windowHandle()
+        if a0 is None or handle is None or a0.button() != Qt.MouseButton.LeftButton:
+            return
+        if self._in_resize_corner(a0.pos()):
+            handle.startSystemResize(Qt.Edge.RightEdge | Qt.Edge.BottomEdge)
+        else:
+            handle.startSystemMove()
+
+    def leaveEvent(self, a0: QEvent | None) -> None:
+        QToolTip.hideText()
+
+    def _in_resize_corner(self, position: QPoint) -> bool:
+        return (
+            position.x() > self.width() - _RESIZE_CORNER
+            and position.y() > self.height() - _RESIZE_CORNER
+        )
+
+    # --- geometry --------------------------------------------------------------------------
+
+    def _place(self, placement: OverlayConfig) -> None:
+        screens = QGuiApplication.screens()
+        primary = QGuiApplication.primaryScreen() or screens[0]
+        screen = next((s for s in screens if s.name() == placement.monitor_name), primary)
+        x, y, width, height = _work_area(screen)
+        left = round(x + placement.rel_x * width - placement.width / 2)
+        top = round(y + placement.rel_y * height - placement.height / 2)
+        rect = (left, top, placement.width, placement.height)
+        self.setGeometry(*clamp_geometry_to_screens(rect, [_work_area(screen)]))
+
+    def _return_to_visible_screen(self, _removed: QScreen | None = None) -> None:
+        primary = QGuiApplication.primaryScreen()
+        others = [s for s in QGuiApplication.screens() if s is not primary]
+        areas = [_work_area(s) for s in ([primary] if primary else []) + others]
+        if areas:
+            rect = (self.x(), self.y(), self.width(), self.height())
+            self.setGeometry(*clamp_geometry_to_screens(rect, areas))
+
+    def placement(self) -> OverlayConfig:
+        screen = self.screen()
+        assert screen is not None
+        x, y, width, height = _work_area(screen)
+        center = self.geometry().center()
+        return OverlayConfig(
+            monitor_name=screen.name(),
+            rel_x=min(1.0, max(0.0, round((center.x() - x) / width, 4))),
+            rel_y=min(1.0, max(0.0, round((center.y() - y) / height, 4))),
+            width=self.width(),
+            height=self.height(),
+        )
+
+
+def _work_area(screen: QScreen) -> Rect:
+    area = screen.availableGeometry()
+    return area.x(), area.y(), area.width(), area.height()

@@ -1,0 +1,219 @@
+import ctypes
+import sys
+from collections.abc import Callable
+
+import pytest
+
+if sys.platform != "win32":
+    pytest.skip("needs Win32", allow_module_level=True)
+
+from PyQt6.QtCore import QPoint
+from PyQt6.QtGui import QColor, QIcon
+from PyQt6.QtWidgets import QApplication, QMenu
+
+from subglass.config.schema import OverlayConfig, SubGlassConfig, UiConfig
+from subglass.contracts.models import (
+    GlossaryMatch,
+    OverlayRenderPayload,
+    PipelineHealthEvent,
+    RenderedUtterance,
+    now_ms,
+)
+from subglass.ui import win32_interop
+from subglass.ui.overlay_window import OverlayWindow
+from subglass.ui.tray import SystemTrayController
+from subglass.ui.win32_interop import GlobalHotkeyManager, parse_hotkey
+
+pytestmark = pytest.mark.windows_only
+
+CLOSURE = GlossaryMatch(
+    "term_closure", "closure", "closure", "x", 0, 7, "GLOSS00", "exact", "Функція з пам'яттю."
+)
+
+
+def payload(text: str = "closure захоплює змінні") -> OverlayRenderPayload:
+    now = now_ms()
+    line = RenderedUtterance("u", 1, "s", text, [CLOSURE], True, now, now + 60_000)
+    return OverlayRenderPayload([line], "listening", "interactive", 420.0)
+
+
+@pytest.fixture
+def window(qtbot) -> OverlayWindow:
+    window = OverlayWindow(UiConfig(), OverlayConfig())
+    qtbot.addWidget(window)
+    window.show()
+    return window
+
+
+def ex_style(window: OverlayWindow) -> int:
+    return win32_interop.user32.GetWindowLongPtrW(int(window.winId()), win32_interop.GWL_EXSTYLE)
+
+
+def test_mode_switch_keeps_the_native_window(window: OverlayWindow) -> None:
+    hwnd = int(window.winId())
+    always = win32_interop.WS_EX_LAYERED | win32_interop.WS_EX_TOOLWINDOW
+    pass_through = win32_interop.WS_EX_TRANSPARENT | win32_interop.WS_EX_NOACTIVATE
+    assert ex_style(window) & (always | pass_through) == always | pass_through
+    window.set_interaction_mode("interactive")
+    assert ex_style(window) & (always | pass_through) == always
+    window.set_interaction_mode("click_through")
+    window.hide()
+    window.show()
+    assert ex_style(window) & pass_through == pass_through  # Qt must not strip it on show
+    assert int(window.winId()) == hwnd
+
+
+def test_overlay_does_not_take_the_foreground(window: OverlayWindow) -> None:
+    assert ctypes.windll.user32.GetForegroundWindow() != int(window.winId())
+
+
+def test_tooltip_only_in_interactive_mode(window: OverlayWindow) -> None:
+    window.show_payload(payload())
+
+    def definitions() -> set[str | None]:
+        return {
+            window.tooltip_at(QPoint(x, y))
+            for x in range(0, window.width(), 8)
+            for y in range(0, window.height(), 6)
+        }
+
+    assert definitions() == {None}
+    window.set_interaction_mode("interactive")
+    assert definitions() == {None, "Функція з пам'яттю."}
+
+
+def test_painting(window: OverlayWindow) -> None:
+    def lit_pixels() -> int:
+        image = window.grab().toImage()
+        ratio = image.devicePixelRatio()
+        return sum(
+            QColor(image.pixelColor(round(x * ratio), round(y * ratio))).lightness() > 180
+            for x in range(40, window.width() - 40, 2)
+            for y in range(30, window.height() - 4, 2)
+        )
+
+    assert lit_pixels() == 0
+    window.show_payload(payload())
+    assert lit_pixels() > 50
+    window.show_payload(OverlayRenderPayload([], "error", "click_through", 0.0), "No model")
+    assert lit_pixels() > 20
+
+
+def test_long_text_keeps_the_newest_line(window: OverlayWindow) -> None:
+    now = now_ms()
+    lines = [
+        RenderedUtterance(str(i), 1, "s", f"line{i} " + "слово " * 60, [], True, now, now + 60_000)
+        for i in range(3)
+    ]
+    window.show_payload(OverlayRenderPayload(lines, "listening", "click_through", 0.0))
+    window._layout_text()
+    text = window._document.toPlainText()
+    assert "line2" in text and "line0" not in text
+
+
+def test_watchdog_waits_for_an_open_menu(
+    window: OverlayWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[int] = []
+    monkeypatch.setattr(win32_interop, "reassert_topmost", calls.append)
+    window.tray_menu = QMenu()
+    window.keep_on_top()
+    assert len(calls) == 1
+    monkeypatch.setattr(window.tray_menu, "isVisible", lambda: True)
+    window.keep_on_top()
+    monkeypatch.setattr(window.tray_menu, "isVisible", lambda: False)
+    monkeypatch.setattr(QApplication, "activePopupWidget", lambda: window.tray_menu)
+    window.keep_on_top()
+    assert len(calls) == 1
+
+
+def test_placement_round_trip(qtbot) -> None:
+    window = OverlayWindow(UiConfig(), OverlayConfig(rel_x=0.4, rel_y=0.3, width=600, height=150))
+    qtbot.addWidget(window)
+    placement = window.placement()
+    assert placement.rel_x == pytest.approx(0.4, abs=0.01)
+    assert placement.rel_y == pytest.approx(0.3, abs=0.01)
+    assert (placement.width, placement.height) == (600, 150)
+    window.move(-9000, -9000)
+    window._return_to_visible_screen()
+    assert window.x() >= -100 and window.y() >= -100
+
+
+def test_hotkey_parsing() -> None:
+    flags, key = parse_hotkey("Win+Alt+S")
+    assert flags & 0xF == 0x8 | 0x1 and key == ord("S")
+    for bad in ("Win+Alt+Esc", "Hyper+S", "Win+Alt+Ї", ""):
+        with pytest.raises(ValueError):
+            parse_hotkey(bad)
+
+
+def test_hotkey_conflict_is_reported(qapp, health: list[PipelineHealthEvent]) -> None:
+    first, second = GlobalHotkeyManager(health.append), GlobalHotkeyManager(health.append)
+    try:
+        assert first.register("Ctrl+Alt+Shift+9", lambda: None)
+        assert not ctypes.windll.user32.RegisterHotKey(None, 999, 0x4007, ord("9"))
+        assert not second.register("Ctrl+Alt+Shift+9", lambda: None)
+        assert not second.register("nonsense", lambda: None)
+        assert [e.code for e in health] == ["HOTKEY_CONFLICT"] * 2
+    finally:
+        first.unregister_all()
+    assert second.register("Ctrl+Alt+Shift+9", lambda: None)
+    second.unregister_all()
+
+
+def test_hotkey_reaches_its_action(qapp, qtbot) -> None:
+    fired: list[bool] = []
+    hotkeys = GlobalHotkeyManager()
+    qapp.installNativeEventFilter(hotkeys)
+    try:
+        assert hotkeys.register("Ctrl+Alt+Shift+9", lambda: fired.append(True))
+        thread = ctypes.windll.kernel32.GetCurrentThreadId()
+        ctypes.windll.user32.PostThreadMessageW(thread, win32_interop.WM_HOTKEY, 1, 0)
+        qtbot.waitUntil(lambda: bool(fired), timeout=2000)
+    finally:
+        hotkeys.unregister_all()
+        qapp.removeNativeEventFilter(hotkeys)
+
+
+def test_window_can_be_shown_with_the_filter_installed(qapp, qtbot) -> None:
+    hotkeys = GlobalHotkeyManager()
+    qapp.installNativeEventFilter(hotkeys)
+    try:
+        window = OverlayWindow(UiConfig(), OverlayConfig())
+        qtbot.addWidget(window)
+        window.show()
+        qtbot.wait(50)
+        assert window.isVisible()
+    finally:
+        qapp.removeNativeEventFilter(hotkeys)
+
+
+def test_tray_controls_work_without_hotkeys(qtbot) -> None:
+    log: list[object] = []
+
+    def note(name: str) -> Callable[[], None]:
+        return lambda: log.append(name)
+
+    tray = SystemTrayController(
+        QIcon(),
+        SubGlassConfig(),
+        ["uk", "pl"],
+        on_interactive=note("interactive"),
+        on_pause=note("pause"),
+        on_hide=note("hide"),
+        on_bilingual=log.append,
+        on_language=log.append,
+        on_open_folder=note("folder"),
+        on_quit=note("quit"),
+    )
+    try:
+        for action in tray.menu.actions():
+            if action.menu() is not None:
+                action.menu().actions()[1].trigger()
+            else:
+                action.trigger()
+        assert log == ["interactive", "pause", "hide", True, "pl", "folder", "quit"]
+        tray.interactive.setChecked(False)  # reflecting state must not call back
+        assert len(log) == 7
+    finally:
+        tray.icon.hide()

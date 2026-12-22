@@ -1,0 +1,95 @@
+"""Subtitle bookkeeping and geometry without any Qt import."""
+
+from __future__ import annotations
+
+import html
+import re
+from collections import OrderedDict
+from collections.abc import Sequence
+
+from subglass.contracts.models import RenderedUtterance, TranslationSegment
+
+Rect = tuple[int, int, int, int]  # x, y, width, height
+_REMEMBERED_UTTERANCES = 256
+
+
+class SubtitleState:
+    """Keeps the newest utterances and rejects updates that arrive out of order."""
+
+    def __init__(self, max_visible: int = 3, ttl_ms: int = 7000) -> None:
+        self._max_visible = max_visible
+        self._ttl_ms = ttl_ms
+        self._seen: OrderedDict[str, tuple[int, bool]] = OrderedDict()  # revision, is_final
+        self._shown: OrderedDict[str, RenderedUtterance] = OrderedDict()
+
+    def apply(self, segment: TranslationSegment, now: int) -> bool:
+        revision, committed = self._seen.get(segment.utterance_id, (0, False))
+        if segment.revision <= revision or (committed and not segment.is_final):
+            return False
+        self._seen[segment.utterance_id] = (segment.revision, segment.is_final)
+        self._seen.move_to_end(segment.utterance_id)
+        while len(self._seen) > _REMEMBERED_UTTERANCES:
+            self._seen.popitem(last=False)
+        self._shown[segment.utterance_id] = RenderedUtterance(
+            utterance_id=segment.utterance_id,
+            revision=segment.revision,
+            source_text=segment.source_text,
+            translated_text=segment.translated_text,
+            locked_terms=segment.locked_terms,
+            is_final=segment.is_final,
+            created_ms=now,
+            expires_ms=now + self._ttl_ms,
+        )
+        while len(self._shown) > self._max_visible:
+            self._shown.popitem(last=False)
+        return True
+
+    def visible(self, now: int) -> list[RenderedUtterance]:
+        for key in [k for k, u in self._shown.items() if u.expires_ms <= now]:
+            del self._shown[key]
+        return list(self._shown.values())
+
+
+def utterance_html(utterance: RenderedUtterance) -> str:
+    """Subtitle line where every locked term is an anchor the tooltip can find."""
+    terms = {
+        surface.lower(): term.term_id
+        for term in utterance.locked_terms
+        for surface in (term.canonical_term, term.matched_surface)
+    }
+    color = "#ffffff" if utterance.is_final else "#b8c0cc"
+    text = utterance.translated_text
+    pieces: list[str] = []
+    done = 0
+    if terms:
+        longest_first = sorted(terms, key=len, reverse=True)
+        pattern = rf"(?<!\w)(?:{'|'.join(map(re.escape, longest_first))})(?!\w)"
+        for hit in re.finditer(pattern, text, re.IGNORECASE):
+            pieces += [
+                html.escape(text[done : hit.start()]),
+                f'<a href="{html.escape(terms[hit[0].lower()])}" style="color:#7ee0ff;'
+                f'background-color:#1d3a4a;text-decoration:none">{html.escape(hit[0])}</a>',
+            ]
+            done = hit.end()
+    pieces.append(html.escape(text[done:]))
+    return f'<p align="center" style="margin:2px;color:{color}">{"".join(pieces)}</p>'
+
+
+def clamp_geometry_to_screens(saved: Rect, screens: Sequence[Rect]) -> Rect:
+    """Move `saved` fully onto the screen that shows most of it, or onto `screens[0]`."""
+    x, y, width, height = saved
+
+    def visible_area(screen: Rect) -> int:
+        sx, sy, sw, sh = screen
+        return max(0, min(x + width, sx + sw) - max(x, sx)) * max(
+            0, min(y + height, sy + sh) - max(y, sy)
+        )
+
+    sx, sy, sw, sh = max(screens, key=visible_area)
+    width, height = min(width, sw), min(height, sh)
+    return (
+        min(max(x, sx), sx + sw - width),
+        min(max(y, sy), sy + sh - height),
+        width,
+        height,
+    )

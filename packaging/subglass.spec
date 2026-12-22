@@ -54,7 +54,8 @@ exe = EXE(
     icon=str(ROOT / "assets" / "icons" / "subglass_tray.ico"),
     version=str(ROOT / "packaging" / "version_info.txt"),
     # A console program so that `--version` and `models prefetch` can print; when started from
-    # Explorer the console is hidden right away.
+    # Explorer the console is hidden right away. Windows Terminal ignores that, so `run` also
+    # leaves the console.
     console=True,
     hide_console="hide-early",
 )

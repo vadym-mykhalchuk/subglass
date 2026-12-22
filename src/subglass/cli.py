@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import os
 import sys
 from pathlib import Path
@@ -23,6 +24,21 @@ def _add_dll_directories() -> None:
         os.add_dll_directory(str(directory))
         # CTranslate2 loads cuBLAS by bare name, a lookup that only honours PATH.
         os.environ["PATH"] = f"{directory}{os.pathsep}{os.environ['PATH']}"
+
+
+def _leave_own_console() -> None:
+    """Close the terminal window that Windows opens for a shortcut or a double click."""
+    if sys.platform != "win32" or not (sys.stdout and sys.stdout.isatty()):
+        return
+    kernel32 = ctypes.WinDLL("kernel32")
+    if kernel32.GetConsoleProcessList((ctypes.c_ulong * 1)(), 1) != 1:
+        return  # the user typed the command in a terminal of their own
+    # Without a console every print would fail, so the output goes nowhere from here on.
+    nowhere = os.open(os.devnull, os.O_RDWR)
+    for stream in range(3):
+        os.dup2(nowhere, stream)
+    sys.stdout = sys.stderr = os.fdopen(nowhere, "w")
+    kernel32.FreeConsole()
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -72,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "models":
         return _prefetch(args.profile)
 
+    _leave_own_console()  # before the slow imports, so that the window is gone sooner
     from subglass.app import run
 
     return run(

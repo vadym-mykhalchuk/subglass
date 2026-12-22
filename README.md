@@ -108,7 +108,7 @@ One process, five threads, bounded queues between them. More in
 | IT terms kept on the same talks | **28 of 28** |
 | Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
-| Tests | 239, with 91 % coverage |
+| Tests | 240, with 90 % coverage |
 
 Measured on an Intel i5-12450HX laptop without an NVIDIA card, using Whisper `small.en` and opus-mt.
 

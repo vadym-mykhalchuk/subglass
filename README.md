@@ -24,7 +24,7 @@ Play an English video through your usual speakers or headphones.
 не запускається разом із Windows і не збирає статистику. Звук обробляється на вашому комп'ютері й не зберігається.
 Інтернет потрібен один раз, щоб завантажити моделі.
 
-[Звіт VirusTotal для версії 0.2.1](https://www.virustotal.com/gui/file/6b1866a48dcafc02bc1760105ffb81b89d0daca061107510f9bde90e8c02e9f1): жоден із 48 антивірусів, які завершили перевірку, не знайшов загроз
+[Звіт VirusTotal для версії 0.2.1](https://www.virustotal.com/gui/file/6b1866a48dcafc02bc1760105ffb81b89d0daca061107510f9bde90e8c02e9f1): загрозу знайшли 0 із 48 антивірусів, які завершили перевірку
 (22 грудня 2026).
 
 Windows може попередити про невідомого видавця, бо в програми немає платного сертифіката підпису.
@@ -34,7 +34,7 @@ The code is open, and GitHub builds the installer straight from it. No administr
 telemetry. Windows may warn about an unknown publisher, because the installer has no paid signing certificate.
 [SECURITY.md](SECURITY.md) shows how to check the file and lists everything the program does on your computer.
 
-[VirusTotal report for 0.2.1](https://www.virustotal.com/gui/file/6b1866a48dcafc02bc1760105ffb81b89d0daca061107510f9bde90e8c02e9f1): none of the 48 antiviruses that finished the scan found a threat
+[VirusTotal report for 0.2.1](https://www.virustotal.com/gui/file/6b1866a48dcafc02bc1760105ffb81b89d0daca061107510f9bde90e8c02e9f1): 0 of the 48 antiviruses that finished the scan found a threat
 (22 December 2026).
 
 ![SubGlass translates a conference talk into Ukrainian while the speaker is talking. The terms "cache" and "cache hit" stay in English and are highlighted, and pointing at one shows its definition.](docs/media/demo.gif)

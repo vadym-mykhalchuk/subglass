@@ -100,6 +100,26 @@ def test_gpu_failure_falls_back_to_cpu_once(
     assert [e.code for e in health] == ["VRAM_PRESSURE_DEGRADE"]
 
 
+@pytest.mark.parametrize(("retry_logprob", "text"), [(-0.3, "whole sentence"), (-2.0, "The")])
+def test_collapsed_sentence_is_retried_without_the_prompt(retry_logprob: float, text: str) -> None:
+    def part(content: str, logprob: float) -> SimpleNamespace:
+        return SimpleNamespace(
+            text=content, words=None, avg_logprob=logprob, no_speech_prob=0.1, compression_ratio=1.0
+        )
+
+    asr = provider(FakeLoader(), None)
+    prompts: list[str] = []
+
+    def decode(_audio: object, _beam: int, prompt: str) -> list[SimpleNamespace]:
+        prompts.append(prompt)
+        return [part("The", -2.2)] if prompt else [part("whole sentence", retry_logprob)]
+
+    asr._decode = decode  # type: ignore[method-assign]
+    assert asr.transcribe(speech(), "hint").text == text
+    assert asr.transcribe(speech(partial=True), "hint").text == "The"
+    assert prompts == ["hint", "", "hint"]
+
+
 def test_cpu_errors_are_not_swallowed() -> None:
     loader = FakeLoader()
     asr = provider(loader, None)

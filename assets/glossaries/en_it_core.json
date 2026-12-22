@@ -1241,6 +1241,76 @@
       "category": "testing",
       "definition_short": "Перевірка всього застосунку так, як ним користується людина.",
       "uk_gloss": "наскрізний тест"
+    },
+    {
+      "term_id": "term_latency",
+      "canonical_term": "latency",
+      "aliases": [
+        "latencies"
+      ],
+      "category": "performance",
+      "definition_short": "Час від запиту до початку відповіді.",
+      "uk_gloss": "затримка",
+      "target_aliases": [
+        "затримка",
+        "латентність"
+      ]
+    },
+    {
+      "term_id": "term_throughput",
+      "canonical_term": "throughput",
+      "category": "performance",
+      "definition_short": "Скільки роботи система виконує за одиницю часу.",
+      "uk_gloss": "пропускна здатність",
+      "target_aliases": [
+        "пропускна здатність"
+      ]
+    },
+    {
+      "term_id": "term_cache",
+      "canonical_term": "cache",
+      "aliases": [
+        "caches"
+      ],
+      "category": "performance",
+      "definition_short": "Швидке сховище копій даних, які часто читають.",
+      "uk_gloss": "кеш",
+      "target_aliases": [
+        "кеш"
+      ]
+    },
+    {
+      "term_id": "term_pod",
+      "canonical_term": "pod",
+      "aliases": [
+        "pods"
+      ],
+      "category": "infrastructure",
+      "definition_short": "Найменша одиниця запуску в Kubernetes: один або кілька контейнерів.",
+      "uk_gloss": "под",
+      "required_context": [
+        "\\bkubernetes\\b",
+        "\\bclusters?\\b",
+        "\\bcontainers?\\b",
+        "\\bdeploy\\w*\\b",
+        "\\brestart\\w*\\b",
+        "\\bnodes?\\b",
+        "\\bservices?\\b",
+        "\\btraffic\\b"
+      ]
+    },
+    {
+      "term_id": "term_pipeline",
+      "canonical_term": "pipeline",
+      "aliases": [
+        "pipelines"
+      ],
+      "category": "devops",
+      "definition_short": "Ланцюжок етапів, через які автоматично проходять код або дані.",
+      "uk_gloss": "конвеєр",
+      "negative_context": [
+        "\\b(?:gas|oil|water)\\s+pipelines?\\b"
+      ]
     }
   ]
 }

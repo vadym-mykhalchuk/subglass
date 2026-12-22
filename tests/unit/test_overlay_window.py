@@ -35,6 +35,9 @@ CLOSURE = GlossaryMatch(
     *("term_closure", "closure", "closure", "x", 0, 7, "GLOSS00", "exact"),
     "Функція з пам'яттю.",
     "замикання",
+    "Функция с памятью.",
+    "замыкание",
+    "A function with memory.",
 )
 
 
@@ -103,6 +106,14 @@ def test_definition_card(window: OverlayWindow, monkeypatch) -> None:
 
     short, text = point_at(CLOSURE)
     assert all(part in text for part in ("closure", "замикання", "Функція з пам"))
+    window.ui_language = "ru"
+    assert all(part in point_at(CLOSURE)[1] for part in ("замыкание", "Функция с памятью"))
+    window.ui_language = "en"
+    text = point_at(CLOSURE)[1]
+    assert "A function with memory" in text and "замикання" not in text
+    own = replace(CLOSURE, definition_en="", definition_ru="")  # a user's pack in one language
+    assert "Функція з пам" in point_at(own)[1]
+    window.ui_language = "uk"
     long, _ = point_at(replace(CLOSURE, definition_short="слово " * 60))
     assert long < short < 500  # a taller card starts higher, so it never covers the sentence
     below, _ = point_at(CLOSURE, y=20)
@@ -116,7 +127,8 @@ def test_sample_term_opens_the_card_from_the_glossary(qtbot, monkeypatch) -> Non
     shown: list[str] = []
     monkeypatch.setattr(QToolTip, "showText", lambda _at, text, _owner: shown.append(text))
     entry = LocalJsonGlossaryRepository([PACK]).entries()[SAMPLE_TERM.term_id]
-    for name in ("canonical_term", "uk_gloss", "definition_short"):
+    shared = ("canonical_term", "uk_gloss", "definition_short")
+    for name in (*shared, "ru_gloss", "definition_ru", "definition_en"):
         assert getattr(SAMPLE_TERM, name) == getattr(entry, name)
     panel = Panel(SubGlassConfig(), QIcon())
     qtbot.addWidget(panel)

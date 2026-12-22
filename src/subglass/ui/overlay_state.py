@@ -17,25 +17,33 @@ from subglass.contracts.models import (
 Rect = tuple[int, int, int, int]  # x, y, width, height
 _REMEMBERED_UTTERANCES = 256
 _CARD_WIDTH = 22  # in line heights
-_STATUS_UK: dict[StatusBadge, str] = {
-    "listening": "Активно",
-    "paused": "Пауза",
-    "reconnecting": "Підключення",
-    "error": "Перевірте звук",
-    "degraded": "Резервна модель",
+_STATUS: dict[StatusBadge, tuple[str, str]] = {
+    "listening": ("Активно", "Активно"),
+    "paused": ("Пауза", "Пауза"),
+    "reconnecting": ("Підключення", "Подключение"),
+    "error": ("Перевірте звук", "Проверьте звук"),
+    "degraded": ("Резервна модель", "Резервная модель"),
 }
 
 
+def localized(language: str, uk: str, en: str, ru: str) -> str:
+    return {"uk": uk, "ru": ru}.get(language, en)
+
+
 def status_text(status: StatusBadge, ui_language: str) -> str:
-    return _STATUS_UK[status] if ui_language == "uk" else status.capitalize()
+    uk, ru = _STATUS[status]
+    return localized(ui_language, uk, status.capitalize(), ru)
 
 
-def term_card(term: GlossaryMatch, line_height: int) -> str:
-    """Tooltip with the term, its Ukrainian name and the definition."""
+def term_card(term: GlossaryMatch, line_height: int, language: str) -> str:
+    """Tooltip with the term, its translation and the definition."""
+    gloss, text = term.uk_gloss, term.definition_short
+    if language == "ru" and term.definition_ru:
+        gloss, text = term.ru_gloss, term.definition_ru
+    elif language == "en" and term.definition_en:
+        gloss, text = "", term.definition_en
     # Qt would run markup from a shared glossary pack, down to fetching its pictures.
-    name, gloss, text = map(
-        html.escape, (term.canonical_term, term.uk_gloss, term.definition_short)
-    )
+    name, gloss, text = map(html.escape, (term.canonical_term, gloss, text))
     title = f'<b style="color:#7ee0ff">{name}</b>'
     if gloss and gloss.lower() != name.lower():
         title += f' <span style="color:#b8c0cc">· {gloss}</span>'

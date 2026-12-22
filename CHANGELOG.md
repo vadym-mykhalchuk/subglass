@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Three interface languages: Ukrainian, Russian and English. The window, the tray menu, the messages and the cards of all
+  2,215 terms follow the language chosen in the top right corner. The installer speaks Russian too.
+- **Term translations** works in Russian subtitles: `closure (замыкание)`.
+- A glossary pack can carry `definition_ru`, `ru_gloss` and `definition_en`.
+
 ### Changed
 
 - Subtitles have a dark edge around the letters, so they are readable on a white slide even when the panel is almost

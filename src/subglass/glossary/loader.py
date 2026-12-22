@@ -23,6 +23,9 @@ class GlossaryEntry(BaseModel):
     category: str
     definition_short: str = ""
     uk_gloss: str = ""
+    definition_ru: str = ""
+    ru_gloss: str = ""
+    definition_en: str = ""
     # None follows the `[glossary] lock_mode` setting.
     lock_mode: LockMode | None = None
     target_aliases: list[str] = []

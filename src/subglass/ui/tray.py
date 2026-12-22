@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QMenu, QSystemTrayIcon
 
 from subglass.config.schema import SubGlassConfig
 from subglass.contracts.models import StatusBadge
-from subglass.ui.overlay_state import status_text
+from subglass.ui.overlay_state import localized, status_text
 from subglass.ui.panel import LANGUAGES
 
 
@@ -83,26 +83,36 @@ class SystemTrayController(QObject):
         self.icon.show()
 
     def relabel(self) -> None:
-        uk = self._config.runtime.ui_language == "uk"
+        def t(uk: str, en: str, ru: str) -> str:
+            return localized(self._config.runtime.ui_language, uk, en, ru)
+
         ui = self._config.ui
         if self.open_panel:
-            self.open_panel.setText("Відкрити SubGlass" if uk else "Open SubGlass")
+            self.open_panel.setText(t("Відкрити SubGlass", "Open SubGlass", "Открыть SubGlass"))
         self.interactive.setText(
-            ("Перемістити" if uk else "Move subtitles") + "\t" + ui.hotkey_toggle_interactive
+            t("Перемістити", "Move subtitles", "Переместить") + "\t" + ui.hotkey_toggle_interactive
         )
-        self.paused.setText(("Пауза" if uk else "Pause") + "\t" + ui.hotkey_pause)
-        self.hidden.setText(("Сховати" if uk else "Hide subtitles") + "\t" + ui.hotkey_hide)
+        self.paused.setText(t("Пауза", "Pause", "Пауза") + "\t" + ui.hotkey_pause)
+        self.hidden.setText(t("Сховати", "Hide subtitles", "Скрыть") + "\t" + ui.hotkey_hide)
         self.bilingual.setText(
-            "Переклад термінів у дужках" if uk else "Ukrainian terms in brackets"
+            t(
+                "Переклад термінів у дужках",
+                "Translate terms in brackets",
+                "Перевод терминов в скобках",
+            )
         )
         self.hide_from_share.setText(
-            "Приховати під час показу екрана" if uk else "Hide from screen sharing"
+            t(
+                "Приховати під час показу екрана",
+                "Hide from screen sharing",
+                "Скрыть при показе экрана",
+            )
         )
-        self.language_menu.setTitle("Мова субтитрів" if uk else "Caption language")
+        self.language_menu.setTitle(t("Мова субтитрів", "Caption language", "Язык субтитров"))
         if self.folder:
-            self.folder.setText("Файли й журнали" if uk else "Files and logs")
+            self.folder.setText(t("Файли й журнали", "Files and logs", "Файлы и журналы"))
         if self.quit_action:
-            self.quit_action.setText("Вийти" if uk else "Quit")
+            self.quit_action.setText(t("Вийти", "Quit", "Выйти"))
         self.set_status(self._status)
 
     def _toggle(self, text: str, slot: Callable[[], None]) -> QAction:

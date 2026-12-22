@@ -21,7 +21,7 @@ class GeneralConfig(_Section):
 class RuntimeConfig(_Section):
     offline_mode: bool = False
     setup_complete: bool = False
-    ui_language: Literal["uk", "en"] = "uk"
+    ui_language: Literal["uk", "ru", "en"] = "uk"
 
 
 class ObservabilityConfig(_Section):

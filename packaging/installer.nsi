@@ -28,6 +28,7 @@ VIAddVersionKey "LegalCopyright" "Copyright 2026 Vadym Mykhalchuk"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Ukrainian"
+!insertmacro MUI_LANGUAGE "Russian"
 
 Function .onInit
     ${IfNot} ${RunningX64}
@@ -39,7 +40,7 @@ Function .onInit
     System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "SubGlass.single-instance") p.r0'
     ${If} $0 != 0
         System::Call 'kernel32::CloseHandle(p r0)'
-        MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "Exit SubGlass from the tray before updating.$\r$\nЗакрийте SubGlass у треї перед оновленням." /SD IDCANCEL IDRETRY check_running
+        MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "Exit SubGlass from the tray before updating.$\r$\nЗакрийте SubGlass у треї перед оновленням.$\r$\nЗакройте SubGlass в трее перед обновлением." /SD IDCANCEL IDRETRY check_running
         Abort
     ${EndIf}
 FunctionEnd
@@ -80,7 +81,7 @@ Section "Uninstall"
     System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "SubGlass.single-instance") p.r0'
     ${If} $0 != 0
         System::Call 'kernel32::CloseHandle(p r0)'
-        MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "Exit SubGlass before uninstalling.$\r$\nЗакрийте SubGlass у треї." /SD IDCANCEL IDRETRY check_running
+        MessageBox MB_ICONEXCLAMATION|MB_RETRYCANCEL "Exit SubGlass before uninstalling.$\r$\nЗакрийте SubGlass у треї.$\r$\nЗакройте SubGlass в трее." /SD IDCANCEL IDRETRY check_running
         Abort
     ${EndIf}
     IfFileExists "$INSTDIR\no-integration.flag" files

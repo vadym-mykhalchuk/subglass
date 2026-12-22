@@ -28,6 +28,7 @@ from subglass.ui import win32_interop
 from subglass.ui.overlay_state import (
     Rect,
     clamp_geometry_to_screens,
+    localized,
     status_text,
     term_card,
     utterance_html,
@@ -50,12 +51,12 @@ CARD_STYLE = f"""QToolTip {{background:#161b28;color:#f4f5fb;border:1px solid #4
 padding:{_CARD_PADDING}px}}"""
 
 
-def show_card(owner: QWidget, term: GlossaryMatch, at: QPoint, line: int) -> None:
+def show_card(owner: QWidget, term: GlossaryMatch, at: QPoint, line: int, language: str) -> None:
     """Qt puts a tooltip under the cursor, where it would hide the rest of the sentence."""
     font = QToolTip.font()
     card = QTextDocument()
     card.setDefaultFont(font)
-    card.setHtml(text := term_card(term, QFontMetrics(font).height()))
+    card.setHtml(text := term_card(term, QFontMetrics(font).height(), language))
     card.adjustSize()
     above = round(card.size().height()) + 2 * _CARD_PADDING + line
     screen = owner.screen()
@@ -186,7 +187,7 @@ class OverlayWindow(QWidget):
         painter.drawEllipse(QRectF(12, 9, 8, 8))
         label = status_text(self._payload.status_badge, self.ui_language)
         if interactive and self._payload.latency_ms:
-            unit = "мс" if self.ui_language == "uk" else "ms"
+            unit = localized(self.ui_language, "мс", "ms", "мс")
             label += f"  {self._payload.latency_ms:.0f} {unit}"
         painter.setPen(QColor("#d7dee8"))
         painter.setFont(QFont("Segoe UI", 8))
@@ -231,7 +232,7 @@ class OverlayWindow(QWidget):
             return
         if term := self.term_at(a0.pos()):
             line = QFontMetrics(self._document.defaultFont()).height()
-            show_card(self, term, a0.globalPosition().toPoint(), line)
+            show_card(self, term, a0.globalPosition().toPoint(), line, self.ui_language)
             self.setCursor(Qt.CursorShape.WhatsThisCursor)
             return
         QToolTip.hideText()

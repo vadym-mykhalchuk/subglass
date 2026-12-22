@@ -40,8 +40,9 @@ def restored_form(match: GlossaryMatch, entry: GlossaryEntry | None, target_lang
     # "XSS" stays short in the subtitle; the card shows the full name.
     if " " not in spoken and sum(map(str.isupper, spoken)) > 1 and len(spoken) + 2 < len(name):
         name = spoken
-    if match.lock_mode == "bilingual_gloss" and entry and entry.uk_gloss and target_lang == "uk":
-        return f"{name} ({entry.uk_gloss})"
+    if match.lock_mode == "bilingual_gloss" and entry:
+        gloss = {"uk": entry.uk_gloss, "ru": entry.ru_gloss}.get(target_lang)
+        return f"{name} ({gloss})" if gloss else name
     return name
 
 

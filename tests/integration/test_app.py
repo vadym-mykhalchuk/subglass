@@ -107,8 +107,10 @@ def test_controls(make_app, qtbot) -> None:
     qtbot.waitUntil(lambda: app._status == "paused", timeout=1000)
     assert app.tray.paused.isChecked()
     assert app.tray.icon.toolTip() == "SubGlass · Пауза"
-    app.panel.language_button.click()
-    assert app.tray.icon.toolTip() == "SubGlass · Paused" and app.window.ui_language == "en"
+    for language, tip in (("ru", "Пауза"), ("en", "Paused")):
+        app.panel.locale_box.setCurrentIndex(app.panel.locale_box.findData(language))
+        assert app.tray.icon.toolTip() == f"SubGlass · {tip}"
+        assert app.window.ui_language == language
     app.toggle_pause()
     qtbot.waitUntil(lambda: app._status == "listening", timeout=1000)
     app.toggle_interactive()
@@ -226,8 +228,11 @@ def test_first_run_panel(qtbot, monkeypatch):
         panel = app.panel
         assert panel.phase == "setup" and app._pipeline is None
         assert "МБ" in panel.info.text()
-        panel.language_button.click()
-        assert load_config().runtime.ui_language == "en"
+        for language, title in (("ru", "Субтитры для звука"), ("en", "Captions for your")):
+            panel.locale_box.setCurrentIndex(panel.locale_box.findData(language))
+            app._render_panel()
+            assert title in panel.title.text()
+            assert load_config().runtime.ui_language == language
         panel.font_slider.setValue(19)
         panel.opacity.setValue(55)
         panel.topic.setCurrentIndex(panel.topic.findData("devops"))

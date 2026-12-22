@@ -64,11 +64,23 @@ from subglass.ui.win32_interop import (
 
 UI_TICK_MS = 33
 # Events worth a Windows notification. The event itself carries the English text.
-_NOTIFY_UK = {
-    "CONFIG_QUARANTINED": "Файл налаштувань пошкоджено. Діють стандартні, старий файл збережено.",
-    "VRAM_PRESSURE_DEGRADE": "Відеокарта недоступна, тому розпізнаємо на процесорі.",
-    "LANGUAGE_FAILED": "Не вдалося завантажити цю мову. Залишили попередню.",
-    "SCREEN_SHARE_VISIBLE": "Windows не змінила цього. На показі екрана субтитри видно всім.",
+_NOTIFY = {
+    "CONFIG_QUARANTINED": (
+        "Файл налаштувань пошкоджено. Діють стандартні, старий файл збережено.",
+        "Файл настроек повреждён. Действуют стандартные, старый файл сохранён.",
+    ),
+    "VRAM_PRESSURE_DEGRADE": (
+        "Відеокарта недоступна, тому розпізнаємо на процесорі.",
+        "Видеокарта недоступна, поэтому распознаём на процессоре.",
+    ),
+    "LANGUAGE_FAILED": (
+        "Не вдалося завантажити цю мову. Залишили попередню.",
+        "Не удалось загрузить этот язык. Оставили прежний.",
+    ),
+    "SCREEN_SHARE_VISIBLE": (
+        "Windows не змінила цього. На показі екрана субтитри видно всім.",
+        "Windows этого не изменила. При показе экрана субтитры видны всем.",
+    ),
 }
 
 
@@ -290,9 +302,8 @@ class SubGlassApp:
             self.toggle_pause()
 
     def _locale(self, language: str) -> None:
-        value = "uk" if language == "uk" else "en"
-        self._config.runtime.ui_language = value  # type: ignore[assignment]
-        self.window.ui_language = value
+        self._config.runtime.ui_language = language  # type: ignore[assignment]
+        self.window.ui_language = language
         self.tray.relabel()
 
         def edit(saved: SubGlassConfig) -> None:
@@ -361,13 +372,18 @@ class SubGlassApp:
         progress = None
         if self._failed:
             phase = "retry"
-            title = t("Не вдалося запустити субтитри", "Could not start captions")
-            action = t("Спробувати знову", "Try again")
+            title = t(
+                "Не вдалося запустити субтитри",
+                "Could not start captions",
+                "Не удалось запустить субтитры",
+            )
+            action = t("Спробувати знову", "Try again", "Попробовать снова")
             error = self._error
             if isinstance(error, MemoryError):
                 info = t(
                     "Закрийте зайві програми, щоб звільнити пам’ять.",
                     "Close some programs to free up memory.",
+                    "Закройте лишние программы, чтобы освободить память.",
                 )
             elif isinstance(error, ModelMissingError):
                 cause = error.__cause__
@@ -375,112 +391,136 @@ class SubGlassApp:
                     info = t(
                         "Звільніть місце на диску й повторіть завантаження.",
                         "Free up disk space and retry.",
+                        "Освободите место на диске и повторите загрузку.",
                     )
                 elif c.runtime.offline_mode:
                     info = t(
                         "Моделей немає. Вимкніть автономний режим і перезапустіть SubGlass.",
                         "Models missing. Turn off offline mode in config.toml and restart.",
+                        "Моделей нет. Отключите автономный режим и перезапустите SubGlass.",
                     )
                 else:
                     info = t(
                         "Перевірте з’єднання й місце на диску. Завантаження можна продовжити.",
                         "Check your connection and free disk space. You can resume the download.",
+                        "Проверьте соединение и место на диске. Загрузку можно продолжить.",
                     )
             else:
                 info = t(
                     "Відкрийте журнал у папці logs, щоб побачити деталі.",
                     "See the logs folder for details.",
+                    "Откройте журнал в папке logs, чтобы увидеть подробности.",
                 )
         elif not self._begun:
             phase = "setup"
-            title = t("Субтитри для звуку з комп’ютера", "Captions for your computer audio")
+            title = t(
+                "Субтитри для звуку з комп’ютера",
+                "Captions for your computer audio",
+                "Субтитры для звука с компьютера",
+            )
             source = (
-                t("англійською", "English")
+                t("англійською", "English", "на английском")
                 if c.translation.source_lang == "en"
                 else c.translation.source_lang.upper()
             )
             info = t(
                 f"Увімкніть відео {source}. Мікрофон не потрібен.",
                 f"Play a video in {source}. No microphone needed.",
+                f"Включите видео {source}. Микрофон не нужен.",
             )
             if self._estimate and not c.runtime.offline_mode:
                 info += t(
                     f" Одноразове завантаження моделей — близько {self._estimate} МБ.",
                     f" One-time model download of about {self._estimate} MB.",
+                    f" Одноразовая загрузка моделей — около {self._estimate} МБ.",
                 )
             else:
                 info += t(
-                    " Використовуємо моделі на цьому комп’ютері.", " Using models on this computer."
+                    " Використовуємо моделі на цьому комп’ютері.",
+                    " Using models on this computer.",
+                    " Используем модели на этом компьютере.",
                 )
-            action = t("Увімкнути субтитри", "Start captions")
+            action = t("Увімкнути субтитри", "Start captions", "Включить субтитры")
         elif not self._pipeline or self._pending:
             phase = "loading"
-            action = t("Підготовка…", "Preparing…")
-            title = t("Готуємо субтитри", "Getting captions ready")
+            action = t("Підготовка…", "Preparing…", "Подготовка…")
+            title = t("Готуємо субтитри", "Getting captions ready", "Готовим субтитры")
             progress_match = re.search(r"Downloading (.+?)/(.+): (\d+)%", self._notice)
             if progress_match:
                 model = progress_match[1]
                 progress = int(progress_match[3])
                 task = (
-                    t("Розпізнавання", "Speech recognition")
+                    t("Розпізнавання", "Speech recognition", "Распознавание")
                     if "whisper" in model
                     else (
-                        t("Виявлення мовлення", "Voice detection")
+                        t("Виявлення мовлення", "Voice detection", "Обнаружение речи")
                         if "silero" in model
-                        else t("Переклад", "Translation")
+                        else t("Переклад", "Translation", "Перевод")
                     )
                 )
                 info = f"{task} · {progress_match[2]} · {progress}%"
-                title = t("Завантажуємо моделі", "Downloading models")
+                title = t("Завантажуємо моделі", "Downloading models", "Загружаем модели")
             else:
                 info = t(
                     "Перевіряємо файли та запускаємо моделі на вашому комп’ютері.",
                     "Checking files and starting models on your computer.",
+                    "Проверяем файлы и запускаем модели на вашем компьютере.",
                 )
         else:
             phase = "ready"
-            title = t("Субтитри ввімкнено", "Captions are on")
+            title = t("Субтитри ввімкнено", "Captions are on", "Субтитры включены")
             local = c.runtime.offline_mode or not c.translation.mt_provider.startswith("cloud")
             info = (
                 t(
                     "Відтворіть відео чи дзвінок. Обробка відбувається на цьому комп’ютері.",
                     "Play a video or call. Processing stays on this computer.",
+                    "Включите видео или звонок. Обработка идёт на этом компьютере.",
                 )
                 if local
                 else t(
                     "Завершені фрази надсилаються хмарному перекладачу.",
                     "Final sentences are sent to your cloud translation service.",
+                    "Готовые фразы отправляются облачному переводчику.",
                 )
             )
-            action = t("Призупинити", "Pause captions")
+            action = t("Призупинити", "Pause captions", "Приостановить")
             if self._status == "paused":
                 phase = "paused"
-                title = t("Субтитри на паузі", "Captions paused")
+                title = t("Субтитри на паузі", "Captions paused", "Субтитры на паузе")
                 info = t(
-                    "Щоб продовжити, натисніть кнопку або ", "To resume, use the button or "
-                ) + (c.ui.hotkey_pause or t("меню в треї", "the tray menu"))
-                action = t("Продовжити", "Resume captions")
+                    "Щоб продовжити, натисніть кнопку або ",
+                    "To resume, use the button or ",
+                    "Чтобы продолжить, нажмите кнопку или ",
+                ) + (c.ui.hotkey_pause or t("меню в треї", "the tray menu", "меню в трее"))
+                action = t("Продовжити", "Resume captions", "Продолжить")
             elif self._status in ("error", "reconnecting"):
                 phase = "reconnecting"
-                title = t("Підключаємо звук", "Connecting to audio")
+                title = t("Підключаємо звук", "Connecting to audio", "Подключаем звук")
                 info = t(
                     "Перевірте пристрій відтворення Windows. Повторимо підключення автоматично.",
                     "Check the Windows output device. SubGlass reconnects automatically.",
+                    "Проверьте устройство вывода Windows. Подключение повторится автоматически.",
                 )
             elif self._status == "degraded":
                 phase = "degraded"
-                info = t("Працюємо на локальній резервній моделі.", "Using a local fallback model.")
-            elif self.tray.hidden.isChecked():
-                title = t("Субтитри приховано", "Captions hidden")
-                info = t("Натисніть «Показати» або ", "Choose Show or press ") + (
-                    c.ui.hotkey_hide or t("меню в треї", "the tray menu")
+                info = t(
+                    "Працюємо на локальній резервній моделі.",
+                    "Using a local fallback model.",
+                    "Работаем на локальной резервной модели.",
                 )
+            elif self.tray.hidden.isChecked():
+                title = t("Субтитри приховано", "Captions hidden", "Субтитры скрыты")
+                info = t(
+                    "Натисніть «Показати» або ", "Choose Show or press ", "Нажмите «Показать» или "
+                ) + (c.ui.hotkey_hide or t("меню в треї", "the tray menu", "меню в трее"))
             elif self.window.interaction_mode == "interactive":
                 info = t(
                     "Наведіть мишу на виділений термін, щоб прочитати пояснення. "
                     "Щоб змінити розмір, тягніть правий нижній кут.",
                     "Point at a highlighted term to read its definition. "
                     "Drag the lower right corner to resize the captions.",
+                    "Наведите мышь на выделенный термин, чтобы прочитать пояснение. "
+                    "Чтобы изменить размер, тяните правый нижний угол.",
                 )
         self.panel.display(phase, title, info, action, progress)
         self.tray.paused.setEnabled(self._pipeline is not None)
@@ -554,8 +594,9 @@ class SubGlassApp:
                 self._latency_ms = segment.end_to_end_latency_ms
         while not self._events.empty():
             event = self._events.get()
-            if event.code in _NOTIFY_UK:
-                self.tray.notify(self.panel.tr2(_NOTIFY_UK[event.code], event.message))
+            if event.code in _NOTIFY:
+                uk, ru = _NOTIFY[event.code]
+                self.tray.notify(self.panel.tr2(uk, event.message, ru))
             if event.code in ("LANGUAGE_CHANGED", "LANGUAGE_FAILED"):
                 if event.code == "LANGUAGE_CHANGED":
                     self._state = SubtitleState(
@@ -577,7 +618,9 @@ class SubGlassApp:
             else ""
         )
         if not payload.utterances and self.window.interaction_mode == "interactive":
-            notice = self.panel.tr2("Перетягніть субтитри сюди", "Drag captions here")
+            notice = self.panel.tr2(
+                "Перетягніть субтитри сюди", "Drag captions here", "Перетащите субтитры сюда"
+            )
         self.window.show_payload(payload, notice)
 
     def _current_status(self) -> StatusBadge:

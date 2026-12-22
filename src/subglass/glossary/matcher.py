@@ -67,6 +67,9 @@ class GlossaryMatcher:
                     lock_mode=entry.lock_mode or default_mode,
                     definition_short=entry.definition_short,
                     uk_gloss=entry.uk_gloss,
+                    definition_ru=entry.definition_ru,
+                    ru_gloss=entry.ru_gloss,
+                    definition_en=entry.definition_en,
                 )
             )
             done = position = end

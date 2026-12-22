@@ -37,17 +37,17 @@ from PyQt6.QtWidgets import (
 
 from subglass.config.schema import SubGlassConfig
 from subglass.contracts.models import GlossaryMatch, RenderedUtterance
-from subglass.ui.overlay_state import utterance_html
+from subglass.ui.overlay_state import localized, utterance_html
 from subglass.ui.overlay_window import CARD_STYLE, show_card
 
 LANGUAGES = {"uk": "Українська", "en": "English", "pl": "Polski", "ru": "Русский"}
 TOPICS = {
-    "software": ("Розробка ПЗ", "Software"),
-    "general": ("Загальна", "General"),
-    "backend": ("Backend", "Backend"),
-    "devops": ("DevOps", "DevOps"),
-    "frontend": ("Frontend", "Frontend"),
-    "ai": ("Штучний інтелект", "AI & ML"),
+    "software": ("Розробка ПЗ", "Software", "Разработка ПО"),
+    "general": ("Загальна", "General", "Общая"),
+    "backend": ("Backend", "Backend", "Backend"),
+    "devops": ("DevOps", "DevOps", "DevOps"),
+    "frontend": ("Frontend", "Frontend", "Frontend"),
+    "ai": ("Штучний інтелект", "AI & ML", "Искусственный интеллект"),
 }
 SAMPLES = {
     "uk": "Ми вже очистили cache, але нічого не змінилося.",
@@ -60,6 +60,11 @@ SAMPLE_TERM = GlossaryMatch(
     definition_short="Швидке сховище з копіями даних, до яких часто звертаються, щоб не отримувати "
     "їх щоразу з повільнішого джерела.",
     uk_gloss="кеш",
+    definition_ru="Быстрое хранилище с копиями данных, к которым часто обращаются, "
+    "чтобы не получать их каждый раз из более медленного источника.",
+    ru_gloss="кеш",
+    definition_en="Fast storage with copies of data that is needed often, "
+    "so that it does not have to come from a slower source every time.",
 )
 _PHASE_COLORS = {"ready": "#3ddc84", "degraded": "#ffb020", "retry": "#ff8585", "error": "#ff8585"}
 Phase = Literal["setup", "loading", "ready", "paused", "retry", "reconnecting", "degraded", "error"]
@@ -178,7 +183,8 @@ class Preview(QWidget):
         if link:
             box = self.caption.geometry()
             at = self.mapToGlobal(QPoint(box.x(), box.center().y()))
-            show_card(self.caption, SAMPLE_TERM, at, box.height() // 2 + 14)
+            language = self.config.runtime.ui_language
+            show_card(self.caption, SAMPLE_TERM, at, box.height() // 2 + 14, language)
         else:
             QToolTip.hideText()
 
@@ -280,9 +286,13 @@ class Panel(QWidget):
         top.addStretch()
         self.tag = label("tag")
         top.addWidget(self.tag, alignment=Qt.AlignmentFlag.AlignVCenter)
-        self.language_button = button("link")
-        self.language_button.clicked.connect(self._locale)
-        top.addWidget(self.language_button)
+        self.locale_box = Selector()
+        self.locale_box.setCursor(Qt.CursorShape.PointingHandCursor)
+        for key in ("uk", "ru", "en"):
+            self.locale_box.addItem(LANGUAGES[key], key)
+        self.locale_box.setCurrentIndex(self.locale_box.findData(config.runtime.ui_language))
+        self.locale_box.currentIndexChanged.connect(self._locale)
+        top.addWidget(self.locale_box)
         layout.addLayout(top)
         self.preview = Preview(config)
         layout.addWidget(self.preview)
@@ -369,20 +379,22 @@ class Panel(QWidget):
         self.hide_subs.setEnabled(False)
         screen = QApplication.primaryScreen()
         self.resize(614, min(684, screen.availableGeometry().height() - 60) if screen else 684)
-        self.setMinimumSize(470, 350)
+        self.setMinimumSize(500, 350)
 
-    def tr2(self, uk: str, en: str) -> str:
-        return uk if self.config.runtime.ui_language == "uk" else en
+    def tr2(self, uk: str, en: str, ru: str) -> str:
+        return localized(self.config.runtime.ui_language, uk, en, ru)
 
     def _locale(self) -> None:
-        self.locale_changed.emit(self.tr2("en", "uk"))
+        self.locale_changed.emit(self.locale_box.currentData())
         self.relabel()
 
     def relabel(self) -> None:
         t = self.tr2
-        self.language_button.setText(t("English", "Українська"))
-        self.labels[0].setText(t("Мова субтитрів", "Caption language"))
-        self.labels[1].setText(t("Тема розмови", "Speech topic"))
+        self.locale_box.setAccessibleName(
+            t("Мова інтерфейсу", "Interface language", "Язык интерфейса")
+        )
+        self.labels[0].setText(t("Мова субтитрів", "Caption language", "Язык субтитров"))
+        self.labels[1].setText(t("Тема розмови", "Speech topic", "Тема разговора"))
         self._values()
         for control, caption in zip(
             (self.target, self.topic, self.font_slider, self.opacity), self.labels, strict=True
@@ -395,7 +407,7 @@ class Panel(QWidget):
             self.target.addItem(
                 name
                 + (
-                    t(" · оригінал", " · original")
+                    t(" · оригінал", " · original", " · оригинал")
                     if key == self.config.translation.source_lang
                     else ""
                 ),
@@ -412,11 +424,12 @@ class Panel(QWidget):
         self.topic.setCurrentIndex(self.topic.findData(self.config.asr.topic))
         self.topic.blockSignals(False)
         self.topic.setEnabled(self.config.translation.source_lang == "en")
-        self.gloss.setText(t("Переклад термінів", "Term translations"))
+        self.gloss.setText(t("Переклад термінів", "Term translations", "Перевод терминов"))
         self.gloss.setToolTip(
             t(
-                "Додає переклад у дужках: closure (замикання). Лише для українських субтитрів.",
-                "Adds a translation in brackets: closure (замикання). Ukrainian captions only.",
+                "Додає переклад у дужках: closure (замикання). Для українських і російських.",
+                "Adds a translation in brackets: closure (замикання). Ukrainian and Russian only.",
+                "Добавляет перевод в скобках: closure (замыкание). Для русского и украинского.",
             )
         )
         self.move_button.setToolTip(self.config.ui.hotkey_toggle_interactive)
@@ -426,17 +439,17 @@ class Panel(QWidget):
         self.shortcuts.setText(
             "   ·   ".join(
                 (
-                    t("Рух і підказки", "Move and definitions")
+                    t("Рух і підказки", "Move and definitions", "Перемещение и подсказки")
                     + "  "
                     + (keys.hotkey_toggle_interactive or "—"),
-                    t("Пауза", "Pause") + "  " + (keys.hotkey_pause or "—"),
-                    t("Сховати", "Hide") + "  " + (keys.hotkey_hide or "—"),
+                    t("Пауза", "Pause", "Пауза") + "  " + (keys.hotkey_pause or "—"),
+                    t("Сховати", "Hide", "Скрыть") + "  " + (keys.hotkey_hide or "—"),
                 )
             )
         )
-        self.folder.setText(t("Файли й журнали", "Files and logs"))
-        self.dismiss.setText(t("Згорнути в трей", "Send to tray"))
-        self.exit.setText(t("Вийти", "Quit"))
+        self.folder.setText(t("Файли й журнали", "Files and logs", "Файлы и журналы"))
+        self.dismiss.setText(t("Згорнути в трей", "Send to tray", "Свернуть в трей"))
+        self.exit.setText(t("Вийти", "Quit", "Выйти"))
         self.reflect(self.move_button.isChecked(), self.hide_subs.isChecked())
 
     def _target(self) -> None:
@@ -455,10 +468,12 @@ class Panel(QWidget):
 
     def _values(self) -> None:
         self.labels[2].setText(
-            self.tr2("Розмір тексту", "Text size") + f"   {self.font_slider.value()} pt"
+            self.tr2("Розмір тексту", "Text size", "Размер текста")
+            + f"   {self.font_slider.value()} pt"
         )
         self.labels[3].setText(
-            self.tr2("Непрозорість фону", "Background opacity") + f"   {self.opacity.value()}%"
+            self.tr2("Непрозорість фону", "Background opacity", "Непрозрачность фона")
+            + f"   {self.opacity.value()}%"
         )
 
     def _style(self) -> None:
@@ -470,10 +485,14 @@ class Panel(QWidget):
         self.move_button.setChecked(moving)
         self.hide_subs.setChecked(hidden)
         self.move_button.setText(
-            self.tr2("Зафіксувати", "Lock position") if moving else self.tr2("Перемістити", "Move")
+            self.tr2("Зафіксувати", "Lock position", "Закрепить")
+            if moving
+            else self.tr2("Перемістити", "Move", "Переместить")
         )
         self.hide_subs.setText(
-            self.tr2("Показати", "Show") if hidden else self.tr2("Сховати", "Hide")
+            self.tr2("Показати", "Show", "Показать")
+            if hidden
+            else self.tr2("Сховати", "Hide", "Скрыть")
         )
 
     def display(
@@ -491,7 +510,7 @@ class Panel(QWidget):
         self.move_button.setEnabled(True)
         self.hide_subs.setEnabled(True)
         self.dismiss.setVisible(self.active and self.tray_available())
-        self.gloss.setEnabled(self.target.currentData() == "uk")
+        self.gloss.setEnabled(self.target.currentData() in ("uk", "ru"))
         self.progress.setVisible(progress is not None)
         if progress is not None:
             self.progress.setValue(progress)
@@ -499,14 +518,14 @@ class Panel(QWidget):
         self.tag.setText(
             "●  "
             + {
-                "setup": self.tr2("Перший запуск", "Welcome"),
-                "loading": self.tr2("Підготовка", "Preparing"),
-                "ready": self.tr2("Активно", "Live"),
-                "paused": self.tr2("Пауза", "Paused"),
-                "retry": self.tr2("Помилка", "Error"),
-                "degraded": self.tr2("Локально", "Local"),
-                "reconnecting": self.tr2("Підключення", "Connecting"),
-                "error": self.tr2("Звук", "Audio"),
+                "setup": self.tr2("Перший запуск", "Welcome", "Первый запуск"),
+                "loading": self.tr2("Підготовка", "Preparing", "Подготовка"),
+                "ready": self.tr2("Активно", "Live", "Активно"),
+                "paused": self.tr2("Пауза", "Paused", "Пауза"),
+                "retry": self.tr2("Помилка", "Error", "Ошибка"),
+                "degraded": self.tr2("Локально", "Local", "Локально"),
+                "reconnecting": self.tr2("Підключення", "Connecting", "Подключение"),
+                "error": self.tr2("Звук", "Audio", "Звук"),
             }[phase]
         )
 

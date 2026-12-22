@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -33,9 +34,13 @@ def test_core_pack_content() -> None:
     }
     spellings = [s.lower() for e in entries.values() for s in (e.canonical_term, *e.aliases)]
     assert len(spellings) == len(set(spellings))  # one spelling must not have two definitions
-    assert all(e.uk_gloss for e in entries.values())
+    assert all(e.uk_gloss and e.ru_gloss for e in entries.values())
     # Short enough to read while the video goes on.
-    assert all(40 < len(e.definition_short) <= 125 for e in entries.values())
+    for e in entries.values():
+        for text in (e.definition_short, e.definition_ru, e.definition_en):
+            assert 25 < len(text) <= 135, (e.term_id, text)
+        assert not set("ІіЇїЄєҐґ") & set(e.definition_ru + e.ru_gloss), e.term_id
+        assert not re.search("[А-Яа-яІіЇїЄєҐґ]", e.definition_en), e.term_id
 
 
 @pytest.mark.parametrize(

@@ -99,6 +99,9 @@ class GlossaryMatch:
     lock_mode: LockMode
     definition_short: str
     uk_gloss: str = ""
+    definition_ru: str = ""
+    ru_gloss: str = ""
+    definition_en: str = ""
 
 
 @dataclass(slots=True, frozen=True)

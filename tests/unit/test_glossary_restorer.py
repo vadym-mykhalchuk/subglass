@@ -121,7 +121,9 @@ def test_damaged_xml_tag_is_removed() -> None:
     assert text == "це closure"
 
 
-def test_gloss_is_only_used_for_ukrainian() -> None:
+def test_gloss_follows_the_subtitle_language() -> None:
+    russian = run(CLOSURE, "GLOSS00 работает", "bilingual_gloss", lang="ru")
+    assert russian == "closure (замыкание) работает"
     assert run(CLOSURE, "GLOSS00 działa", "bilingual_gloss", lang="pl") == "closure działa"
 
 

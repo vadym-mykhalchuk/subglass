@@ -24,6 +24,7 @@ An entry with the same `term_id` as an earlier pack replaces that entry.
       "category": "infrastructure",
       "definition_short": "Допоміжний контейнер поруч з основним.",
       "uk_gloss": "допоміжний контейнер",
+      "definition_en": "A helper container next to the main one.",
       "required_context": ["\\bcontainers?\\b", "\\bpods?\\b", "\\bkubernetes\\b"]
     }
   ]
@@ -36,7 +37,8 @@ An entry with the same `term_id` as an earlier pack replaces that entry.
 | `canonical_term` | The spelling shown in `exact` mode |
 | `aliases` | Plurals and other spellings of the same term. Subtitles show `canonical_term`, so a related but different term needs its own entry. Only an abbreviation of a longer name (*XSS*) stays as it was said |
 | `definition_short` | Explanation in the card that opens when you point at the term in **Move** mode. One or two sentences, up to about 125 characters, so that it can be read while the video goes on |
-| `uk_gloss` | Ukrainian name: the title of the card, and the text in brackets in `bilingual_gloss` mode (Ukrainian subtitles only) |
+| `uk_gloss` | Ukrainian name: the title of the card, and the text in brackets in `bilingual_gloss` mode |
+| `definition_ru`, `ru_gloss`, `definition_en` | The same for the Russian and the English interface. All optional: without them the card shows `definition_short`, and Russian subtitles have no brackets |
 | `lock_mode` | Overrides the global mode for this term |
 | `target_aliases` | Translations to replace when the translator loses the term |
 | `negative_context` | Regular expressions around the term that forbid locking (`road closure`) |

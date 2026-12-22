@@ -1,0 +1,234 @@
+"""Wires capture -> VAD -> ASR -> translation and owns the worker threads."""
+
+from __future__ import annotations
+
+import queue
+import threading
+import time
+from collections.abc import Callable
+from typing import Protocol
+
+from subglass.asr.base import ASRProvider
+from subglass.asr.stabilizer import AsrStabilizer
+from subglass.contracts.models import (
+    AudioFrame,
+    HealthCallback,
+    PipelineHealthEvent,
+    SpeechSegment,
+    StatusBadge,
+    TranslationSegment,
+    ignore_health,
+    now_ms,
+)
+from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
+from subglass.mt.service import GlossaryTranslationService
+from subglass.observability.logging import LOGGER
+from subglass.observability.metrics import MetricsRegistry
+from subglass.pipeline.queues import (
+    AudioFrameQueue,
+    RenderQueue,
+    TranscriptQueue,
+    VadSegmentQueue,
+)
+from subglass.vad.chunker import VadChunker
+
+DRAIN_BUDGET_S = 1.5
+_STOP_BUDGET_S = 2.0
+_POLL_S = 0.1
+
+
+class Capture(Protocol):
+    paused: threading.Event
+
+    @property
+    def state(self) -> str: ...
+
+    def start(self) -> None: ...
+    def stop(self) -> None: ...
+    def join(self, timeout: float | None = None) -> None: ...
+    def is_alive(self) -> bool: ...
+
+
+class Pipeline:
+    def __init__(
+        self,
+        make_capture: Callable[[Callable[[AudioFrame], None], HealthCallback], Capture],
+        chunker: VadChunker,
+        asr: ASRProvider,
+        translator: GlossaryTranslationService,
+        stabilizer: AsrStabilizer | None = None,
+        metrics: MetricsRegistry | None = None,
+        health_callback: HealthCallback = ignore_health,
+    ) -> None:
+        self._downstream_health = health_callback
+        self._chunker = chunker
+        self._asr = asr
+        self.translator = translator
+        self._stabilizer = stabilizer or AsrStabilizer()
+        self.metrics = metrics or MetricsRegistry()
+        self.audio_queue = AudioFrameQueue(self.report)
+        self.vad_queue = VadSegmentQueue(self.report)
+        self.transcript_queue = TranscriptQueue(self.report)
+        self.render_queue = RenderQueue(self.report)
+        self._capture = make_capture(self.audio_queue.put, self.report)
+        self._drain_deadline = float("inf")
+        self._flush = threading.Event()
+        self._workers = [
+            threading.Thread(target=self._vad_loop, name="VadChunkerThread", daemon=True),
+            threading.Thread(target=self._asr_loop, name="AsrWorkerThread", daemon=True),
+            threading.Thread(target=self._mt_loop, name="TranslationGlossaryThread", daemon=True),
+        ]
+
+    def report(self, event: PipelineHealthEvent) -> None:
+        self.metrics.count(event.code)
+        self._downstream_health(event)
+
+    @property
+    def threads(self) -> list[Capture | threading.Thread]:
+        return [self._capture, *self._workers]
+
+    @property
+    def status(self) -> StatusBadge:
+        if self._capture.state == "error" or not all(w.is_alive() for w in self._workers):
+            return "error"
+        if self._capture.paused.is_set():
+            return "paused"
+        if self._capture.state == "reconnecting":
+            return "reconnecting"
+        provider = self.translator.provider
+        cloud_down = isinstance(provider, CircuitBreakerTranslationProvider) and provider.is_open
+        return "degraded" if cloud_down or self._degraded_asr() else "listening"
+
+    def _degraded_asr(self) -> bool:
+        return bool(getattr(self._asr, "degraded", False))
+
+    def start(self) -> None:
+        self._asr.warmup()
+        for worker in reversed(self._workers):
+            worker.start()
+        self._capture.start()
+
+    def pause(self) -> None:
+        self._capture.paused.set()
+        self._flush.set()  # finish the sentence that was being spoken
+
+    def resume(self) -> None:
+        self._capture.paused.clear()
+
+    def stop(self) -> bool:
+        """Drain for 1.5 s, return within 2 s and report whether every thread ended.
+
+        shortcut: a segment already inside Whisper cannot be interrupted, so its daemon thread may
+        outlive this call by a second or two; that matters only if SubGlass is ever embedded.
+        """
+        if not self._workers[0].is_alive():
+            return True
+        started = time.monotonic()
+        self._drain_deadline = started + DRAIN_BUDGET_S
+        self._capture.stop()
+        self._capture.join(DRAIN_BUDGET_S)
+        self.audio_queue.put(None)
+        for worker in self._workers:
+            worker.join(max(0.0, started + _STOP_BUDGET_S - time.monotonic()))
+        clean = not any(thread.is_alive() for thread in self.threads)
+        LOGGER.info(
+            "stopped", extra={"component": "overlay", "metrics": {"clean": clean, **self._stats()}}
+        )
+        return clean
+
+    def _stats(self) -> dict[str, float]:
+        snapshot = self.metrics.snapshot()
+        latency = {
+            f"{stage}_{name}_ms": round(values[name], 1)
+            for stage, values in snapshot.items()
+            for name in ("p50", "p95")
+        }
+        return latency | {code: float(n) for code, n in self.metrics.counters().items()}
+
+    def _expired(self) -> bool:
+        return time.monotonic() > self._drain_deadline
+
+    def _vad_loop(self) -> None:
+        while True:
+            if self._flush.is_set() and not self.audio_queue.qsize():
+                self._flush.clear()
+                self._forward(self._chunker.flush())
+            try:
+                frame = self.audio_queue.get(_POLL_S)
+            except queue.Empty:
+                continue
+            if frame is None:
+                break
+            started = time.perf_counter()
+            try:
+                self._forward(self._chunker.push(frame))
+            except Exception:
+                LOGGER.exception("speech detection failed", extra={"component": "vad"})
+            self.metrics.record("vad", (time.perf_counter() - started) * 1000)
+        self._forward(self._chunker.flush())
+        self.vad_queue.put(None)
+
+    def _forward(self, segments: list[SpeechSegment]) -> None:
+        for segment in segments:
+            self.vad_queue.put(segment)
+
+    def _asr_loop(self) -> None:
+        while (segment := self.vad_queue.get()) is not None:
+            if self._expired():
+                continue
+            try:
+                raw = self._asr.transcribe(segment, self._stabilizer.initial_prompt)
+                self.metrics.record("asr", raw.asr_latency_ms)
+                if self._degraded_asr():  # a CPU cannot keep up with rolling partials
+                    self._chunker.partial_cadence_ms = 0
+                transcript = self._stabilizer.process(segment, raw)
+            except Exception:
+                LOGGER.exception("speech recognition failed", extra={"component": "asr"})
+                continue
+            if transcript is not None:
+                self.transcript_queue.put(transcript)
+        self.transcript_queue.put(None)
+
+    def _mt_loop(self) -> None:
+        while (transcript := self.transcript_queue.get()) is not None:
+            if self._expired():
+                continue
+            try:
+                translated = self.translator.translate(transcript)
+            except Exception:
+                LOGGER.exception("translation failed", extra={"component": "translator"})
+                # The original sentence is still more useful than an empty overlay.
+                translated = TranslationSegment(
+                    segment_id=transcript.segment_id,
+                    utterance_id=transcript.utterance_id,
+                    revision=transcript.revision,
+                    segment_end_ms=transcript.segment_end_ms,
+                    is_final=transcript.is_final,
+                    source_lang=transcript.source_lang,
+                    target_lang=transcript.source_lang,
+                    source_text=transcript.text,
+                    translated_text=transcript.text,
+                    locked_terms=[],
+                    mt_latency_ms=0.0,
+                    end_to_end_latency_ms=float(now_ms() - transcript.segment_end_ms),
+                    provider_id="none:translation_failed",
+                )
+            self.metrics.record("glossary_mt", translated.mt_latency_ms)
+            if translated.is_final:
+                self.metrics.record("end_to_end", translated.end_to_end_latency_ms)
+                LOGGER.info(
+                    "subtitle",
+                    extra={
+                        "component": "translator",
+                        "utterance_id": translated.utterance_id,
+                        "source_text": translated.source_text,
+                        "translated_text": translated.translated_text,
+                        "metrics": {
+                            "asr_ms": round(transcript.asr_latency_ms, 1),
+                            "mt_ms": round(translated.mt_latency_ms, 1),
+                            "end_to_end_ms": translated.end_to_end_latency_ms,
+                            "provider": translated.provider_id,
+                        },
+                    },
+                )
+            self.render_queue.put(translated)

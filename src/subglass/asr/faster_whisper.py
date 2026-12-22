@@ -143,8 +143,10 @@ class FasterWhisperProvider:
             parts = self._decode(segment.audio_f32, beam, initial_prompt)
         if not segment.is_partial and _collapsed(parts):
             self._model.full_window = True  # the prompt and the short window can derail Whisper
-            retry = self._decode(segment.audio_f32, beam, "")
-            self._model.full_window = False
+            try:
+                retry = self._decode(segment.audio_f32, beam, "")
+            finally:
+                self._model.full_window = False
             parts = parts if _collapsed(retry) else retry
         words = [
             WordTiming(

@@ -24,7 +24,9 @@ jobs:
       - run: uv run mypy src/
       - run: >-
           uv run pytest tests -m "not windows_only and not slow_model"
-          --cov=subglass --cov-report=xml
+          --cov=subglass --cov-report=xml --cov-fail-under=80
+      - run: uv run python benchmarks/soak_test.py --fast
+      - run: uv run python benchmarks/latency_bench.py --mock --iterations 30
   windows-tests:
     runs-on: windows-latest
     steps:

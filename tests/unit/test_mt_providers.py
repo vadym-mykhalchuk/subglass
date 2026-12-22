@@ -102,7 +102,9 @@ def test_real_model_keeps_the_term(target_lang: str, monkeypatch: pytest.MonkeyP
     service = GlossaryTranslationService(
         repository, CTranslate2Translator(path), target_lang, health_callback=dropped.append
     )
-    text = service.translate(transcript("The event loop is blocked. The server is down."))
-    assert "event loop" in text.translated_text
-    assert text.translated_text.count(".") == 2
+    text = service.translate(
+        transcript("Two threads entered a deadlock waiting on mutexes. The event loop is blocked.")
+    ).translated_text
+    assert all(term in text for term in ("deadlock", "mutex", "event loop"))
+    assert text.count(".") == 2
     assert dropped == []

@@ -59,6 +59,9 @@ def restore(
     forms = [restored_form(m, entries.get(m.term_id), target_lang) for m in matches]
     for index, match in enumerate(matches):
         text, count = _sentinel(index).subn(chr(0xE000 + index), text)
+        if not count:  # sometimes only "GL1D" or "PGL1" is left of "GLOSS01"
+            stump = rf"(?<!\w)[A-Z]?GL0*{index}(?!\d)[A-Z]?(?!\w)"
+            text, count = re.subn(stump, chr(0xE000 + index), text, count=1)
         if not count:
             missing.append((match, chr(0xE000 + index)))
     text = _STRAY.sub("", text)

@@ -57,7 +57,19 @@ def test_sharding_example() -> None:
 
 @pytest.mark.parametrize(
     "mutated",
-    ["gloss 00", "Gloss_0", "GL0SS_0", "GLOSS-0", "GLOSS00ом", "ГЛОСС00", "Глос 00", "GLOSS 0"],
+    [
+        "gloss 00",
+        "Gloss_0",
+        "GL0SS_0",
+        "GLOSS-0",
+        "GLOSS00ом",
+        "ГЛОСС00",
+        "Глос 00",
+        "GLOSS 0",
+        "GL0D",
+        "PGL0",
+        "GGL0",
+    ],
 )
 def test_mutated_sentinels_are_repaired(mutated: str) -> None:
     health: list[PipelineHealthEvent] = []

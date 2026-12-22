@@ -1280,6 +1280,36 @@
       ]
     },
     {
+      "term_id": "term_cache_hit",
+      "canonical_term": "cache hit",
+      "aliases": [
+        "cache hits"
+      ],
+      "category": "performance",
+      "definition_short": "Потрібні дані вже були в кеші.",
+      "uk_gloss": "влучання в кеш"
+    },
+    {
+      "term_id": "term_cache_miss",
+      "canonical_term": "cache miss",
+      "aliases": [
+        "cache misses"
+      ],
+      "category": "performance",
+      "definition_short": "Даних у кеші не було, тож їх беруть із повільнішої пам'яті.",
+      "uk_gloss": "промах кешу"
+    },
+    {
+      "term_id": "term_cache_line",
+      "canonical_term": "cache line",
+      "aliases": [
+        "cache lines"
+      ],
+      "category": "performance",
+      "definition_short": "Найменший блок пам'яті, який кеш зберігає цілком.",
+      "uk_gloss": "рядок кешу"
+    },
+    {
       "term_id": "term_pod",
       "canonical_term": "pod",
       "aliases": [

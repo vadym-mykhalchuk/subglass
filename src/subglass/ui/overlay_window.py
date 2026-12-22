@@ -46,8 +46,21 @@ _RESIZE_CORNER = 24
 _FADE_MS = 500
 _TOPMOST_INTERVAL_MS = 2000
 _CARD_PADDING = 8
-_CARD_STYLE = f"""QToolTip {{background:#161b28;color:#f4f5fb;border:1px solid #4a5170;
+CARD_STYLE = f"""QToolTip {{background:#161b28;color:#f4f5fb;border:1px solid #4a5170;
 padding:{_CARD_PADDING}px}}"""
+
+
+def show_card(owner: QWidget, term: GlossaryMatch, at: QPoint, line: int) -> None:
+    """Qt puts a tooltip under the cursor, where it would hide the rest of the sentence."""
+    font = QToolTip.font()
+    card = QTextDocument()
+    card.setDefaultFont(font)
+    card.setHtml(text := term_card(term, QFontMetrics(font).height()))
+    card.adjustSize()
+    above = round(card.size().height()) + 2 * _CARD_PADDING + line
+    screen = owner.screen()
+    fits = screen is None or at.y() - above >= screen.geometry().top()
+    QToolTip.showText(at + QPoint(0, -above if fits else line), text, owner)
 
 
 class OverlayWindow(QWidget):
@@ -65,7 +78,7 @@ class OverlayWindow(QWidget):
         self.interaction_mode: InteractionMode = ui.interaction_mode
         self.notice = ""
         self.ui_language = "uk"
-        self.setStyleSheet(_CARD_STYLE)
+        self.setStyleSheet(CARD_STYLE)
         self.tray_menu: QMenu | None = None
         self._opacity = ui.opacity
         self._payload = OverlayRenderPayload([], "reconnecting", self.interaction_mode, 0.0)
@@ -213,24 +226,12 @@ class OverlayWindow(QWidget):
                     return term
         return None
 
-    def _show_card(self, term: GlossaryMatch, cursor: QPoint) -> None:
-        """Qt puts a tooltip under the cursor, where it would hide the rest of the sentence."""
-        font = QToolTip.font()
-        card = QTextDocument()
-        card.setDefaultFont(font)
-        card.setHtml(text := term_card(term, QFontMetrics(font).height()))
-        card.adjustSize()
-        line = QFontMetrics(self._document.defaultFont()).height()
-        above = round(card.size().height()) + 2 * _CARD_PADDING + line
-        screen = self.screen()
-        fits = screen is None or cursor.y() - above >= screen.geometry().top()
-        QToolTip.showText(cursor + QPoint(0, -above if fits else line), text, self)
-
     def mouseMoveEvent(self, a0: QMouseEvent | None) -> None:
         if a0 is None:
             return
         if term := self.term_at(a0.pos()):
-            self._show_card(term, a0.globalPosition().toPoint())
+            line = QFontMetrics(self._document.defaultFont()).height()
+            show_card(self, term, a0.globalPosition().toPoint(), line)
             self.setCursor(Qt.CursorShape.WhatsThisCursor)
             return
         QToolTip.hideText()

@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   transparent. Terms are blue, without a box behind them.
 - The subtitle panel is lower, without the green dot while everything works. In **Move** mode the corner that resizes
   it is marked.
+- The sample caption in the control panel has a term. Click it to see the card with a definition before you start.
 - In the control panel the settings share one card, the state has its own colour, and the main button is bright only
   when it starts the captions. The title bar is dark on a computer with the light Windows theme too.
 

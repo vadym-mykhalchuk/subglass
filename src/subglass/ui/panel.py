@@ -6,11 +6,10 @@ import math
 from collections.abc import Callable
 from typing import Literal
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt6.QtCore import QPoint, QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import (
     QCloseEvent,
     QColor,
-    QFont,
     QIcon,
     QLinearGradient,
     QPainter,
@@ -31,11 +30,15 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSlider,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
 
 from subglass.config.schema import SubGlassConfig
+from subglass.contracts.models import GlossaryMatch, RenderedUtterance
+from subglass.ui.overlay_state import utterance_html
+from subglass.ui.overlay_window import CARD_STYLE, show_card
 
 LANGUAGES = {"uk": "Українська", "en": "English", "pl": "Polski", "ru": "Русский"}
 TOPICS = {
@@ -46,6 +49,18 @@ TOPICS = {
     "frontend": ("Frontend", "Frontend"),
     "ai": ("Штучний інтелект", "AI & ML"),
 }
+SAMPLES = {
+    "uk": "Натисніть cache",
+    "en": "Click cache",
+    "pl": "Kliknij cache",
+    "ru": "Нажмите cache",
+}
+SAMPLE_TERM = GlossaryMatch(
+    *("term_cache", "cache", "cache", "", 0, 5, "", "exact"),
+    definition_short="Швидке сховище з копіями даних, до яких часто звертаються, щоб не отримувати "
+    "їх щоразу з повільнішого джерела.",
+    uk_gloss="кеш",
+)
 _PHASE_COLORS = {"ready": "#3ddc84", "degraded": "#ffb020", "retry": "#ff8585", "error": "#ff8585"}
 Phase = Literal["setup", "loading", "ready", "paused", "retry", "reconnecting", "degraded", "error"]
 STYLE = """
@@ -126,13 +141,47 @@ class Selector(QComboBox):
 
 
 class Preview(QWidget):
-    """A painted sunset behind a sample caption. No external assets or live text."""
+    """A painted sunset behind a sample caption with a term that opens a real card."""
 
     def __init__(self, config: SubGlassConfig) -> None:
         super().__init__()
         self.setFixedHeight(132)
         self.config = config
         self.target = config.translation.target_lang
+        self.caption = QLabel()
+        self.caption.setMinimumWidth(1)  # large letters must not widen the window
+        self.caption.setTextInteractionFlags(
+            Qt.TextInteractionFlag.LinksAccessibleByMouse
+            | Qt.TextInteractionFlag.LinksAccessibleByKeyboard
+        )
+        self.caption.linkActivated.connect(self.show_term)
+        self.caption.linkHovered.connect(self.show_term)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(19, 0, 19, 17)
+        layout.addWidget(
+            self.caption, 1, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom
+        )
+        self.refresh()
+
+    def refresh(self) -> None:
+        ui = self.config.ui
+        text = SAMPLES.get(self.target, SAMPLE_TERM.canonical_term)
+        self.caption.setText(
+            utterance_html(RenderedUtterance("", 1, "", text, [SAMPLE_TERM], True, 0, 0))
+        )
+        self.caption.setStyleSheet(
+            f"QLabel {{font:600 {ui.font_size_pt}pt 'Segoe UI';padding:8px 18px;border-radius:11px;"
+            f"background:rgba(12,16,24,{round(ui.opacity * 255)})}}"
+            f"{CARD_STYLE} QToolTip {{font:{QToolTip.font().pointSize()}pt 'Segoe UI'}}"
+        )
+
+    def show_term(self, link: str) -> None:
+        if link:
+            box = self.caption.geometry()
+            at = self.mapToGlobal(QPoint(19, box.center().y()))
+            show_card(self.caption, SAMPLE_TERM, at, box.height() // 2 + 14)
+        else:
+            QToolTip.hideText()
 
     def paintEvent(self, event: QPaintEvent | None) -> None:
         p = QPainter(self)
@@ -162,7 +211,7 @@ class Preview(QWidget):
             for x in range(w + 1):
                 u = x / w
                 height = (
-                    72
+                    56
                     + 22 * j
                     + 18 * math.sin(6 * u + j * 2)
                     + 10 * math.sin(15 * u + j * 8)
@@ -173,26 +222,6 @@ class Preview(QWidget):
                 path.lineTo(x, height)
             path.lineTo(w, h)
             p.fillPath(path, QColor(col))
-        ui = self.config.ui
-        p.setBrush(QColor(12, 16, 24, round(ui.opacity * 255)))
-        text = {
-            "uk": "Сонце сідає за горами.",
-            "en": "The sun is setting behind the mountains.",
-            "pl": "Słońce zachodzi za górami.",
-            "ru": "Солнце садится за горами.",
-        }.get(self.target, "SubGlass")
-        p.setFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
-        fm = p.fontMetrics()
-        width = min(w - 38, fm.horizontalAdvance(text) + 42)
-        height = min(h - 24, fm.height() + 20)
-        box = QRectF((w - width) / 2, h - height - 17, width, height)
-        p.drawRoundedRect(box, 11, 11)
-        p.setPen(QColor("white"))
-        p.drawText(
-            box,
-            Qt.AlignmentFlag.AlignCenter,
-            fm.elidedText(text, Qt.TextElideMode.ElideRight, width - 30),
-        )
         p.end()
 
 
@@ -415,7 +444,7 @@ class Panel(QWidget):
         chosen = self.target.currentData()
         if chosen:
             self.preview.target = chosen
-            self.preview.update()
+            self.preview.refresh()
             self.language_changed.emit(chosen)
 
     def choose(self, language: str) -> None:
@@ -423,7 +452,7 @@ class Panel(QWidget):
         self.target.setCurrentIndex(self.target.findData(language))
         self.target.blockSignals(False)
         self.preview.target = language
-        self.preview.update()
+        self.preview.refresh()
 
     def _values(self) -> None:
         self.labels[2].setText(
@@ -436,7 +465,7 @@ class Panel(QWidget):
     def _style(self) -> None:
         self._values()
         self.style_changed.emit(self.font_slider.value(), self.opacity.value())
-        self.preview.update()
+        self.preview.refresh()
 
     def reflect(self, moving: bool, hidden: bool) -> None:
         self.move_button.setChecked(moving)

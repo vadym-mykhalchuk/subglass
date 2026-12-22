@@ -2,6 +2,7 @@ import ctypes
 import sys
 from collections.abc import Callable
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -20,13 +21,16 @@ from subglass.contracts.models import (
     RenderedUtterance,
     now_ms,
 )
+from subglass.glossary.loader import LocalJsonGlossaryRepository
 from subglass.ui import win32_interop
 from subglass.ui.overlay_window import OverlayWindow
+from subglass.ui.panel import SAMPLE_TERM, SAMPLES, Panel
 from subglass.ui.tray import SystemTrayController
 from subglass.ui.win32_interop import GlobalHotkeyManager, parse_hotkey
 
 pytestmark = pytest.mark.windows_only
 
+PACK = Path(__file__).parents[2] / "assets/glossaries/en_it_core.json"
 CLOSURE = GlossaryMatch(
     *("term_closure", "closure", "closure", "x", 0, 7, "GLOSS00", "exact"),
     "Функція з пам'яттю.",
@@ -106,6 +110,26 @@ def test_definition_card(window: OverlayWindow, monkeypatch) -> None:
     markup = '<img src="//host/x.png">'
     _, text = point_at(replace(CLOSURE, definition_short=markup, uk_gloss=markup))
     assert "<img" not in text
+
+
+def test_sample_term_opens_the_card_from_the_glossary(qtbot, monkeypatch) -> None:
+    shown: list[str] = []
+    monkeypatch.setattr(QToolTip, "showText", lambda _at, text, _owner: shown.append(text))
+    entry = LocalJsonGlossaryRepository([PACK]).entries()[SAMPLE_TERM.term_id]
+    for name in ("canonical_term", "uk_gloss", "definition_short"):
+        assert getattr(SAMPLE_TERM, name) == getattr(entry, name)
+    panel = Panel(SubGlassConfig(), QIcon())
+    qtbot.addWidget(panel)
+    panel.show()
+    caption = panel.preview.caption
+    for language in SAMPLES:
+        shown.clear()
+        panel.choose(language)
+        QApplication.processEvents()
+        for x in range(0, caption.width(), 8):
+            at = QPoint(x, caption.height() // 2)
+            qtbot.mouseClick(caption, Qt.MouseButton.LeftButton, pos=at)
+        assert shown and entry.definition_short in shown[0]
 
 
 def test_painting(window: OverlayWindow) -> None:

@@ -63,11 +63,12 @@ from subglass.ui.win32_interop import (
 )
 
 UI_TICK_MS = 33
-_NOTIFY_CODES = {
-    "CONFIG_QUARANTINED",
-    "VRAM_PRESSURE_DEGRADE",
-    "LANGUAGE_FAILED",
-    "SCREEN_SHARE_VISIBLE",
+# Events worth a Windows notification. The event itself carries the English text.
+_NOTIFY_UK = {
+    "CONFIG_QUARANTINED": "Файл налаштувань пошкоджено. Діють стандартні, старий файл збережено.",
+    "VRAM_PRESSURE_DEGRADE": "Відеокарта недоступна, тому розпізнаємо на процесорі.",
+    "LANGUAGE_FAILED": "Не вдалося завантажити цю мову. Залишили попередню.",
+    "SCREEN_SHARE_VISIBLE": "Windows не змінила цього. На показі екрана субтитри видно всім.",
 }
 
 
@@ -210,6 +211,7 @@ class SubGlassApp:
         self._status: StatusBadge = "reconnecting"
         self._state = SubtitleState(config.ui.max_visible_utterances, config.ui.subtitle_ttl_ms)
         self.window = OverlayWindow(config.ui, config.overlay)
+        self.window.ui_language = config.runtime.ui_language
         icon = brand_icon()
         self.panel = Panel(config, icon)
         self.panel.tray_available = QSystemTrayIcon.isSystemTrayAvailable
@@ -290,6 +292,7 @@ class SubGlassApp:
     def _locale(self, language: str) -> None:
         value = "uk" if language == "uk" else "en"
         self._config.runtime.ui_language = value  # type: ignore[assignment]
+        self.window.ui_language = value
         self.tray.relabel()
 
         def edit(saved: SubGlassConfig) -> None:
@@ -474,8 +477,10 @@ class SubGlassApp:
                 )
             elif self.window.interaction_mode == "interactive":
                 info = t(
-                    "Перетягніть субтитри або змініть розмір за кут. Потім зафіксуйте.",
-                    "Drag the panel or resize its lower right corner, then lock it.",
+                    "Наведіть мишу на виділений термін, щоб прочитати пояснення. "
+                    "Щоб змінити розмір, тягніть правий нижній кут.",
+                    "Point at a highlighted term to read its definition. "
+                    "Drag the lower right corner to resize the captions.",
                 )
         self.panel.display(phase, title, info, action, progress)
         self.tray.paused.setEnabled(self._pipeline is not None)
@@ -515,11 +520,6 @@ class SubGlassApp:
         LOGGER.exception("startup failed", extra={"component": "overlay"})
         self._error = error
         self._failed = True
-        self._set_notice(
-            "Not enough free memory for the models. Close some programs and start SubGlass again."
-            if isinstance(error, MemoryError)
-            else str(error)
-        )
         if isinstance(error, ModelMissingError):
             self.report(PipelineHealthEvent("asr", "error", "MODEL_MISSING_OFFLINE", str(error)))
 
@@ -554,8 +554,8 @@ class SubGlassApp:
                 self._latency_ms = segment.end_to_end_latency_ms
         while not self._events.empty():
             event = self._events.get()
-            if event.code in _NOTIFY_CODES:
-                self.tray.notify(event.message)
+            if event.code in _NOTIFY_UK:
+                self.tray.notify(self.panel.tr2(_NOTIFY_UK[event.code], event.message))
             if event.code in ("LANGUAGE_CHANGED", "LANGUAGE_FAILED"):
                 if event.code == "LANGUAGE_CHANGED":
                     self._state = SubtitleState(
@@ -570,9 +570,12 @@ class SubGlassApp:
             self._state.visible(now_ms()), status, self.window.interaction_mode, self._latency_ms
         )
         self._render_panel()
-        notice = self._notice
-        if self.panel.isVisible() and (not self._pipeline or self._pending):
-            notice = ""
+        waiting = not self._pipeline or self._pending
+        notice = (
+            f"{self.panel.title.text()}. {self.panel.info.text()}"
+            if waiting and not self.panel.isVisible()
+            else ""
+        )
         if not payload.utterances and self.window.interaction_mode == "interactive":
             notice = self.panel.tr2("Перетягніть субтитри сюди", "Drag captions here")
         self.window.show_payload(payload, notice)

@@ -98,6 +98,7 @@ class GlossaryMatch:
     placeholder_token: str
     lock_mode: LockMode
     definition_short: str
+    uk_gloss: str = ""
 
 
 @dataclass(slots=True, frozen=True)

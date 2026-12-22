@@ -328,7 +328,7 @@ class Panel(QWidget):
         self.move_button.setEnabled(False)
         self.hide_subs.setEnabled(False)
         screen = QApplication.primaryScreen()
-        self.resize(614, min(655, screen.availableGeometry().height() - 60) if screen else 668)
+        self.resize(614, min(660, screen.availableGeometry().height() - 60) if screen else 660)
         self.setMinimumSize(420, 350)
 
     def tr2(self, uk: str, en: str) -> str:
@@ -372,9 +372,12 @@ class Panel(QWidget):
         self.topic.setCurrentIndex(self.topic.findData(self.config.asr.topic))
         self.topic.blockSignals(False)
         self.topic.setEnabled(self.config.translation.source_lang == "en")
-        self.gloss.setText(t("Пояснення", "Definitions"))
+        self.gloss.setText(t("Переклад термінів", "Term translations"))
         self.gloss.setToolTip(
-            t("Пояснювати терміни українською в дужках", "Add Ukrainian definitions in brackets")
+            t(
+                "Додає переклад у дужках: closure (замикання). Лише для українських субтитрів.",
+                "Adds a translation in brackets: closure (замикання). Ukrainian captions only.",
+            )
         )
         self.move_button.setToolTip(self.config.ui.hotkey_toggle_interactive)
         self.hide_subs.setToolTip(self.config.ui.hotkey_hide)
@@ -383,7 +386,9 @@ class Panel(QWidget):
         self.shortcuts.setText(
             "   ·   ".join(
                 (
-                    t("Рух", "Move") + "  " + (keys.hotkey_toggle_interactive or "—"),
+                    t("Рух і підказки", "Move and definitions")
+                    + "  "
+                    + (keys.hotkey_toggle_interactive or "—"),
                     t("Пауза", "Pause") + "  " + (keys.hotkey_pause or "—"),
                     t("Сховати", "Hide") + "  " + (keys.hotkey_hide or "—"),
                 )

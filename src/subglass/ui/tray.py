@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QMenu, QSystemTrayIcon
 
 from subglass.config.schema import SubGlassConfig
 from subglass.contracts.models import StatusBadge
+from subglass.ui.overlay_state import status_text
 from subglass.ui.panel import LANGUAGES
 
 
@@ -33,6 +34,7 @@ class SystemTrayController(QObject):
         self.menu = QMenu()
         self.menu.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint)
         self._config = config
+        self._status: StatusBadge = "reconnecting"
         self.open_panel = self.menu.addAction("SubGlass", on_open) if on_open else None
         if self.open_panel:
             self.menu.setDefaultAction(self.open_panel)
@@ -69,8 +71,8 @@ class SystemTrayController(QObject):
         self.menu.addSeparator()
         self.quit_action = self.menu.addAction("Quit", on_quit)
         self.language_menu = language_menu
-        self.relabel()
         self.icon = QSystemTrayIcon(icon)
+        self.relabel()
         self.icon.setContextMenu(self.menu)
         if on_open:
             self.icon.activated.connect(
@@ -78,7 +80,6 @@ class SystemTrayController(QObject):
                     on_open() if reason == QSystemTrayIcon.ActivationReason.Trigger else None
                 )
             )
-        self.set_status("reconnecting")
         self.icon.show()
 
     def relabel(self) -> None:
@@ -91,7 +92,9 @@ class SystemTrayController(QObject):
         )
         self.paused.setText(("Пауза" if uk else "Pause") + "\t" + ui.hotkey_pause)
         self.hidden.setText(("Сховати" if uk else "Hide subtitles") + "\t" + ui.hotkey_hide)
-        self.bilingual.setText("Пояснення термінів" if uk else "Ukrainian definitions")
+        self.bilingual.setText(
+            "Переклад термінів у дужках" if uk else "Ukrainian terms in brackets"
+        )
         self.hide_from_share.setText(
             "Приховати під час показу екрана" if uk else "Hide from screen sharing"
         )
@@ -100,6 +103,7 @@ class SystemTrayController(QObject):
             self.folder.setText("Файли й журнали" if uk else "Files and logs")
         if self.quit_action:
             self.quit_action.setText("Вийти" if uk else "Quit")
+        self.set_status(self._status)
 
     def _toggle(self, text: str, slot: Callable[[], None]) -> QAction:
         action = QAction(text, self.menu)
@@ -109,15 +113,8 @@ class SystemTrayController(QObject):
         return action
 
     def set_status(self, status: StatusBadge) -> None:
-        titles = {
-            "listening": "Активно",
-            "paused": "Пауза",
-            "reconnecting": "Підключення",
-            "error": "Перевірте звук",
-            "degraded": "Резервна модель",
-        }
-        text = titles[status] if self._config.runtime.ui_language == "uk" else status.capitalize()
-        self.icon.setToolTip(f"SubGlass · {text}")
+        self._status = status
+        self.icon.setToolTip(f"SubGlass · {status_text(status, self._config.runtime.ui_language)}")
 
     def notify(self, message: str) -> None:
         self.icon.showMessage("SubGlass", message, QSystemTrayIcon.MessageIcon.Warning)

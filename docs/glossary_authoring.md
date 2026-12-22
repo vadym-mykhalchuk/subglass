@@ -35,8 +35,8 @@ An entry with the same `term_id` as an earlier pack replaces that entry.
 | `term_id` | Unique id, also the key for overriding |
 | `canonical_term` | The spelling shown in `exact` mode |
 | `aliases` | Plurals and other forms that should match too |
-| `definition_short` | Tooltip in interactive mode |
-| `uk_gloss` | Text in brackets in `bilingual_gloss` mode, Ukrainian subtitles only |
+| `definition_short` | Explanation in the card that opens when you point at the term in **Move** mode. One or two sentences, up to about 125 characters, so that it can be read while the video goes on |
+| `uk_gloss` | Ukrainian name: the title of the card, and the text in brackets in `bilingual_gloss` mode (Ukrainian subtitles only) |
 | `lock_mode` | Overrides the global mode for this term |
 | `target_aliases` | Translations to replace when the translator loses the term |
 | `negative_context` | Regular expressions around the term that forbid locking (`road closure`) |

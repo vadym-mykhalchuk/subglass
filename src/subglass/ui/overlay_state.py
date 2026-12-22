@@ -7,10 +7,39 @@ import re
 from collections import OrderedDict
 from collections.abc import Sequence
 
-from subglass.contracts.models import RenderedUtterance, TranslationSegment
+from subglass.contracts.models import (
+    GlossaryMatch,
+    RenderedUtterance,
+    StatusBadge,
+    TranslationSegment,
+)
 
 Rect = tuple[int, int, int, int]  # x, y, width, height
 _REMEMBERED_UTTERANCES = 256
+_CARD_WIDTH = 22  # in line heights
+_STATUS_UK: dict[StatusBadge, str] = {
+    "listening": "Активно",
+    "paused": "Пауза",
+    "reconnecting": "Підключення",
+    "error": "Перевірте звук",
+    "degraded": "Резервна модель",
+}
+
+
+def status_text(status: StatusBadge, ui_language: str) -> str:
+    return _STATUS_UK[status] if ui_language == "uk" else status.capitalize()
+
+
+def term_card(term: GlossaryMatch, line_height: int) -> str:
+    """Tooltip with the term, its Ukrainian name and the definition."""
+    # Qt would run markup from a shared glossary pack, down to fetching its pictures.
+    name, gloss, text = map(
+        html.escape, (term.canonical_term, term.uk_gloss, term.definition_short)
+    )
+    title = f'<b style="color:#7ee0ff">{name}</b>'
+    if gloss and gloss.lower() != name.lower():
+        title += f' <span style="color:#b8c0cc">· {gloss}</span>'
+    return f'<table width="{_CARD_WIDTH * line_height}"><tr><td>{title}<br>{text}</td></tr></table>'
 
 
 def _confirmed(previous: str, current: str) -> int:

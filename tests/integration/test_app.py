@@ -106,6 +106,9 @@ def test_controls(make_app, qtbot) -> None:
     app.toggle_pause()
     qtbot.waitUntil(lambda: app._status == "paused", timeout=1000)
     assert app.tray.paused.isChecked()
+    assert app.tray.icon.toolTip() == "SubGlass · Пауза"
+    app.panel.language_button.click()
+    assert app.tray.icon.toolTip() == "SubGlass · Paused" and app.window.ui_language == "en"
     app.toggle_pause()
     qtbot.waitUntil(lambda: app._status == "listening", timeout=1000)
     app.toggle_interactive()
@@ -168,8 +171,8 @@ def test_only_placement_is_saved_on_exit(make_app) -> None:
 @pytest.mark.parametrize(
     ("error", "notice", "code"),
     [
-        (ModelMissingError("m", data_dir()), "subglass models prefetch", "MODEL_MISSING_OFFLINE"),
-        (MemoryError("bad allocation"), "Not enough free memory", None),
+        (ModelMissingError("m", data_dir()), "Перевірте з’єднання", "MODEL_MISSING_OFFLINE"),
+        (MemoryError("bad allocation"), "Закрийте зайві програми", None),
     ],
 )
 def test_failed_start_is_explained(

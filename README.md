@@ -75,8 +75,9 @@ and without the SubGlass glossary, into Ukrainian:
 - **Includes 136 glossary entries** and when to leave them alone. [Add your own](docs/glossary_authoring.md).
 
 Choose **Move** or press the active move shortcut to reposition the subtitles or hover over a term for its definition.
+**Term translations** adds the Ukrainian name in brackets: `closure (замикання)`.
 
-![The term "cache hit" with a tooltip that defines it in Ukrainian](docs/media/definition.png)
+![Pointing at the term "cache hit" opens a card with its Ukrainian name and definition](docs/media/definition.png)
 
 ## Using SubGlass
 

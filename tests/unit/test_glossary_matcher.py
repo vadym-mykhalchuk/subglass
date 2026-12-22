@@ -30,7 +30,9 @@ def test_core_pack_content() -> None:
         *("closure", "deadlock", "sharding", "mutex", "event loop", "race condition"),
         *("C++", "C#", ".NET", "Node.js", "CI/CD", "TCP/IP"),
     }
-    assert all(e.definition_short and e.uk_gloss for e in entries.values())
+    assert all(e.uk_gloss for e in entries.values())
+    # Short enough to read while the video goes on.
+    assert all(40 < len(e.definition_short) <= 125 for e in entries.values())
 
 
 @pytest.mark.parametrize(

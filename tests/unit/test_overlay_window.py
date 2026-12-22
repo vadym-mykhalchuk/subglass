@@ -1,6 +1,7 @@
 import ctypes
 import sys
 from collections.abc import Callable
+from dataclasses import replace
 
 import pytest
 
@@ -27,7 +28,9 @@ from subglass.ui.win32_interop import GlobalHotkeyManager, parse_hotkey
 pytestmark = pytest.mark.windows_only
 
 CLOSURE = GlossaryMatch(
-    "term_closure", "closure", "closure", "x", 0, 7, "GLOSS00", "exact", "Функція з пам'яттю."
+    *("term_closure", "closure", "closure", "x", 0, 7, "GLOSS00", "exact"),
+    "Функція з пам'яттю.",
+    "замикання",
 )
 
 
@@ -67,29 +70,42 @@ def test_overlay_does_not_take_the_foreground(window: OverlayWindow) -> None:
     assert ctypes.windll.user32.GetForegroundWindow() != int(window.winId())
 
 
-def test_tooltip_only_in_interactive_mode(window: OverlayWindow) -> None:
+def test_terms_react_only_in_interactive_mode(window: OverlayWindow) -> None:
     window.show_payload(payload())
 
-    def definitions() -> set[str | None]:
+    def terms() -> set[str | None]:
         return {
-            window.tooltip_at(QPoint(x, y))
+            term and term.term_id
             for x in range(0, window.width(), 8)
             for y in range(0, window.height(), 6)
+            for term in [window.term_at(QPoint(x, y))]
         }
 
-    assert definitions() == {None}
+    assert terms() == {None}
     window.set_interaction_mode("interactive")
-    assert definitions() == {None, "Функція з пам'яттю."}
+    assert terms() == {None, "term_closure"}
 
 
-def test_markup_in_a_definition_stays_text(window: OverlayWindow, monkeypatch) -> None:
-    shown: list[str] = []
-    monkeypatch.setattr(QToolTip, "showText", lambda _at, text, _widget: shown.append(text))
-    monkeypatch.setattr(window, "tooltip_at", lambda _position: '<img src="//host/x.png">')
-    at, none = QPointF(5, 5), Qt.MouseButton.NoButton
-    move = QEvent.Type.MouseMove
-    window.mouseMoveEvent(QMouseEvent(move, at, at, none, none, Qt.KeyboardModifier.NoModifier))
-    assert shown and "<img" not in shown[0]
+def test_definition_card(window: OverlayWindow, monkeypatch) -> None:
+    shown: list[tuple[int, str]] = []
+    monkeypatch.setattr(QToolTip, "showText", lambda at, text, _: shown.append((at.y(), text)))
+
+    def point_at(term: GlossaryMatch, y: int = 500) -> tuple[int, str]:
+        monkeypatch.setattr(window, "term_at", lambda _position: term)
+        at, none = QPointF(5, y), Qt.MouseButton.NoButton
+        move = QEvent.Type.MouseMove
+        window.mouseMoveEvent(QMouseEvent(move, at, at, none, none, Qt.KeyboardModifier.NoModifier))
+        return shown[-1]
+
+    short, text = point_at(CLOSURE)
+    assert all(part in text for part in ("closure", "замикання", "Функція з пам"))
+    long, _ = point_at(replace(CLOSURE, definition_short="слово " * 60))
+    assert long < short < 500  # a taller card starts higher, so it never covers the sentence
+    below, _ = point_at(CLOSURE, y=20)
+    assert below > 20  # no room above at the top of the screen
+    markup = '<img src="//host/x.png">'
+    _, text = point_at(replace(CLOSURE, definition_short=markup, uk_gloss=markup))
+    assert "<img" not in text
 
 
 def test_painting(window: OverlayWindow) -> None:

@@ -4,6 +4,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- All 136 definitions in the glossary are rewritten, with official documentation and Wikipedia as references. Units
+  now say how much they are, and *latency*, *foreign key*, *lock-free* and others are now accurate.
+- Pointing at a term opens a card with the term, its Ukrainian name and the definition. It wraps, and it stays on the
+  screen when the subtitles are at the top.
+- The button and tray item **Definitions** are now **Term translations**, which is what they add. The hint says that
+  they work with Ukrainian subtitles only.
+- The control panel says how to read a definition.
+
+### Fixed
+
+- With the Ukrainian interface, the status in the subtitle window, loading and error messages and Windows notifications
+  were in English.
+- The control panel no longer needs scrolling while models download.
+- The tray hint changes its language together with the interface.
+
 ## [0.2.1] - 2026-12-22
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.2.1/SubGlass-Setup.exe)**

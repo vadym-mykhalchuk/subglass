@@ -20,9 +20,15 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import QApplication, QMenu, QToolTip, QWidget
 
 from subglass.config.schema import OverlayConfig, UiConfig
-from subglass.contracts.models import InteractionMode, OverlayRenderPayload, now_ms
+from subglass.contracts.models import GlossaryMatch, InteractionMode, OverlayRenderPayload, now_ms
 from subglass.ui import win32_interop
-from subglass.ui.overlay_state import Rect, clamp_geometry_to_screens, utterance_html
+from subglass.ui.overlay_state import (
+    Rect,
+    clamp_geometry_to_screens,
+    status_text,
+    term_card,
+    utterance_html,
+)
 
 _BADGE_COLORS = {
     "listening": "#3ddc84",
@@ -36,6 +42,9 @@ _BADGE_HEIGHT = 22
 _RESIZE_CORNER = 24
 _FADE_MS = 500
 _TOPMOST_INTERVAL_MS = 2000
+_CARD_PADDING = 8
+_CARD_STYLE = f"""QToolTip {{background:#161b28;color:#f4f5fb;border:1px solid #4a5170;
+padding:{_CARD_PADDING}px}}"""
 
 
 class OverlayWindow(QWidget):
@@ -52,6 +61,8 @@ class OverlayWindow(QWidget):
         self.setMinimumSize(200, 60)
         self.interaction_mode: InteractionMode = ui.interaction_mode
         self.notice = ""
+        self.ui_language = "uk"
+        self.setStyleSheet(_CARD_STYLE)
         self.tray_menu: QMenu | None = None
         self._opacity = ui.opacity
         self._payload = OverlayRenderPayload([], "reconnecting", self.interaction_mode, 0.0)
@@ -137,9 +148,10 @@ class OverlayWindow(QWidget):
         painter.drawEllipse(QRectF(12, 9, 8, 8))
         if self._payload.status_badge == "listening" and not interactive:
             return  # a quiet dot is enough while everything works
-        label: str = self._payload.status_badge
+        label = status_text(self._payload.status_badge, self.ui_language)
         if interactive and self._payload.latency_ms:
-            label += f"  {self._payload.latency_ms:.0f} ms"
+            unit = "мс" if self.ui_language == "uk" else "ms"
+            label += f"  {self._payload.latency_ms:.0f} {unit}"
         painter.setPen(QColor("#d7dee8"))
         painter.setFont(QFont("Segoe UI", 8))
         painter.drawText(QPointF(26, 17), label)
@@ -162,8 +174,8 @@ class OverlayWindow(QWidget):
         if self.isVisible() and not covers:
             win32_interop.reassert_topmost(int(self.winId()))
 
-    def tooltip_at(self, position: QPoint) -> str | None:
-        """Definition of the locked term under the cursor, in interactive mode only."""
+    def term_at(self, position: QPoint) -> GlossaryMatch | None:
+        """The locked term under the cursor, in interactive mode only."""
         layout = self._document.documentLayout()
         if self.interaction_mode != "interactive" or layout is None:
             return None
@@ -175,20 +187,30 @@ class OverlayWindow(QWidget):
         for utterance in self._payload.utterances:
             for term in utterance.locked_terms:
                 if term.term_id == term_id:
-                    return term.definition_short
+                    return term
         return None
+
+    def _show_card(self, term: GlossaryMatch, cursor: QPoint) -> None:
+        """Qt puts a tooltip under the cursor, where it would hide the rest of the sentence."""
+        font = QToolTip.font()
+        card = QTextDocument()
+        card.setDefaultFont(font)
+        card.setHtml(text := term_card(term, QFontMetrics(font).height()))
+        card.adjustSize()
+        line = QFontMetrics(self._document.defaultFont()).height()
+        above = round(card.size().height()) + 2 * _CARD_PADDING + line
+        screen = self.screen()
+        fits = screen is None or cursor.y() - above >= screen.geometry().top()
+        QToolTip.showText(cursor + QPoint(0, -above if fits else line), text, self)
 
     def mouseMoveEvent(self, a0: QMouseEvent | None) -> None:
         if a0 is None:
             return
-        if definition := self.tooltip_at(a0.pos()):
-            # Qt puts the tooltip under the cursor, where it would hide the rest of the sentence.
-            above = QPoint(0, 3 * QFontMetrics(QToolTip.font()).height())
-            # Qt would run markup from a shared glossary pack, down to fetching its pictures.
-            text = f'<p style="white-space:pre">{html.escape(definition)}</p>'
-            QToolTip.showText(a0.globalPosition().toPoint() - above, text, self)
-        else:
-            QToolTip.hideText()
+        if term := self.term_at(a0.pos()):
+            self._show_card(term, a0.globalPosition().toPoint())
+            self.setCursor(Qt.CursorShape.WhatsThisCursor)
+            return
+        QToolTip.hideText()
         corner = self._in_resize_corner(a0.pos())
         self.setCursor(Qt.CursorShape.SizeFDiagCursor if corner else Qt.CursorShape.SizeAllCursor)
 

@@ -273,7 +273,7 @@ class SubGlassApp:
             self._render_panel()
 
     def _estimate_size(self) -> None:
-        profile: Profile = "gpu" if self._config.asr.profile == "gpu" else "cpu"
+        profile = resolve_profile(self._config.asr.profile)
         try:
             size = ModelsStore().missing_bytes(required_models(self._config, profile))
             self._estimate = (size + 999999) // 1000000

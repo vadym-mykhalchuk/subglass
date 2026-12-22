@@ -4,6 +4,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.2.1/SubGlass-Setup.exe)**
+
+Оновлення безпеки. Закрийте SubGlass у треї та запустіть новий інсталятор: налаштування й моделі залишаться.
+
+A security update. Exit SubGlass from the tray and run the new installer. Your settings and models stay.
+
+### Security
+
+- Every release file has a signed record that GitHub built it from this repository. See [SECURITY.md](https://github.com/vadym-mykhalchuk/subglass/blob/main/SECURITY.md)
+  for how to check a download and for everything the program does on your computer.
+- Statistics built into the ONNX Runtime library are switched off.
+- A glossary definition is shown as plain text. Markup in a pack from somebody else could make Windows load a picture
+  from their server.
+- The key for an OpenAI-compatible service is sent only over HTTPS or to your own computer.
+- An upgrade removes the libraries of the older version, and uninstalling leaves nothing in the program folder.
+- Release builds use only hash-checked libraries and build steps pinned to exact commits.
+
+### Fixed
+
+- With an NVIDIA card the first screen left out the size of the GPU model.
+- `SubGlassDesktop.exe` carried the file name of `subglass.exe` in its details, which antiviruses can find suspicious.
+
 ## [0.2.0] - 2026-12-22
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.2.0/SubGlass-Setup.exe)**

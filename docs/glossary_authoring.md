@@ -48,5 +48,8 @@ An entry with the same `term_id` as an earlier pack replaces that entry.
 | `preserve_plural_case` | `closures` |
 | `bilingual_gloss` | `closure (замикання)` |
 
+The regular expressions run on every phrase, and a badly written one can freeze the translation, so use packs only from
+people you trust.
+
 Tips: matching ignores case and never cuts into a longer word. The longest term wins. Give an
 everyday word such as `pod` or `rust` a `required_context`, or it will be locked in ordinary speech.

@@ -69,6 +69,14 @@ def test_openai_request(keys: dict[str, str], monkeypatch: pytest.MonkeyPatch) -
     assert provider.translate("hi", "en", "uk") == "привіт"
 
 
+def test_the_key_never_travels_unencrypted(
+    keys: dict[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://api.example.com/v1")
+    with pytest.raises(ValueError, match="https"):
+        OpenAICompatibleTranslator(2500)
+
+
 def test_http_errors_are_raised(keys: dict[str, str]) -> None:
     transport = httpx.MockTransport(lambda _r: httpx.Response(429))
     with pytest.raises(httpx.HTTPStatusError):

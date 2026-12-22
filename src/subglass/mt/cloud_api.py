@@ -58,8 +58,11 @@ class OpenAICompatibleTranslator:
 
     def __init__(self, timeout_ms: int, transport: httpx.BaseTransport | None = None) -> None:
         self._model = os.environ.get("SUBGLASS_OPENAI_MODEL", "gpt-4o-mini")
+        url = httpx.URL(os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"))
+        if url.scheme != "https" and url.host not in ("localhost", "127.0.0.1", "::1"):
+            raise ValueError("OPENAI_BASE_URL must use https, or anyone on the way sees the key")
         self._client = httpx.Client(
-            base_url=os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
+            base_url=url,
             headers={"Authorization": f"Bearer {_require_key('openai_api_key')}"},
             timeout=timeout_ms / 1000,
             transport=transport,

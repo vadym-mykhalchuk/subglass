@@ -45,6 +45,8 @@ Function .onInit
 FunctionEnd
 
 Section "SubGlass"
+    ; Libraries of an older version would stay behind, with their old holes.
+    RMDir /r "$INSTDIR\_internal"
     SetOutPath "$INSTDIR"
     File /r "..\dist\subglass\*.*"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -87,7 +89,9 @@ Section "Uninstall"
     DeleteRegKey HKCU "${ENTRY}"
     files:
     Delete "$INSTDIR\no-integration.flag"
-    !include "..\build\installed-files.nsh"
+    RMDir /r "$INSTDIR\_internal"
+    Delete "$INSTDIR\subglass.exe"
+    Delete "$INSTDIR\SubGlassDesktop.exe"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"
 SectionEnd

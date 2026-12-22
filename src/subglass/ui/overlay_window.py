@@ -184,7 +184,9 @@ class OverlayWindow(QWidget):
         if definition := self.tooltip_at(a0.pos()):
             # Qt puts the tooltip under the cursor, where it would hide the rest of the sentence.
             above = QPoint(0, 3 * QFontMetrics(QToolTip.font()).height())
-            QToolTip.showText(a0.globalPosition().toPoint() - above, definition, self)
+            # Qt would run markup from a shared glossary pack, down to fetching its pictures.
+            text = f'<p style="white-space:pre">{html.escape(definition)}</p>'
+            QToolTip.showText(a0.globalPosition().toPoint() - above, text, self)
         else:
             QToolTip.hideText()
         corner = self._in_resize_corner(a0.pos())

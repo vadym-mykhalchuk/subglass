@@ -18,17 +18,9 @@ def main() -> None:
         "version"
     ]
     bundle = ROOT / "dist" / "subglass"
-    if not (bundle / "SubGlassDesktop.exe").is_file():
+    # The uninstaller removes exactly these.
+    if {p.name for p in bundle.glob("*")} != {"SubGlassDesktop.exe", "subglass.exe", "_internal"}:
         raise SystemExit("Run pyinstaller packaging/subglass.spec first")
-    # Only delete files from this bundle. User content and model cache are separate.
-    lines = []
-    for path in sorted(bundle.rglob("*"), key=lambda p: len(p.parts), reverse=True):
-        name = str(path.relative_to(bundle)).replace("$", "$$")
-        op = "RMDir" if path.is_dir() else "Delete"
-        lines.append(f'{op} "$INSTDIR\\{name}"')
-    include = ROOT / "build" / "installed-files.nsh"
-    include.parent.mkdir(exist_ok=True)
-    include.write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
     subprocess.run(
         [
             args.compiler,

@@ -7,8 +7,8 @@ import pytest
 if sys.platform != "win32":
     pytest.skip("needs Win32", allow_module_level=True)
 
-from PyQt6.QtCore import QPoint
-from PyQt6.QtGui import QColor, QIcon
+from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
+from PyQt6.QtGui import QColor, QIcon, QMouseEvent
 from PyQt6.QtWidgets import QApplication, QMenu, QToolTip
 
 from subglass.config.schema import OverlayConfig, SubGlassConfig, UiConfig
@@ -80,6 +80,16 @@ def test_tooltip_only_in_interactive_mode(window: OverlayWindow) -> None:
     assert definitions() == {None}
     window.set_interaction_mode("interactive")
     assert definitions() == {None, "Функція з пам'яттю."}
+
+
+def test_markup_in_a_definition_stays_text(window: OverlayWindow, monkeypatch) -> None:
+    shown: list[str] = []
+    monkeypatch.setattr(QToolTip, "showText", lambda _at, text, _widget: shown.append(text))
+    monkeypatch.setattr(window, "tooltip_at", lambda _position: '<img src="//host/x.png">')
+    at, none = QPointF(5, 5), Qt.MouseButton.NoButton
+    move = QEvent.Type.MouseMove
+    window.mouseMoveEvent(QMouseEvent(move, at, at, none, none, Qt.KeyboardModifier.NoModifier))
+    assert shown and "<img" not in shown[0]
 
 
 def test_painting(window: OverlayWindow) -> None:

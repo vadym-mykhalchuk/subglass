@@ -16,8 +16,20 @@
 
 Open the installer, choose **English** in the top right, then **Start captions**.
 Play an English video through your usual speakers or headphones.
-The installer is unsigned, so Windows may display a publisher warning.
 [Release notes, checksums and portable builds](https://github.com/vadym-mykhalchuk/subglass/releases/latest)
+
+### Чи це безпечно? · Is it safe?
+
+Код відкритий, а інсталятор GitHub збирає прямо з нього. SubGlass не просить прав адміністратора, не вмикає мікрофон,
+не запускається разом із Windows і не збирає статистику. Звук обробляється на вашому комп'ютері й не зберігається.
+Інтернет потрібен один раз, щоб завантажити моделі.
+
+Windows може попередити про невідомого видавця, бо в програми немає платного сертифіката підпису.
+Як перевірити завантажений файл і що саме програма робить на комп'ютері, описано в [SECURITY.md](SECURITY.md).
+
+The code is open, and GitHub builds the installer straight from it. No administrator rights, microphone, autostart, or
+telemetry. Windows may warn about an unknown publisher, because the installer has no paid signing certificate.
+[SECURITY.md](SECURITY.md) shows how to check the file and lists everything the program does on your computer.
 
 ![SubGlass translates a conference talk into Ukrainian while the speaker is talking. The terms "cache" and "cache hit" stay in English and are highlighted, and pointing at one shows its definition.](docs/media/demo.gif)
 
@@ -115,9 +127,9 @@ One process, five threads, bounded queues between them. More in
 | IT terms recognised in the English transcript | **28 of 28** |
 | Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
-| Tests | 269 on Windows, with 89.52 % coverage |
+| Tests | 271 on Windows, with 89 % coverage |
 
-Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.2.0 Windows test run.
+Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.2.1 Windows test run.
 
 <details>
 <summary>Delay, talk by talk</summary>

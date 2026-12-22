@@ -46,6 +46,15 @@ if VARIANT == "cpu":
 # The analysis finds the CUDA libraries a second time in their packages; 1.8 GB is enough once.
 analysis.binaries = [e for e in analysis.binaries if not e[0].replace("\\", "/").startswith("nvidia/")]
 
+
+def version_file(program):
+    # A file name that differs from OriginalFilename looks like a disguised program to antiviruses.
+    text = (ROOT / "packaging" / "version_info.txt").read_text(encoding="utf-8")
+    target = Path(workpath) / f"{program}-version.txt"
+    target.write_text(text.replace("subglass.exe", f"{program}.exe"), encoding="utf-8")
+    return str(target)
+
+
 pyz = PYZ(analysis.pure)
 exe = EXE(
     pyz,
@@ -53,7 +62,7 @@ exe = EXE(
     exclude_binaries=True,
     name="subglass",
     icon=str(ROOT / "assets" / "icons" / "subglass_tray.ico"),
-    version=str(ROOT / "packaging" / "version_info.txt"),
+    version=version_file("subglass"),
     # A console program so that `--version` and `models prefetch` can print; when started from
     # Explorer the console is hidden right away. Windows Terminal ignores that, so `run` also
     # leaves the console.
@@ -66,7 +75,7 @@ desktop = EXE(
     exclude_binaries=True,
     name="SubGlassDesktop",
     icon=str(ROOT / "assets" / "icons" / "subglass_tray.ico"),
-    version=str(ROOT / "packaging" / "version_info.txt"),
+    version=version_file("SubGlassDesktop"),
     console=False,
 )
 COLLECT(desktop, exe, analysis.binaries, analysis.datas, name="subglass")

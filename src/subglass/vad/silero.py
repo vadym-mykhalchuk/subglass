@@ -21,6 +21,7 @@ class OnnxSileroVad:
     def __init__(self, model_path: Path) -> None:
         import onnxruntime
 
+        onnxruntime.disable_telemetry_events()  # Microsoft's Windows builds have it on by default
         options = onnxruntime.SessionOptions()
         options.intra_op_num_threads = 1
         options.inter_op_num_threads = 1

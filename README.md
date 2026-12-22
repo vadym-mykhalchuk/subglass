@@ -71,6 +71,21 @@ short ones miss its 0.9 s recognition target, because Whisper always processes a
 **Not measured:** the GPU profile. It is implemented and tested with fakes, but there was no NVIDIA
 card to run it on. The same goes for DeepL and OpenAI, which need a paid key.
 
+### On real speakers
+
+Two-minute excerpts of four conference talks by non-native speakers, compared with human-checked
+subtitles (`benchmarks/messy_speech.py`). The last two talks were not used for tuning.
+
+| Talk | Wrong words | IT terms kept | Lines in Russian, before → now |
+| :--- | ---: | ---: | ---: |
+| [Practical Cache Attacks](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns) | 5 % | 17 of 17 | 3 → 0 |
+| [Leaving legacy behind](https://media.ccc.de/v/36c3-11172-leaving_legacy_behind) | 10 % | 5 of 5 | 2 → 0 |
+| [SELECT code_execution](https://media.ccc.de/v/36c3-10701-select_code_execution_from_using_sqlite) | 6 % | 4 of 4 | 1 → 0 |
+| [TrustZone is not enough](https://media.ccc.de/v/34c3-8831-trustzone_is_not_enough) | 25 % | 3 of 3 | 0 → 0 |
+
+A very strong accent together with loud voices around still defeats `small.en`: in a synthetic check
+only 3 of 16 terms survived. Lines the recogniser doubts are grey and start with `≈`.
+
 ## Cloud translation (optional)
 
 ```powershell

@@ -1,4 +1,4 @@
-"""Removes hard-cut word duplicates and Whisper hallucinations."""
+"""Removes hard-cut word duplicates, Whisper hallucinations, and spoken noise."""
 
 from __future__ import annotations
 
@@ -11,6 +11,34 @@ _OVERLAP_WINDOW_MS = 256  # 192 ms of shared audio + 64 ms of timestamp jitter
 _MAX_OVERLAP_WORDS = 3
 _PROMPT_CHARS = 200
 _MAX_STRIKES = 2
+_DOUBTFUL_LOGPROB = -0.5
+
+_PAUSE = r"(?:,|\.{3}|…)"
+# Case matters: "UM" and "ER" are abbreviations, "um" and "Er" are not.
+_FILLER = re.compile(
+    rf"\b(?:[Uu]h*m+|[Uu]h+|[Ee]rm?|[Aa]h+|[Hh]mm+|Mm+(?:-\w*)?)(?!\w)(?:{_PAUSE}|\.)?\s*"
+)
+_ASIDE = re.compile(r",\s*(?:like|you know),\s*", re.IGNORECASE)
+_EXPLAINING = re.compile(r",\s*I mean,\s*", re.IGNORECASE)
+# People repeat these on purpose, so "no, no" and "very, very" stay.
+_EMPHASIS = "again|bye|far|long|many|more|much|never|no|now|please|really|so|very|wait|yeah|yes"
+_RESTART = re.compile(
+    rf"\b(?!(?:{_EMPHASIS})\b)([a-z']+(?:\s[a-z']+)?){_PAUSE}\s+(?=\1\b)", re.IGNORECASE
+)
+_STUTTER = re.compile(r"\b(the|a|an|and|of|to|in|we|i|they|it|is)\s+(?=\1\b)", re.IGNORECASE)
+# Whisper learned these from video credits and adds them over music and silence.
+_CREDITS = re.compile(r"\s*\bThank(?:s| you)(?: so much| very much)? for watching[.!]*$", re.I)
+
+
+def clean_speech(text: str) -> str:
+    """What the speaker meant to say: no fillers, false starts, or invented credits."""
+    cleaned = _CREDITS.sub("", text)
+    cleaned = _FILLER.sub("", cleaned)
+    cleaned = _EXPLAINING.sub(", ", _ASIDE.sub(" ", cleaned))
+    for pattern in (_RESTART, _STUTTER):
+        cleaned = pattern.sub("", cleaned)
+    cleaned = cleaned.strip(" ,")
+    return cleaned[:1].upper() + cleaned[1:] if text[:1].isupper() else cleaned
 
 
 def _normalise(word: WordTiming) -> str:
@@ -21,14 +49,15 @@ class AsrStabilizer:
     def __init__(self, domain_hint: str = "") -> None:
         self._hint = domain_hint
         self._history = ""
-        self._prompt_enabled = True
         self._strikes = 0
+        self._last_text = ""
         self._previous_reason: BoundaryReason | None = None
         self._previous_tail: list[str] = []
 
     @property
     def initial_prompt(self) -> str:
-        if not self._prompt_enabled:
+        """Recent context, or nothing after repeated hallucinations: it may be feeding them."""
+        if self._strikes >= _MAX_STRIKES:
             return ""
         return f"{self._hint} {self._history}".strip()
 
@@ -42,16 +71,14 @@ class AsrStabilizer:
             or transcript.compression_ratio > 2.4
         )
         if not transcript.is_final:
-            return transcript if transcript.text and not hallucinated else None
+            return None if hallucinated else self._cleaned(transcript)
 
         follows_hard_cut = self._previous_reason == "max_duration_hard_cap"
         previous_tail = self._previous_tail
         self._previous_reason, self._previous_tail = segment.boundary_reason, []
         if hallucinated:
             self._strikes += 1
-            if self._strikes >= _MAX_STRIKES:
-                # The prompt itself may be feeding the loop; stay silent until real speech.
-                self._history, self._prompt_enabled = "", False
+            self._history = ""
             return None
         if not transcript.text:
             return None
@@ -60,10 +87,19 @@ class AsrStabilizer:
             if not transcript.text:
                 return None
         self._strikes = 0
-        self._prompt_enabled = True
         self._previous_tail = [_normalise(w) for w in transcript.words[-_MAX_OVERLAP_WORDS:]]
-        self._history = f"{self._history} {transcript.text}".strip()[-_PROMPT_CHARS:]
-        return transcript
+        doubtful = transcript.avg_logprob < _DOUBTFUL_LOGPROB
+        echo = doubtful and transcript.text == self._last_text
+        self._last_text = transcript.text
+        cleaned = None if echo else self._cleaned(transcript)
+        if cleaned and not doubtful:  # a misheard phrase in the prompt comes back in later lines
+            self._history = f"{self._history} {cleaned.text}".strip()[-_PROMPT_CHARS:]
+        return cleaned
+
+    @staticmethod
+    def _cleaned(transcript: TranscriptSegment) -> TranscriptSegment | None:
+        text = clean_speech(transcript.text)
+        return replace(transcript, text=text) if re.search(r"\w", text) else None
 
     @staticmethod
     def _drop_repeated_words(

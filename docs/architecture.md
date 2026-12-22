@@ -16,7 +16,7 @@ flowchart LR
 | `config` | `config.toml` schema, quarantine of broken files, API keys, model downloads |
 | `audio` | Loopback capture in a COM multithreaded apartment, device changes, 16 kHz resampling |
 | `vad` | Cuts 32 ms frames into utterances without splitting words |
-| `asr` | Speech recognition, repeated-word removal, hallucination guard |
+| `asr` | Speech recognition, removal of fillers and repeats, hallucination guard |
 | `glossary` | Finds terms, replaces them with sentinels, puts them back |
 | `mt` | Local and cloud translators behind one protocol, circuit breaker |
 | `pipeline` | Queues, worker threads, pause, shutdown |
@@ -50,6 +50,15 @@ Audio stays in memory. Transcripts are written to the log only with
 selected. API keys live in Windows Credential Manager, never in `config.toml`.
 
 ## Decisions worth knowing
+
+- **480 ms of silence ends a sentence**, not 320 ms as in the specification. On hesitant speech this
+  gave 14 lines instead of 48, for 160 ms of delay.
+- **Only confident lines become context for the next one.** With every line in the prompt one
+  misheard phrase kept coming back. With none, Whisper lost an 11-second sentence of a real talk.
+- **Russian words are forbidden while decoding Ukrainian.** opus-mt slips into Russian on unfinished
+  sentences: 19 of 112 collected lines. Suppressing the words costs no measurable time.
+- **No matching of terms by sound.** It recovered *Kubernetes* from "Cuba or Nets", and also found
+  *deadlock* in "the talk".
 
 - **opus-mt for English to Ukrainian, NLLB for the rest.** On twelve lines recognised from a real
   conference talk, opus-mt read more naturally and took 115 ms (median) against 659 ms.

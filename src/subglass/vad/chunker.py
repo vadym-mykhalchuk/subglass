@@ -122,7 +122,7 @@ class VadChunker:
         size = len(self._buffer)
         if not cadence or self._voiced <= self._gate or size - self._last_partial < cadence:
             return []
-        if self._silence_run:  # the final version is at most 320 ms away
+        if self._silence_run:  # the final version is already on its way
             return []
         self._last_partial = size
         return [self._segment(self._buffer, "interim_cadence")]

@@ -2,6 +2,27 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Clean-up of live speech: "um", "uh", false starts, and repeated words are left out
+- `≈` and a grey colour on a line the recogniser itself doubts
+- `benchmarks/messy_speech.py`, which compares subtitles of real talks with human ones
+- Terms *cache hit*, *cache miss*, and *cache line*
+
+### Changed
+
+- A sentence ends after 480 ms of silence instead of 320 ms, so a speaker who stops to think is not
+  cut into pieces. An existing `config.toml` keeps its old `hangover_ms`
+
+### Fixed
+
+- Unfinished sentences are no longer translated into Russian instead of Ukrainian
+- A misheard phrase no longer returns in the following lines
+- A sentence that Whisper gives up on is recognised once more without the context
+- "Thanks for watching!" that Whisper invents over music is removed
+
 ## [0.1.0] - 2026-12-22
 
 First working version: tasks T01-T11 of the [task breakdown](docs/spec/TASK_BREAKDOWN.md).

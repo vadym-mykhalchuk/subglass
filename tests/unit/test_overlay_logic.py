@@ -1,4 +1,5 @@
 import sys
+from dataclasses import replace
 
 import pytest
 
@@ -62,6 +63,15 @@ def test_terms_become_anchors_and_text_is_escaped() -> None:
     assert html.count('<a href="term_closure"') == 2
     assert "&lt;b&gt;" in html and "&amp;" in html and "<b>" not in html
     assert "enclosure" in html
+
+
+def test_doubtful_line_looks_different() -> None:
+    state = SubtitleState()
+    state.apply(segment("a", text="sure"), 0)
+    state.apply(replace(segment("b", text="maybe"), uncertain=True), 0)
+    sure, doubtful = map(utterance_html, state.visible(0))
+    assert "≈" not in sure and "#ffffff" in sure
+    assert "≈ maybe" in doubtful and "#ffffff" not in doubtful
 
 
 PRIMARY, LEFT = (0, 0, 1920, 1040), (-1280, 0, 1280, 1000)

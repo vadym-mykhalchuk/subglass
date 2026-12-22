@@ -32,6 +32,14 @@ def _load_whisper_model(path: str, **options: Any) -> Any:
     return WhisperModel(path, **options)
 
 
+def _collapsed(parts: list[Any]) -> bool:
+    """Whisper gave up on speech it could hear: a stray word or a loop instead of a sentence."""
+    if not parts:
+        return False
+    looped = max(p.compression_ratio for p in parts) > 2.4
+    return looped or float(np.mean([p.avg_logprob for p in parts])) < -1.0
+
+
 class FasterWhisperProvider:
     """Loads `gpu_model` when given, otherwise (or after a GPU failure) `cpu_model`."""
 
@@ -116,6 +124,9 @@ class FasterWhisperProvider:
             self._degrade(error)
             beam = 1 if segment.is_partial else _FINAL_BEAM[self._device]
             parts = self._decode(segment.audio_f32, beam, initial_prompt)
+        if initial_prompt and not segment.is_partial and _collapsed(parts):
+            retry = self._decode(segment.audio_f32, beam, "")  # the prompt can derail Whisper
+            parts = parts if _collapsed(retry) else retry
         words = [
             WordTiming(
                 word.word,

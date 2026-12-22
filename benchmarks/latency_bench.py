@@ -22,7 +22,7 @@ from subglass.asr.faster_whisper import FasterWhisperProvider
 from subglass.audio.resampler import StreamingResampler
 from subglass.config.loader import asset_path
 from subglass.config.models_store import SILERO, ModelsStore, asr_model_ids, mt_model_id
-from subglass.config.schema import SubGlassConfig
+from subglass.config.schema import SubGlassConfig, VadConfig
 from subglass.contracts.models import (
     OverlayRenderPayload,
     Pcm,
@@ -37,7 +37,7 @@ from subglass.observability.metrics import MetricsRegistry
 from subglass.vad.silero import OnnxSileroVad
 
 RATE, CHANNELS = 48_000, 2
-HANGOVER_MS = 320
+HANGOVER_MS = VadConfig().hangover_ms
 CLIPS = {
     "short 1-3 s": "The event loop is blocked by a deadlock.",
     "long 6-12 s": (

@@ -17,6 +17,9 @@ from subglass.glossary.matcher import GlossaryMatcher
 from subglass.glossary.restorer import restore
 from subglass.mt.base import IdentityTranslationProvider, TranslationProvider
 
+# Below this, most lines in a check on accented and noisy speech were nonsense; above -0.5, few.
+_UNCERTAIN_LOGPROB = -0.7
+
 
 class GlossaryTranslationService:
     def __init__(
@@ -63,4 +66,5 @@ class GlossaryTranslationService:
             mt_latency_ms=mt_latency_ms,
             end_to_end_latency_ms=float(now_ms() - transcript.segment_end_ms),
             provider_id=provider.provider_id,
+            uncertain=transcript.is_final and transcript.avg_logprob < _UNCERTAIN_LOGPROB,
         )

@@ -22,22 +22,28 @@ def frame_ids(segment: SpeechSegment) -> list[int]:
 def test_phrase_has_preroll_and_hangover(frames: FrameMaker) -> None:
     (segment,) = run(chunker(), frames(0, 30), frames(0.9, 40), frames(0, 30))
     assert segment.boundary_reason == "vad_silence"
-    assert frame_ids(segment) == list(range(20, 80))  # 10 preroll + 40 voiced + 10 hangover
-    assert segment.duration_ms == 60 * 32 == len(segment.audio_f32) / 16
-    assert segment.end_ms == 1000 + 80 * 32
+    assert frame_ids(segment) == list(range(20, 85))  # 10 preroll + 40 voiced + 15 hangover
+    assert segment.duration_ms == 65 * 32 == len(segment.audio_f32) / 16
+    assert segment.end_ms == 1000 + 85 * 32
     assert not segment.is_partial and segment.revision == 1
 
 
 @pytest.mark.parametrize(("voiced", "expected"), [(8, 0), (10, 0), (11, 1)])
 def test_short_bursts_are_dropped(frames: FrameMaker, voiced: int, expected: int) -> None:
-    segments = run(chunker(), frames(0, 10), frames(0.9, voiced), frames(0, 12))
+    segments = run(chunker(), frames(0, 10), frames(0.9, voiced), frames(0, 15))
     assert len(segments) == expected
 
 
 def test_hysteresis_bridges_breathy_speech(frames: FrameMaker) -> None:
-    stream = (frames(0.9, 20), frames(0.36, 20), frames(0.2, 9), frames(0.4, 5), frames(0, 12))
+    stream = (frames(0.9, 20), frames(0.36, 20), frames(0.2, 9), frames(0.4, 5), frames(0, 15))
     (segment,) = run(chunker(), *stream)
-    assert len(frame_ids(segment)) == 20 + 20 + 9 + 5 + 10
+    assert len(frame_ids(segment)) == 20 + 20 + 9 + 5 + 15
+
+
+def test_thinking_pause_does_not_split_the_sentence(frames: FrameMaker) -> None:
+    # "So it fills it with ... its own data" in a real talk: about 400 ms of silence.
+    (segment,) = run(chunker(), frames(0.9, 20), frames(0, 13), frames(0.9, 20), frames(0, 15))
+    assert len(frame_ids(segment)) == 20 + 13 + 20 + 15
 
 
 def test_soft_split_at_clause_pause(frames: FrameMaker) -> None:
@@ -46,7 +52,7 @@ def test_soft_split_at_clause_pause(frames: FrameMaker) -> None:
     (first,) = run(target, frames(0.38, 4))
     assert first.boundary_reason == "max_duration_soft_split"
     assert first.duration_ms >= 6016
-    (second,) = run(target, frames(0.9, 20), frames(0, 10))
+    (second,) = run(target, frames(0.9, 20), frames(0, 15))
     # Only the pause itself may be shared between neighbours, never a voiced frame.
     assert set(frame_ids(first)) & set(frame_ids(second)) == set(frame_ids(first)[-4:])
 
@@ -62,7 +68,7 @@ def test_hard_cap_cuts_at_quietest_frame_and_carries_overlap(frames: FrameMaker)
     assert frame_ids(first)[-1] == 364  # the quiet frame 365 starts the next part
     assert first.end_ms == 1000 + 365 * 32
     assert target.speaking
-    (second,) = run(target, frames(0.9, 5), frames(0, 10))
+    (second,) = run(target, frames(0.9, 5), frames(0, 15))
     assert second.preroll_ms == 0
     assert second.utterance_id != first.utterance_id
     assert second.revision == 1
@@ -84,7 +90,7 @@ def test_twenty_seconds_of_speech_lose_nothing(frames: FrameMaker) -> None:
 def test_sentence_ending_right_after_hard_cap_is_kept(frames: FrameMaker) -> None:
     # The voiced rest is shorter than min_speech_ms but it is the end of a real sentence.
     segments = run(
-        chunker(), frames(0.9, 374), frames(0.9, 1, level=0.0001), frames(0.9, 1), frames(0, 10)
+        chunker(), frames(0.9, 374), frames(0.9, 1, level=0.0001), frames(0.9, 1), frames(0, 15)
     )
     assert [s.boundary_reason for s in segments] == ["max_duration_hard_cap", "vad_silence"]
 
@@ -98,7 +104,7 @@ def test_hard_cap_in_silence_returns_to_silence(frames: FrameMaker) -> None:
 
 
 def test_partials_share_the_utterance_and_grow(frames: FrameMaker) -> None:
-    segments = run(chunker(cadence=500), frames(0.9, 100), frames(0, 10))
+    segments = run(chunker(cadence=500), frames(0.9, 100), frames(0, 15))
     *partials, final = segments
     assert len(partials) == 4
     assert all(p.is_partial and p.boundary_reason == "interim_cadence" for p in partials)

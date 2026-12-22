@@ -30,12 +30,14 @@ SPOKEN = np.concatenate(
 
 
 class Rig:
-    def __init__(self, health: list[PipelineHealthEvent], provider=None, cadence: int = 0) -> None:
+    def __init__(
+        self, health: list[PipelineHealthEvent], provider=None, cadence: int = 0, heard=PHRASES
+    ) -> None:
         glossary = LocalJsonGlossaryRepository([asset_path("assets/glossaries/en_it_core.json")])
         self.pipeline = Pipeline(
             ManualCapture,
             VadChunker(VadConfig(partial_cadence_ms=cadence), EnergyVad()),
-            ScriptedAsr(),
+            ScriptedAsr(heard),
             GlossaryTranslationService(
                 glossary, provider or PhraseBook(), "uk", health_callback=health.append
             ),
@@ -67,6 +69,20 @@ def test_terms_survive_from_sound_to_subtitle(health: list[PipelineHealthEvent])
     assert [s.translated_text for s in segments] == EXPECTED
     assert all(s.is_final and s.locked_terms for s in segments)
     assert health == []
+
+
+def test_stumbling_speaker_gets_the_same_subtitle(health: list[PipelineHealthEvent]) -> None:
+    heard = [
+        "A closure, uh, it, it captures variables from, like, its lexical scope.",
+        "Two threads, they, they entered a, um, a deadlock waiting on, on mutexes. "
+        "Thanks for watching!",
+        "Um...",
+    ]
+    rig = Rig(health, heard=heard)
+    rig.play(SPOKEN)
+    segments = rig.finish()
+    assert [s.translated_text for s in segments] == EXPECTED[:2]
+    assert segments[1].source_text == "Two threads, they entered a deadlock waiting on mutexes."
 
 
 def test_long_speech_is_split_and_partials_grow(health: list[PipelineHealthEvent]) -> None:

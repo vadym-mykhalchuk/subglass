@@ -39,6 +39,7 @@ class SubtitleState:
             is_final=segment.is_final,
             created_ms=now,
             expires_ms=now + self._ttl_ms,
+            uncertain=segment.uncertain,
         )
         while len(self._shown) > self._max_visible:
             self._shown.popitem(last=False)
@@ -57,9 +58,10 @@ def utterance_html(utterance: RenderedUtterance) -> str:
         for term in utterance.locked_terms
         for surface in (term.canonical_term, term.matched_surface)
     }
-    color = "#ffffff" if utterance.is_final else "#b8c0cc"
+    settled = utterance.is_final and not utterance.uncertain
+    color = "#ffffff" if settled else "#b8c0cc"
     text = utterance.translated_text
-    pieces: list[str] = []
+    pieces: list[str] = ["≈ "] if utterance.uncertain else []
     done = 0
     if terms:
         longest_first = sorted(terms, key=len, reverse=True)

@@ -4,6 +4,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Subtitles have a dark edge around the letters, so they are readable on a white slide even when the panel is almost
+  transparent. Terms are blue, without a box behind them.
+- The subtitle panel is lower, without the green dot while everything works. In **Move** mode the corner that resizes
+  it is marked.
+- In the control panel the settings share one card, the state has its own colour, and the main button is bright only
+  when it starts the captions. The title bar is dark on a computer with the light Windows theme too.
+
+### Fixed
+
+- A narrow control panel showed a bright horizontal scroll bar.
+
 ## [0.2.2] - 2026-12-23
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.2.2/SubGlass-Setup.exe)**

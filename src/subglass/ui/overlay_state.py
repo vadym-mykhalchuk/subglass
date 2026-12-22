@@ -121,7 +121,7 @@ def utterance_html(utterance: RenderedUtterance) -> str:
             pieces += [
                 plain(done, hit.start()),
                 f'<a href="{html.escape(terms[hit[0].lower()])}" style="color:#7ee0ff;'
-                f'background-color:#1d3a4a;text-decoration:none">{html.escape(hit[0])}</a>',
+                f'text-decoration:none">{html.escape(hit[0])}</a>',
             ]
             done = hit.end()
     pieces.append(plain(done, len(text)))

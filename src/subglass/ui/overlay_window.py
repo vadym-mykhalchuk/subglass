@@ -13,8 +13,11 @@ from PyQt6.QtGui import (
     QMouseEvent,
     QPainter,
     QPaintEvent,
+    QPen,
     QScreen,
     QShowEvent,
+    QTextCharFormat,
+    QTextCursor,
     QTextDocument,
 )
 from PyQt6.QtWidgets import QApplication, QMenu, QToolTip, QWidget
@@ -116,7 +119,8 @@ class OverlayWindow(QWidget):
         utterances = self._payload.utterances
         text_at = self._layout_text()
         # The panel hugs the text, except while the user moves or resizes the whole window.
-        top = 0.0 if interactive else text_at.y() - _BADGE_HEIGHT
+        quiet = self._payload.status_badge == "listening" and not interactive
+        top = 0.0 if interactive else text_at.y() - (_PADDING if quiet else _BADGE_HEIGHT)
         if not utterances and not self.notice and not interactive:
             painter.end()
             return
@@ -135,19 +139,38 @@ class OverlayWindow(QWidget):
                 0.0, self._document.size().height() - self.height() + _BADGE_HEIGHT + _PADDING
             )
             painter.translate(text_at - QPointF(0, overflow))
+            self._draw_edge(painter)
             self._document.drawContents(painter)
             painter.restore()
-        painter.translate(0, top)
-        self._paint_badge(painter, interactive)
+        if interactive:
+            painter.setPen(QPen(QColor("#b8a9ff"), 1.5, cap=Qt.PenCapStyle.RoundCap))
+            for size in (5, 10):  # the corner that resizes the window
+                right, bottom = self.width() - 7, self.height() - 7
+                painter.drawLine(QPointF(right - size, bottom), QPointF(right, bottom - size))
+        if not quiet:  # subtitles are proof enough that everything works
+            painter.translate(0, top)
+            self._paint_badge(painter, interactive)
         painter.end()
+
+    def _draw_edge(self, painter: QPainter) -> None:
+        """Dark letters around the real ones, for an almost clear panel over a white slide."""
+        edge = self._document.clone()
+        assert edge is not None
+        dark = QTextCharFormat()
+        dark.setForeground(QColor(12, 16, 24, 150))
+        cursor = QTextCursor(edge)
+        cursor.select(QTextCursor.SelectionType.Document)
+        cursor.mergeCharFormat(dark)
+        for dx, dy in ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)):
+            painter.translate(dx, dy)
+            edge.drawContents(painter)
+            painter.translate(-dx, -dy)
 
     def _paint_badge(self, painter: QPainter, interactive: bool) -> None:
         painter.setOpacity(1.0)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(_BADGE_COLORS[self._payload.status_badge]))
         painter.drawEllipse(QRectF(12, 9, 8, 8))
-        if self._payload.status_badge == "listening" and not interactive:
-            return  # a quiet dot is enough while everything works
         label = status_text(self._payload.status_badge, self.ui_language)
         if interactive and self._payload.latency_ms:
             unit = "мс" if self.ui_language == "uk" else "ms"

@@ -126,6 +126,14 @@ def test_painting(window: OverlayWindow) -> None:
     assert lit_pixels() > 20
 
 
+def test_letters_have_a_dark_edge_without_a_panel(window: OverlayWindow) -> None:
+    window._opacity = 0.0
+    window.show_payload(payload())
+    image = window.grab().toImage()
+    pixels = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
+    assert sum(p.alpha() > 180 and p.lightness() < 40 for p in pixels) > 50
+
+
 def test_panel_hugs_the_text(window: OverlayWindow) -> None:
     def panel_top() -> int:
         image = window.grab().toImage()

@@ -239,8 +239,10 @@ def test_first_run_panel(qtbot, monkeypatch):
         qtbot.waitUntil(lambda: panel.phase == "ready", timeout=4000)
         assert load_config().runtime.setup_complete
         assert app._pipeline.translator.lock_mode == "bilingual_gloss"
+        assert panel.primary.property("running")
         panel.primary.click()
         qtbot.waitUntil(lambda: panel.phase == "paused")
+        assert not panel.primary.property("running")
         panel.primary.click()
         qtbot.waitUntil(lambda: panel.phase == "ready")
         panel.hide_subs.click()

@@ -46,6 +46,7 @@ TOPICS = {
     "frontend": ("Frontend", "Frontend"),
     "ai": ("Штучний інтелект", "AI & ML"),
 }
+_PHASE_COLORS = {"ready": "#3ddc84", "degraded": "#ffb020", "retry": "#ff8585", "error": "#ff8585"}
 Phase = Literal["setup", "loading", "ready", "paused", "retry", "reconnecting", "degraded", "error"]
 STYLE = """
 QWidget#root, QScrollArea, QScrollArea > QWidget > QWidget {background:#11141e}
@@ -55,8 +56,8 @@ QLabel#brand {font-size:23px;font-weight:700;letter-spacing:-0.5px}
 QLabel#headline {font-size:18px;font-weight:600}
 QLabel#sub {color:#acb4ca;font-size:13px}
 QLabel#legend {font-size:13px;color:#c6cde1;font-weight:600}
-QLabel#tag {color:#b5acf9;background:#282539;padding:6px 11px;
-border-radius:11px;font-weight:600;font-size:12px}
+QLabel#tag {background:#1c2130;padding:4px 11px;border-radius:12px;font-weight:600;font-size:12px}
+QFrame#card {background:#181c29;border-radius:14px}
 QPushButton,QComboBox {font-weight:600;border:1px solid #383e52;border-radius:10px;
 background:#202535;padding:7px 12px;min-height:21px}
 QPushButton:hover,QComboBox:hover {background:#2e3548;border-color:#6a718b}
@@ -69,6 +70,8 @@ font-size:16px;padding:11px 22px;border-radius:12px}
 QPushButton#primary:hover {background:#d1c6ff}
 QPushButton#primary:pressed {background:#a397e5}
 QPushButton#primary:disabled {background:#373451;color:#b4acce;border-color:#373451}
+QPushButton#primary[running="true"] {background:#26233b;color:#d1c6ff;border-color:#5d549a}
+QPushButton#primary[running="true"]:hover {background:#332e52}
 QPushButton#link {border:1px solid transparent;background:transparent;
 color:#b7bfd7;font-size:13px;padding:3px 5px}
 QPushButton#link:hover,QPushButton#link:focus {color:white;background:#272c3f}
@@ -85,6 +88,7 @@ QProgressBar::chunk {background:#70e3cd;border-radius:3px}
 QScrollBar:vertical {width:10px;background:#171c29}
 QScrollBar::handle:vertical {background:#464c64;border-radius:5px;min-height:25px}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0px}
+QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical {background:none}
 """
 
 
@@ -126,7 +130,7 @@ class Preview(QWidget):
 
     def __init__(self, config: SubGlassConfig) -> None:
         super().__init__()
-        self.setFixedHeight(158)
+        self.setFixedHeight(132)
         self.config = config
         self.target = config.translation.target_lang
 
@@ -229,6 +233,7 @@ class Panel(QWidget):
         scroll = QScrollArea()
         scroll.setWidget(body)
         scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -246,7 +251,7 @@ class Panel(QWidget):
         top.addWidget(brand)
         top.addStretch()
         self.tag = label("tag")
-        top.addWidget(self.tag)
+        top.addWidget(self.tag, alignment=Qt.AlignmentFlag.AlignVCenter)
         self.language_button = button("link")
         self.language_button.clicked.connect(self._locale)
         top.addWidget(self.language_button)
@@ -259,6 +264,7 @@ class Panel(QWidget):
         self.info = label("sub")
         self.info.setWordWrap(True)
         self.info.setMinimumHeight(37)
+        self.info.setAlignment(Qt.AlignmentFlag.AlignTop)
         title.addWidget(self.title)
         title.addWidget(self.info)
         layout.addLayout(title)
@@ -267,6 +273,12 @@ class Panel(QWidget):
         self.progress.setFixedHeight(6)
         self.progress.hide()
         layout.addWidget(self.progress)
+        card = QFrame()
+        card.setObjectName("card")
+        settings = QVBoxLayout(card)
+        settings.setSpacing(16)
+        settings.setContentsMargins(16, 14, 16, 16)
+        layout.addWidget(card)
         fields = QGridLayout()
         fields.setHorizontalSpacing(20)
         fields.setVerticalSpacing(6)
@@ -288,7 +300,7 @@ class Panel(QWidget):
             fields.setColumnStretch(i % 2, 1)
             control.setCursor(Qt.CursorShape.PointingHandCursor)
         fields.setRowMinimumHeight(2, 4)
-        layout.addLayout(fields)
+        settings.addLayout(fields)
         self.target.currentIndexChanged.connect(self._target)
         self.topic.currentIndexChanged.connect(
             lambda: self.topic_changed.emit(self.topic.currentData())
@@ -303,7 +315,7 @@ class Panel(QWidget):
             action.setCheckable(True)
             actions.addWidget(action, 1)
         self.gloss.setChecked(config.glossary.lock_mode == "bilingual_gloss")
-        layout.addLayout(actions)
+        settings.addLayout(actions)
         self.primary = button("primary")
         self.primary.clicked.connect(self.primary_clicked)
         self.primary.setDefault(True)
@@ -328,8 +340,8 @@ class Panel(QWidget):
         self.move_button.setEnabled(False)
         self.hide_subs.setEnabled(False)
         screen = QApplication.primaryScreen()
-        self.resize(614, min(660, screen.availableGeometry().height() - 60) if screen else 660)
-        self.setMinimumSize(420, 350)
+        self.resize(614, min(684, screen.availableGeometry().height() - 60) if screen else 684)
+        self.setMinimumSize(470, 350)
 
     def tr2(self, uk: str, en: str) -> str:
         return uk if self.config.runtime.ui_language == "uk" else en
@@ -444,6 +456,9 @@ class Panel(QWidget):
         self.info.setText(info)
         self.primary.setText(action)
         self.primary.setEnabled(phase != "loading")
+        # Bright only when it starts something, quiet when it would stop the captions.
+        self.primary.setProperty("running", phase in ("ready", "degraded", "reconnecting"))
+        self.primary.setStyleSheet("")  # Qt does not restyle after a property change
         self.target.setEnabled(phase != "loading")
         self.move_button.setEnabled(True)
         self.hide_subs.setEnabled(True)
@@ -452,8 +467,10 @@ class Panel(QWidget):
         self.progress.setVisible(progress is not None)
         if progress is not None:
             self.progress.setValue(progress)
+        self.tag.setStyleSheet(f"color:{_PHASE_COLORS.get(phase, '#b8a9ff')}")
         self.tag.setText(
-            {
+            "●  "
+            + {
                 "setup": self.tr2("Перший запуск", "Welcome"),
                 "loading": self.tr2("Підготовка", "Preparing"),
                 "ready": self.tr2("Активно", "Live"),

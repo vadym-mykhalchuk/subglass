@@ -22,7 +22,7 @@ dependencies = [
     "psutil>=6",
     "pyaudiowpatch>=0.2.12; sys_platform == 'win32'",
     "pydantic>=2.9",
-    "PyQt6>=6.7",
+    "PyQt6>=6.8",
     "sentencepiece>=0.2",
     "soxr>=0.5",
     "tomli-w>=1.1",

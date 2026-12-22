@@ -12,7 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 from types import TracebackType
 
-from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication, QSystemTrayIcon
 
 from subglass.asr.faster_whisper import FasterWhisperProvider
@@ -759,6 +759,8 @@ def run(
     set_application_identity()
     application = QApplication(sys.argv[:1])
     application.setApplicationName("SubGlass")
+    if hints := application.styleHints():
+        hints.setColorScheme(Qt.ColorScheme.Dark)  # or a light title bar sits on the dark window
     application.setQuitOnLastWindowClosed(False)
 
     early_events: list[PipelineHealthEvent] = []

@@ -1,0 +1,52 @@
+# Writing a glossary pack
+
+A pack is a JSON file with terms that must stay in English. Put yours into
+`%LOCALAPPDATA%\SubGlass\` and list it in `config.toml` after the built-in one:
+
+```toml
+[glossary]
+packs = ["assets/glossaries/en_it_core.json", "my_terms.json"]
+lock_mode = "exact"
+```
+
+Saved changes are picked up without a restart. A file with a mistake is ignored until it is fixed.
+An entry with the same `term_id` as an earlier pack replaces that entry.
+
+```json
+{
+  "pack_id": "my_terms",
+  "version": "1.0.0",
+  "entries": [
+    {
+      "term_id": "term_sidecar",
+      "canonical_term": "sidecar",
+      "aliases": ["sidecars"],
+      "category": "infrastructure",
+      "definition_short": "Допоміжний контейнер поруч з основним.",
+      "uk_gloss": "допоміжний контейнер",
+      "required_context": ["\\bcontainers?\\b", "\\bpods?\\b", "\\bkubernetes\\b"]
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| :--- | :--- |
+| `term_id` | Unique id, also the key for overriding |
+| `canonical_term` | The spelling shown in `exact` mode |
+| `aliases` | Plurals and other forms that should match too |
+| `definition_short` | Tooltip in interactive mode |
+| `uk_gloss` | Text in brackets in `bilingual_gloss` mode, Ukrainian subtitles only |
+| `lock_mode` | Overrides the global mode for this term |
+| `target_aliases` | Translations to replace when the translator loses the term |
+| `negative_context` | Regular expressions around the term that forbid locking (`road closure`) |
+| `required_context` | At least one must match in the same clause (`promise` near `async`) |
+
+| Lock mode | "Closures work" becomes |
+| :--- | :--- |
+| `exact` | `closure` |
+| `preserve_plural_case` | `closures` |
+| `bilingual_gloss` | `closure (замикання)` |
+
+Tips: matching ignores case and never cuts into a longer word. The longest term wins. Give an
+everyday word such as `pod` or `rust` a `required_context`, or it will be locked in ordinary speech.

@@ -1,0 +1,61 @@
+# Architecture
+
+SubGlass is one Python process with five threads that talk only through bounded queues.
+
+```mermaid
+flowchart LR
+    A[CaptureThread<br/>WASAPI loopback, resampling] -->|audio_queue 100| B[VadChunkerThread<br/>Silero VAD, utterances]
+    B -->|vad_queue 16| C[AsrWorkerThread<br/>faster-whisper, stabilizer]
+    C -->|transcript_queue 32| D[TranslationGlossaryThread<br/>lock terms, translate, restore]
+    D -->|render_queue 32| E[Main thread<br/>PyQt6 overlay, tray, hotkeys]
+```
+
+| Package | Responsibility |
+| :--- | :--- |
+| `contracts` | Frozen payload dataclasses that cross thread boundaries |
+| `config` | `config.toml` schema, quarantine of broken files, API keys, model downloads |
+| `audio` | Loopback capture in a COM multithreaded apartment, device changes, 16 kHz resampling |
+| `vad` | Cuts 32 ms frames into utterances without splitting words |
+| `asr` | Speech recognition, repeated-word removal, hallucination guard |
+| `glossary` | Finds terms, replaces them with sentinels, puts them back |
+| `mt` | Local and cloud translators behind one protocol, circuit breaker |
+| `pipeline` | Queues, worker threads, pause, shutdown |
+| `ui` | Overlay window, Win32 styles, global hotkeys, tray |
+
+## What keeps it live
+
+- **A producer never waits.** A full audio queue drops its oldest frame. The VAD queue drops partial
+  hypotheses before finished sentences, and stops accepting partials above 8 items until it is back
+  to 4.
+- **Revisions only grow.** Every payload carries `(utterance_id, revision)`. A late partial can never
+  overwrite a newer subtitle.
+- **Silence still has a clock.** WASAPI loopback sends nothing while nothing plays, so the capture
+  thread injects silent frames after 40 ms and a sentence can end.
+
+## What happens when something breaks
+
+| Failure | Reaction | Health event |
+| :--- | :--- | :--- |
+| Headphones plugged in, device removed | Reopen the new default device, badge `reconnecting` | `DEVICE_HOTSWAP` |
+| CUDA out of memory or missing DLL | Reload the CPU model once, badge `degraded` | `VRAM_PRESSURE_DEGRADE` |
+| Three cloud translation failures in 30 s | Translate locally for 60 s, then probe the cloud | `MT_PROVIDER_FALLBACK` |
+| The translator loses a protected term | Put the term back, or append it as `[term]` | `SENTINEL_RESTORE_FALLBACK` |
+| Models missing while offline | Overlay shows the folder and the prefetch command | `MODEL_MISSING_OFFLINE` |
+| Broken `config.toml` | Rename it to `.bak`, start with defaults | `CONFIG_QUARANTINED` |
+
+## Privacy
+
+Audio stays in memory. Transcripts are written to the log only with
+`[observability] log_transcripts = true`. Text leaves the computer only when a cloud translator is
+selected. API keys live in Windows Credential Manager, never in `config.toml`.
+
+## Decisions worth knowing
+
+- **opus-mt for English to Ukrainian, NLLB for the rest.** On twelve lines recognised from a real
+  conference talk, opus-mt read more naturally and took 115 ms (median) against 659 ms.
+- **Short sentinels inside the opus-mt adapter.** That model damaged 7 of 27 `GLOSS00` tokens and
+  none of 27 `GL0` tokens, so the adapter renames them on the way in and out.
+- **No packed matrices in CTranslate2.** `CT2_PACKED_GEMM=0` cut committed memory of Whisper plus
+  NLLB from 4.8 GB to 1.5 GB. See `src/subglass/__init__.py`.
+- **Interactive mode takes focus.** It removes `WS_EX_NOACTIVATE`, as section 5.5 of the
+  [specification](spec/TECHNICAL_SPECIFICATION.md) asks, so that tooltips and dragging work.

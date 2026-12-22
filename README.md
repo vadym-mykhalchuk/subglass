@@ -129,6 +129,9 @@ column is the version before live translation, which waited for whole phrases.
 45 seconds of each talk in `benchmarks/messy_speech.py`, which plays the audio against a simulated clock
 and the real models. While somebody speaks, SubGlass keeps about 4 of the 12 processor threads busy.
 
+Other heavy programs slow it down: with a game running, half of the words of the last talk took up to
+1.7 s. Over two minutes the delay did not grow.
+
 </details>
 
 <details>

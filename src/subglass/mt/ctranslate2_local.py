@@ -8,6 +8,9 @@ from pathlib import Path
 from subglass.contracts.models import SentinelStyle
 
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+# opus-mt damaged 7 of 27 `GLOSS00` tokens in a check on engineering sentences, and 0 of 27 `GL0`.
+_SENTINEL = re.compile(r"GLOSS(\d+)")
+_SHORT_SENTINEL = re.compile(r"\bGL ?(\d+)\b")
 # ISO 639-1 -> FLORES-200 codes used by NLLB.
 _NLLB_CODES = {
     "bg": "bul_Cyrl",
@@ -58,6 +61,8 @@ class CTranslate2Translator:
 
     def translate(self, text: str, source_lang: str, target_lang: str) -> str:
         # Both models were trained on single sentences and tend to drop the second one.
+        if not self._is_nllb:
+            text = _SENTINEL.sub(lambda m: f"GL{int(m[1])}", text)
         sentences = [s for s in _SENTENCE_END.split(text) if s.strip()]
         if not sentences:
             return ""
@@ -74,7 +79,10 @@ class CTranslate2Translator:
             max_decoding_length=256,
         )
         skip = 1 if self._is_nllb else 0
-        return " ".join(self._target.decode(r.hypotheses[0][skip:]) for r in results).strip()
+        output = " ".join(self._target.decode(r.hypotheses[0][skip:]) for r in results).strip()
+        if self._is_nllb:
+            return output
+        return _SHORT_SENTINEL.sub(lambda m: f"GLOSS{int(m[1]):02d}", output)
 
 
 def _nllb_code(lang: str) -> str:

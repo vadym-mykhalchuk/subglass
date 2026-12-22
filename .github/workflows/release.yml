@@ -1,0 +1,68 @@
+name: Release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+  build:
+    needs: test
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - variant: cpu
+            extras: --extra dev
+          - variant: cuda12
+            extras: --extra dev --extra cuda
+    env:
+      SUBGLASS_BUILD_VARIANT: ${{ matrix.variant }}
+      ARCHIVE: subglass-win64-${{ matrix.variant }}-${{ github.ref_name }}.zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync ${{ matrix.extras }} --locked
+      - name: Tag matches the package version
+        shell: pwsh
+        run: |
+          $version = (uv run --no-sync subglass --version).Split(" ")[1]
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "tag $env:GITHUB_REF_NAME, package $version" }
+      - run: uv run --no-sync pyinstaller packaging/subglass.spec --noconfirm
+      - name: Check the bundle
+        shell: pwsh
+        run: |
+          ./dist/subglass/subglass.exe --version
+          if ($LASTEXITCODE) { throw "subglass.exe does not start" }
+          $cublas = @(Get-ChildItem dist/subglass -Recurse -Filter cublas64_12.dll).Count
+          $cudnn = @(Get-ChildItem dist/subglass -Recurse -Filter cudnn*.dll).Count
+          if ($env:SUBGLASS_BUILD_VARIANT -eq "cuda12") {
+            if (-not ($cublas -and $cudnn)) { throw "CUDA libraries are missing" }
+          } elseif ($cublas -or $cudnn) { throw "CUDA libraries leaked into the CPU build" }
+      - run: Compress-Archive dist/subglass $env:ARCHIVE
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.variant }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="[$version]" '/^## /{on=index($0, v)} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "SubGlass $version" --notes-file notes.md

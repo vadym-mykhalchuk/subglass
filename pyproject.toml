@@ -29,7 +29,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-cuda = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12>=9"]
+cuda = [
+    "nvidia-cublas-cu12; sys_platform == 'win32'",
+    "nvidia-cudnn-cu12>=9; sys_platform == 'win32'",
+]
 dev = [
     "mypy>=1.13",
     "pyinstaller>=6.11; sys_platform == 'win32'",
@@ -42,6 +45,10 @@ dev = [
 
 [project.scripts]
 subglass = "subglass.cli:main"
+
+[tool.uv]
+# Not every release of the CUDA packages has a Windows wheel; lock one that does.
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/subglass"]

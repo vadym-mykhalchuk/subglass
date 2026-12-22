@@ -38,7 +38,7 @@ class GlossaryMatcher:
         )
 
     def protect(
-        self, text: str, default_mode: LockMode, style: SentinelStyle
+        self, text: str, default_mode: LockMode, style: SentinelStyle, it_talk: bool = False
     ) -> tuple[str, list[GlossaryMatch]]:
         matches: list[GlossaryMatch] = []
         pieces: list[str] = []
@@ -47,7 +47,7 @@ class GlossaryMatcher:
         while found := self._pattern.search(text, position):
             start, end = found.span()
             entry = self._by_surface[found[0].lower()]
-            if not _context_allows(entry, text, start, end):
+            if not _context_allows(entry, text, start, end, it_talk):
                 position = start + 1  # a shorter term may still start inside the rejected one
                 continue
             index = len(matches)
@@ -75,7 +75,7 @@ class GlossaryMatcher:
         return "".join(pieces), matches
 
 
-def _context_allows(entry: GlossaryEntry, text: str, start: int, end: int) -> bool:
+def _context_allows(entry: GlossaryEntry, text: str, start: int, end: int, it_talk: bool) -> bool:
     if entry.negative_context:
         left, right = _window(text, start, end, _NEGATIVE_WORDS)
         for pattern in entry.negative_context:
@@ -88,7 +88,7 @@ def _context_allows(entry: GlossaryEntry, text: str, start: int, end: int) -> bo
         and not re.match(r"\s+of\b", text[end:], re.I)
     ):
         return True
-    if entry.required_context:
+    if entry.required_context and not (it_talk and entry.it_talk_is_enough):
         left, right = _window(text, start, end, _REQUIRED_WORDS)
         window = text[left:right]
         return any(re.search(p, window, re.IGNORECASE) for p in entry.required_context)

@@ -95,3 +95,31 @@ def test_cloud_outage_still_locks_terms() -> None:
     result = service(breaker).translate(transcript(text))
     assert result.translated_text.startswith("Горизонтальний sharding")
     assert result.provider_id == "mock"
+
+
+KERNEL = "Let me try it in the kernel."
+
+
+def terms(glossary: GlossaryTranslationService, text: str, at_s: int, **overrides: object):
+    result = glossary.translate(transcript(text, segment_end_ms=at_s * 1000, **overrides))
+    return [match.canonical_term for match in result.locked_terms]
+
+
+def test_it_talk_unlocks_words_with_an_everyday_meaning() -> None:
+    glossary = service(IdentityTranslationProvider())
+    assert terms(glossary, KERNEL, 0) == []
+    terms(glossary, "Docker and Kubernetes.", 10)
+    assert terms(glossary, KERNEL, 20) == []
+    terms(glossary, "Then the compiler.", 30)
+    assert terms(glossary, KERNEL, 40) == ["kernel"]
+    assert terms(glossary, "She got a popcorn kernel in her teeth.", 50) == []
+    assert terms(glossary, "I promise it works.", 60) == []
+    # Unlocked words do not keep the topic alive.
+    assert terms(glossary, KERNEL, 180) == ["kernel"]
+    assert terms(glossary, KERNEL, 200) == []
+
+
+def test_unfinished_phrases_do_not_set_the_topic() -> None:
+    glossary = service(IdentityTranslationProvider())
+    terms(glossary, "Docker, Kubernetes and the compiler.", 10, is_final=False)
+    assert terms(glossary, KERNEL, 20) == []

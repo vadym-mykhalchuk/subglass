@@ -28,6 +28,7 @@ class GlossaryEntry(BaseModel):
     target_aliases: list[str] = []
     negative_context: list[str] = []
     required_context: list[str] = []
+    it_talk_is_enough: bool = False
 
     @field_validator("negative_context", "required_context")
     @classmethod

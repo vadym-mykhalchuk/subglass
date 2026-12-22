@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 from subglass.contracts.models import (
+    GlossaryMatch,
     HealthCallback,
     LockMode,
     TranscriptSegment,
@@ -20,6 +21,9 @@ from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
 
 # Below this, most lines in a check on accented and noisy speech were nonsense; above -0.5, few.
 _UNCERTAIN_LOGPROB = -0.7
+# So many different IT terms within this time mean that the talk is about IT.
+_TOPIC_TERMS = 3
+_TOPIC_MS = 180_000
 
 
 class GlossaryTranslationService:
@@ -37,6 +41,7 @@ class GlossaryTranslationService:
         self._health = health_callback
         self._entries: dict[str, GlossaryEntry] = {}
         self._matcher = GlossaryMatcher({})
+        self._heard: dict[str, int] = {}
 
     def switch(self, provider: TranslationProvider, language: str) -> None:
         # Publish both values in one assignment, even if a request is in flight.
@@ -60,6 +65,10 @@ class GlossaryTranslationService:
             provider = provider.fallback  # a cloud service would bill every unfinished version
         style = provider.sentinel_style
         protected, matches = self._matcher.protect(transcript.text, self.lock_mode, style)
+        if self._is_it_talk(transcript, matches):
+            protected, matches = self._matcher.protect(
+                transcript.text, self.lock_mode, style, it_talk=True
+            )
         if isinstance(provider, IdentityTranslationProvider):
             text, mt_latency_ms = transcript.text, 0.0
         else:
@@ -82,3 +91,11 @@ class GlossaryTranslationService:
             provider_id=provider.provider_id,
             uncertain=transcript.is_final and transcript.avg_logprob < _UNCERTAIN_LOGPROB,
         )
+
+    def _is_it_talk(self, transcript: TranscriptSegment, matches: list[GlossaryMatch]) -> bool:
+        """Only terms found without the topic's help count, or the topic would never end."""
+        now = transcript.segment_end_ms
+        heard = self._heard | {match.term_id: now for match in matches}
+        if transcript.is_final:
+            self._heard = heard
+        return sum(0 <= now - at < _TOPIC_MS for at in heard.values()) >= _TOPIC_TERMS

@@ -13,7 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   from the captions of 784 public talks.
 - An abbreviation stays short in the subtitles: *XSS* is no longer spelled out as *cross-site scripting*. The card
   still shows the full name.
-- Words with an everyday meaning, such as *cookie*, *kernel* or *socket*, count as terms only next to other IT words.
+- Words with an everyday meaning, such as *cookie*, *kernel* or *socket*, count as terms only next to other IT words. For
+  117 of them it is enough that three different IT terms were heard in the last three minutes.
 
 ### Changed
 

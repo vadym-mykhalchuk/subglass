@@ -1,6 +1,6 @@
 {
   "pack_id": "en_it_core",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "entries": [
     {
       "term_id": "term_closure",
@@ -1161,7 +1161,14 @@
         "\\bimplement\\w*\\b",
         "\\btypes?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\brust\\s+(?:proof\\w*|stains?|belt)\\b",
+        "\\b(?:remov\\w+|metal|iron)\\s+rust\\b",
+        "\\b(?:gate|iron|metal|corrosion|paint)\\W+(?:\\w+\\W+){0,3}rust\\b",
+        "\\brust\\W+(?:\\w+\\W+){0,3}(?:gate|iron|metal|corrosion|paint)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_virtual_dom",
@@ -1198,7 +1205,8 @@
         "\\bapps?\\b",
         "\\bnative\\b",
         "\\bstate\\b",
-        "\\bframeworks?\\b"
+        "\\bframeworks?\\b",
+        "(?-i:\\b[a-z]+\\s+React\\b)"
       ],
       "lock_mode": "exact"
     },
@@ -1378,7 +1386,16 @@
         "\\bnodes?\\b",
         "\\bservices?\\b",
         "\\btraffic\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\bpods?\\s+of\\s+(?:whales?|dolphins?|orcas?)\\b",
+        "\\b(?:coffee|tea|vanilla|pea|seed|escape|sleeping|detergent|laundry|cocoa)\\s+pods?\\b",
+        "\\bpods?\\W+(?:\\w+\\W+){0,3}(?:whales?|dolphins?|peas|coffee)\\b",
+        "\\b(?:whales?|dolphins?|peas|coffee)\\W+(?:\\w+\\W+){0,3}pods?\\b",
+        "\\b(?:whales?|dolphins?|peas|coffee|coast|orcas?|washing)\\W+(?:\\w+\\W+){0,3}pods?\\b",
+        "\\bpods?\\W+(?:\\w+\\W+){0,3}(?:whales?|dolphins?|peas|coffee|coast|orcas?|washing)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_pipeline",
@@ -1634,8 +1651,11 @@
         "\\btokens?\\b"
       ],
       "negative_context": [
-        "\\b(?:power|electrical|voltage)\\s+transformers?\\b"
-      ]
+        "\\b(?:power|electrical|voltage)\\s+transformers?\\b",
+        "\\b(?:power\\s+line|voltage|electric\\w*|exploded|substation)\\W+(?:\\w+\\W+){0,3}transformers?\\b",
+        "\\btransformers?\\W+(?:\\w+\\W+){0,3}(?:power\\s+line|voltage|electric\\w*|exploded|substation)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_attention_mechanism",
@@ -1666,7 +1686,11 @@
         "\\bdimension\\w*\\b",
         "\\bsentences?\\b",
         "\\bsimilarity\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\bembedding\\s+(?:it|this|that|them|these|(?:the|an?)\\s+\\w+)\\s+(?:in|inside|within)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_tokenizer",
@@ -1739,7 +1763,12 @@
         "\\bknowledge\\b",
         "\\bAI\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\b(?:old|wet|cleaning|dirty)\\s+rags?\\b",
+        "\\bfrom\\s+rags\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_hallucination",
@@ -1758,7 +1787,12 @@
         "\\bRAG\\b",
         "\\bchatbots?\\b",
         "\\bprompts?\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:drugs?|patients?|fever|visual)\\W+(?:\\w+\\W+){0,3}hallucinations?\\b",
+        "\\bhallucinations?\\W+(?:\\w+\\W+){0,3}(?:drugs?|patients?|fever|visual)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_inference",
@@ -1779,8 +1813,12 @@
         "\\bbatch\\w*\\b"
       ],
       "negative_context": [
-        "\\b(?:statistical|causal|bayesian|logical)\\s+inference\\b"
-      ]
+        "\\b(?:statistical|causal|bayesian|logical)\\s+inference\\b",
+        "\\binferences?\\s+(?:is|was)\\s+that\\b",
+        "\\b(?:logical|reasonable|wrong)\\s+inferences?\\b",
+        "\\b(?:statistical|frequentist|predictive|fiducial|classical|causal|structural|pivotal|optimal)\\s+inference\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_overfitting",
@@ -1947,7 +1985,8 @@
         "\\bLLMs?\\b",
         "\\bneural\\b",
         "\\bmemory\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_context_window",
@@ -2103,8 +2142,11 @@
         "\\bopen[- ]source\\b"
       ],
       "negative_context": [
-        "\\b(?:legal|regulatory|policy|conceptual|theoretical)\\s+frameworks?\\b"
-      ]
+        "\\b(?:legal|regulatory|policy|conceptual|theoretical)\\s+frameworks?\\b",
+        "\\b(?:legal|regulatory|policy|theoretical|conceptual|political|european|institutional|moral|ethical|steel|wooden|metal)\\s+frameworks?\\b",
+        "\\bframework\\s+(?:agreement|convention|directive|of\\s+the\\s+law)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_compiler",
@@ -2190,8 +2232,11 @@
         "\\bfreed\\b"
       ],
       "negative_context": [
-        "\\b(?:scrap|garbage|trash|compost)\\s+heaps?\\b"
-      ]
+        "\\b(?:scrap|garbage|trash|compost)\\s+heaps?\\b",
+        "\\bheaps?\\s+of\\b",
+        "\\b(?:compost|scrap|trash|rubbish|junk|dung)\\s+heaps?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_call_stack",
@@ -2424,7 +2469,8 @@
         "\\bclass\\w*\\b",
         "\\bfunctions?\\b",
         "\\bcode\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_enum",
@@ -2454,7 +2500,8 @@
         "\\bmethods?\\b",
         "\\bangular\\b",
         "\\bwrap\\w*\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_iterator",
@@ -2673,8 +2720,13 @@
         "\\btest(?:s|ing)?\\b"
       ],
       "negative_context": [
-        "\\bbed\\s+bugs?\\b"
-      ]
+        "\\bbed\\s+bugs?\\b",
+        "\\b(?:bed|stink|lady|june)\\s?bugs?\\b",
+        "\\bto\\s+bug\\s+(?:me|you|him|her|them|the)\\b",
+        "\\b(?:kitchen|garden|dinner|insects?|crawl\\w*)\\W+(?:\\w+\\W+){0,3}bugs?\\b",
+        "\\bbugs?\\W+(?:\\w+\\W+){0,3}(?:kitchen|garden|dinner|insects?|crawl\\w*)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_concurrency",
@@ -2792,7 +2844,8 @@
         "\\bdynamo\\w*\\b",
         "\\bkafka\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_dynamodb",
@@ -2900,7 +2953,12 @@
         "\\bnodes?\\b",
         "\\bclusters?\\b",
         "\\bsharding\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:DNA|RNA|viral|virus|cell)\\s+replication\\b",
+        "\\breplication\\s+(?:of\\s+(?:\\w+\\s+){0,2}(?:study|studies|experiments?|results?|findings)|crisis)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_data_warehouse",
@@ -2967,7 +3025,13 @@
         "\\bprotocols?\\b",
         "\\breplicat\\w*\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\ba\\s+raft\\s+of\\b",
+        "\\b(?:river|boat|sea|paddle)\\W+(?:\\w+\\W+){0,3}raft\\b",
+        "\\braft\\W+(?:\\w+\\W+){0,3}(?:river|boat|sea|paddle)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_paxos",
@@ -3066,7 +3130,12 @@
         "\\bdeploy\\w*\\b",
         "\\bapps?\\b",
         "\\bmigrat\\w*\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:stone|granite|ancient)\\W+(?:\\w+\\W+){0,3}monoliths?\\b",
+        "\\bmonoliths?\\W+(?:\\w+\\W+){0,3}(?:stone|granite|ancient)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_api_gateway",
@@ -3368,7 +3437,15 @@
         "\\bwebhooks?\\b",
         "\\bservers?\\b",
         "\\binject\\w*\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:rocket|satellite|truck|aircraft|space|plane|scientific)\\s+payloads?\\b",
+        "\\bpayloads?\\s+(?:fairing|bay|specialist|to\\s+orbit)\\b",
+        "\\b(?:rocket|truck)\\W+(?:\\w+\\W+){0,3}payloads?\\b",
+        "\\b(?:orbit|satellite|highway|plane|fairing)\\W+(?:\\w+\\W+){0,3}payloads?\\b",
+        "\\bpayloads?\\W+(?:\\w+\\W+){0,3}(?:orbit|satellite|highway|plane|fairing)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_ttl",
@@ -3469,7 +3546,8 @@
         "\\bkubernetes\\b",
         "\\bportal\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_google_cloud",
@@ -3529,7 +3607,12 @@
         "\\bdeploy\\w*\\b",
         "\\bterraform\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\bat\\s+the\\s+helm\\b",
+        "\\bthe\\s+helm\\s+of\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_ansible",
@@ -3555,7 +3638,8 @@
         "\\bdeploy\\w*\\b",
         "\\bgit\\w*\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_github_actions",
@@ -3594,7 +3678,8 @@
       "lock_mode": "exact",
       "aliases": [
         "Prometius"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_grafana",
@@ -3764,7 +3849,8 @@
         "\\bcontainers?\\b",
         "\\blatency\\b",
         "\\binstances?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_continuous_integration",
@@ -3817,8 +3903,11 @@
         "\\brevert\\w*\\b"
       ],
       "negative_context": [
-        "\\b(?:to|you|we|I|they|can|will|must|should)\\s+commit\\b"
-      ]
+        "\\b(?:to|you|we|I|they|can|will|must|should)\\s+commit\\b",
+        "\\bcommit\\s+to\\b(?!\\s+(?:the\\s+|your\\s+|a\\s+)?(?:repo\\w*|main|master|branch|git\\w*|upstream|trunk))",
+        "\\b(?:commit\\s+(?:an?\\s+)?(?:suicide|murder|crimes?|fraud|sins?)|committed\\s+to)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_repository",
@@ -3849,8 +3938,12 @@
         "\\bupstream\\b"
       ],
       "negative_context": [
-        "\\b(?:to|you|we|I|they|can)\\s+fork\\b"
-      ]
+        "\\b(?:to|you|we|I|they|can)\\s+fork\\b",
+        "\\b(?:knife|knives|spoons?|plates?|food|eat)\\W+(?:\\w+\\W+){0,3}forks?\\b",
+        "\\bforks?\\W+(?:\\w+\\W+){0,3}(?:knife|knives|spoons?|plates?|food|eat)\\b",
+        "\\bforks?\\s+in\\s+the\\s+(?:road|river)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_cherry_pick",
@@ -3941,7 +4034,8 @@
         "\\blinux\\b",
         "\\bzsh\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_kernel",
@@ -3971,7 +4065,18 @@
         "\\bexploit\\w*\\b",
         "\\bmemory\\b",
         "\\be?BPF\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:GPU|compute|convolution\\w*|Gaussian|CUDA|OpenCL|Jupyter|RBF|GGML|matrix)\\s+kernels?\\b",
+        "\\b(?:corn|popcorn|wheat|nut|apricot|grain|peach|cherry)\\s+kernels?\\b",
+        "\\bkernels?\\s+of\\s+(?:corn|truth|wheat|wisdom|popcorn|an?\\s+\\w+)\\b",
+        "\\bkernels?\\s+(?:pop\\w*|stuck|between)\\b",
+        "\\bpopcorn\\W+(?:\\w+\\W+){0,3}kernels?\\b",
+        "\\bkernels?\\W+(?:\\w+\\W+){0,3}(?:popcorn|teeth|tooth)\\b",
+        "\\b(?:popcorn|teeth|walnut|corn|heart|nuts?)\\W+(?:\\w+\\W+){0,3}kernels?\\b",
+        "\\bkernels?\\W+(?:\\w+\\W+){0,3}(?:popcorn|teeth|walnut|corn|heart|nuts?)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_system_call",
@@ -4077,7 +4182,8 @@
         "\\bcache\\w*\\b",
         "\\bSSDs?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_ssd",
@@ -4270,10 +4376,11 @@
         "\\bfront[- ]?end\\b",
         "\\bdevelopers?\\b"
       ],
+      "lock_mode": "exact",
       "negative_context": [
         "\\bangular\\s+(?:momentum|velocity|acceleration|frequency|size|shape)\\b"
       ],
-      "lock_mode": "exact"
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_svelte",
@@ -4318,7 +4425,8 @@
         "\\bwidgets?\\b",
         "\\breact\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_redux",
@@ -4333,7 +4441,8 @@
         "\\bactions?\\b",
         "\\breducers?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_tailwind_css",
@@ -4624,8 +4733,13 @@
       ],
       "lock_mode": "exact",
       "negative_context": [
-        "\\bTaylor\\s+Swift\\b"
-      ]
+        "\\bTaylor\\s+Swift\\b",
+        "\\b(?:Taylor|Jonathan|Ms|Mr|Mrs)\\.?\\s+Swift\\b",
+        "\\b(?:objects?|S3|gateway|RGW|OpenStack|Ceph)\\W+(?:\\w+\\W+){0,2}Swift\\b",
+        "\\bSwift\\W+(?:\\w+\\W+){0,2}(?:S3|objects?|storage)\\b",
+        "\\bswift\\s+(?:answer|response|action|reaction|decision|move|justice|recovery|victory)s?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_haskell",
@@ -4688,7 +4802,8 @@
         "\\bservers?\\b",
         "\\bAPIs?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_fastapi",
@@ -4739,7 +4854,12 @@
         "\\bimport\\w*\\b",
         "\\bCSV\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\b(?:bamboo|zoo|china|giant)\\W+(?:\\w+\\W+){0,3}pandas\\b",
+        "\\bpandas\\W+(?:\\w+\\W+){0,3}(?:bamboo|zoo|china|giant)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_jupyter",
@@ -4990,7 +5110,12 @@
         "\\bapplications?\\b",
         "\\bmalware\\b",
         "\\benvironments?\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:kids|children|playground|castle)\\W+(?:\\w+\\W+){0,3}sandbox\\b",
+        "\\bsandbox\\W+(?:\\w+\\W+){0,3}(?:kids|children|playground|castle)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_fuzzing",
@@ -5350,8 +5475,11 @@
         "\\bLLMs?\\b"
       ],
       "negative_context": [
-        "\\bbenchmark\\s+(?:interest|rates?|index|price)\\b"
-      ]
+        "\\bbenchmark\\s+(?:interest|rates?|index|price)\\b",
+        "\\bbenchmarks?\\s+(?:interest|rates?|index|oil|crude|price)\\b",
+        "\\b(?:industry|price|salary)\\s+benchmarks?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_flame_graph",
@@ -5748,7 +5876,8 @@
         "\\bmultitasking\\b",
         "\\bGPUs?\\b",
         "\\bpods?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_cooperative_multitasking",
@@ -5900,7 +6029,11 @@
         "\\bMLIR\\b",
         "\\bfrontend\\b",
         "\\bbackend\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\bIR\\s+(?:camera|light|sensor|remote|blaster|LED)s?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_llvm",
@@ -6104,7 +6237,8 @@
         "\\bABIs\\b",
         "\\bthe\\s+ABI\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_name_mangling",
@@ -6586,7 +6720,8 @@
         "\\ballocat\\w*\\b",
         "\\btransparent\\b",
         "\\bmegabytes?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_numa",
@@ -6742,7 +6877,8 @@
         "\\bNICs\\b",
         "\\bthe\\s+NIC\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_interrupt_handler",
@@ -6842,7 +6978,8 @@
         "\\btrustzone\\b",
         "\\battest\\w*\\b",
         "\\bsecure\\s+(?:world|OS)\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_tpm",
@@ -6864,7 +7001,8 @@
         "\\bmotherboard\\b",
         "\\bhardware\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_asic",
@@ -6886,7 +7024,8 @@
         "\\bapplication\\W+specific\\b",
         "\\bhardware\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_system_on_a_chip",
@@ -7282,7 +7421,12 @@
         "\\bOS\\b",
         "\\bcores?\\b",
         "\\bcron\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\bschedulers?\\W+(?:\\w+\\W+){0,2}(?:hospital|clinic|office|school)\\b",
+        "\\b(?:hospital|clinic|office|school)\\s+schedulers?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_rtos",
@@ -7349,10 +7493,11 @@
         "\\bkernels?\\b",
         "\\bpipes?\\b"
       ],
+      "lock_mode": "exact",
       "negative_context": [
         "\\binstructions?\\W+per\\W+(?:\\w+\\W+){1,2}IPC\\b"
       ],
-      "lock_mode": "exact"
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_shared_memory",
@@ -7370,7 +7515,11 @@
         "\\bbuffers?\\b",
         "\\bshared\\s+memory\\s+(?:region|model|system|access)s?\\b",
         "\\bcores?\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\bshared\\s+memor(?:y|ies)\\s+of\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_socket",
@@ -7394,8 +7543,14 @@
         "\\b(?:open|clos|creat|raw)\\w*\\s+(?:a\\s+|the\\s+)?sockets?\\b"
       ],
       "negative_context": [
-        "\\b(?:wall|power|electrical|eye|lamp|light|hip|CPU)\\s+sockets?\\b"
-      ]
+        "\\b(?:wall|power|electrical|eye|lamp|light|hip|CPU)\\s+sockets?\\b",
+        "\\b(?:wall|power|electric\\w*|eye|light|lamp|hip|shoulder|plug|tooth)\\s+sockets?\\b",
+        "\\b(?:plug\\w*|lamp|kettle|charger|bulb)\\W+(?:\\w+\\W+){0,3}sockets?\\b",
+        "\\bsockets?\\W+(?:\\w+\\W+){0,3}(?:wall|kettle|plug\\w*)\\b",
+        "\\b(?:wall|kettle|lamp|bulb|shoulder|plug\\w*|eye|window)\\W+(?:\\w+\\W+){0,3}sockets?\\b",
+        "\\bsockets?\\W+(?:\\w+\\W+){0,3}(?:wall|kettle|lamp|bulb|shoulder|plug\\w*|eye|window)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_mvcc",
@@ -7463,7 +7618,8 @@
         "\\brocks\\s?DB\\b",
         "\\bdatabases?\\b",
         "\\bcontext\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_rocksdb",
@@ -7724,7 +7880,8 @@
         "\\bpostgres\\w*\\b",
         "\\bkeys?\\b",
         "\\bshard\\w*\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_point_in_time_recovery",
@@ -8126,7 +8283,12 @@
         "\\bfailover\\b",
         "\\breplicas?\\b",
         "\\bsends?\\W+(?:\\w+\\W+){0,2}heartbeats?\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:doctor|baby|heart|patient|pulse)\\W+(?:\\w+\\W+){0,3}heartbeat\\b",
+        "\\bheartbeat\\W+(?:\\w+\\W+){0,3}(?:doctor|baby|heart|patient|pulse)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_clock_skew",
@@ -8402,7 +8564,12 @@
         "\\bretr(?:y|ies)\\b",
         "\\bbuffers?\\b",
         "\\bclocks?\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\bjitters?\\s+in\\s+(?:his|her|my|your|their)\\b",
+        "\\bthe\\s+jitters\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_mtu",
@@ -8807,7 +8974,8 @@
         "\\breuse\\w*\\b",
         "\\bblocks?\\b",
         "\\brandom\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_password_salt",
@@ -9302,7 +9470,8 @@
         "\\bcode\\b",
         "\\bencrypt\\w*\\b",
         "\\bbiometric\\w*\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_remote_attestation",
@@ -9382,7 +9551,8 @@
       ],
       "negative_context": [
         "\\b(?:torn?|knee|injur\\w*)\\W+(?:\\w+\\W+){0,2}ACLs?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_code_obfuscation",
@@ -9401,7 +9571,8 @@
         "\\breverse\\b",
         "\\bscripts?\\b",
         "\\bpayloads?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_ghidra",
@@ -10786,8 +10957,11 @@
         "\\bscripts?\\b"
       ],
       "negative_context": [
-        "\\bsign\\s+language\\s+interpreters?\\b"
-      ]
+        "\\bsign\\s+language\\s+interpreters?\\b",
+        "\\b(?:court|sign|language|speech|president\\w*)\\W+(?:\\w+\\W+){0,3}interpreter\\b",
+        "\\binterpreter\\W+(?:\\w+\\W+){0,3}(?:court|sign|language|speech|president\\w*)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_repl",
@@ -10870,7 +11044,8 @@
         "\\bfunctions?\\b",
         "\\bcompiler\\b",
         "\\brequests?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_cache_stampede",
@@ -10910,8 +11085,10 @@
         "\\ballocat\\w*\\b"
       ],
       "negative_context": [
-        "\\b(?:criminal|FBI)\\s+profilers?\\b"
-      ]
+        "\\b(?:criminal|FBI)\\s+profilers?\\b",
+        "\\b(?:criminal|FBI|crime|police)\\s+profilers?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_littles_law",
@@ -11012,7 +11189,8 @@
         "\\bschedul\\w*\\b",
         "\\bworkflows?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_parquet",
@@ -11068,7 +11246,12 @@
         "\\benvoy\\b",
         "\\bistio\\b",
         "\\bsidecar\\s+pattern\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:motorcycles?|motorbikes?)\\W+(?:\\w+\\W+){0,3}sidecar\\b",
+        "\\bsidecar\\W+(?:\\w+\\W+){0,3}(?:motorcycles?|motorbikes?)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_kubelet",
@@ -11108,7 +11291,12 @@
         "\\bservices?\\b",
         "\\btraffic\\b",
         "\\begress\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\bingress\\s+of\\s+(?:water|air|dust|moisture)\\b",
+        "\\b(?:water|air|dust|moisture)\\s+ingress\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_statefulset",
@@ -11237,7 +11425,8 @@
         "\\bcode\\b",
         "\\bvirtual\\w*\\b",
         "\\brun\\w*\\W+(?:\\w+\\W+){0,3}bare\\W?metal\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_spot_instance",
@@ -11279,7 +11468,8 @@
         "\\bcloud\\b",
         "\\baccounts?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_ec2",
@@ -11388,7 +11578,8 @@
         "\\bservers?\\b",
         "\\bdatabases?\\b",
         "\\breplica\\w*\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_trunk_based_development",
@@ -11584,7 +11775,8 @@
         "\\btest\\s+suites?\\b",
         "\\btests?\\s+(?:in|with|using)\\s+(?:playwright|cypress|selenium)\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_git_bisect",
@@ -11918,7 +12110,11 @@
         "\\bRAID\\s+[0-6]\\b",
         "\\bcontrollers?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\b(?:police|air|bombing|night|dawn)\\s+raids?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_hbm",
@@ -12085,7 +12281,11 @@
         "\\bPCs?\\b",
         "\\bthe\\s+BIOS\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\b(?:their|his|her|your|our|my|speakers?|authors?|short|artist)\\s+bios\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_i2c",
@@ -12153,7 +12353,8 @@
         "\\bpackets?\\b",
         "\\bbehind\\s+(?:a\\s+|the\\s+)?NATs?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_subnet_mask",
@@ -12621,7 +12822,8 @@
         "\\bcontainers?\\b",
         "\\bservers?\\b",
         "\\bkubernetes\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_base_image",
@@ -12638,7 +12840,8 @@
         "\\blayers?\\b",
         "\\bbuild\\w*\\b",
         "\\balpine\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_rto",
@@ -12707,7 +12910,8 @@
         "\\btest\\s+suites?\\b",
         "\\btests?\\s+(?:in|with|using)\\s+selenium\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_cypress",
@@ -12723,7 +12927,8 @@
         "\\btest\\s+suites?\\b",
         "\\btests?\\s+(?:in|with|using)\\s+cypress\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_git_hook",
@@ -14846,7 +15051,8 @@
         "\\bquantum\\b",
         "\\bsession\\b",
         "\\bhandshake\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_key_encapsulation",
@@ -16350,7 +16556,8 @@
         "\\bassembly\\b",
         "\\bfuzz\\w*\\b",
         "\\bcoverage\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_phi_function",
@@ -16563,11 +16770,14 @@
         "\\bloader\\b",
         "\\blinker\\b"
       ],
+      "lock_mode": "exact",
       "negative_context": [
         "\\bsanta\\b",
-        "\\bchristmas\\b"
+        "\\bchristmas\\b",
+        "\\b(?:christmas|santa|tolkien|dwarf)\\W+(?:\\w+\\W+){0,3}elf\\b",
+        "\\belf\\W+(?:\\w+\\W+){0,3}(?:christmas|santa|tolkien|dwarf)\\b"
       ],
-      "lock_mode": "exact"
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_gcc_compiler",
@@ -16596,7 +16806,8 @@
       "lock_mode": "exact",
       "aliases": [
         "clank"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_mlir",
@@ -17907,7 +18118,8 @@
         "\\bGNOME\\b",
         "\\bKDE\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_kernel_module",
@@ -18920,7 +19132,8 @@
         "\\bBEAM\\b",
         "\\bframeworks?\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_supervision_tree",
@@ -20998,7 +21211,8 @@
         "\\bspec\\w*\\b",
         "\\bREST\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_bit_flip",
@@ -21276,8 +21490,10 @@
         "\\binterface\\b"
       ],
       "negative_context": [
-        "\\bmacro\\s+(?:lens\\w*|photo\\w*|econom\\w*|level|trends?|shots?|nutrients?|picture|environment|blocks?|scale)\\b"
-      ]
+        "\\bmacro\\s+(?:lens\\w*|photo\\w*|econom\\w*|level|trends?|shots?|nutrients?|picture|environment|blocks?|scale)\\b",
+        "\\bmacro\\s+(?:lens\\w*|photo\\w*|econom\\w*|level|trends?|shots?|nutrients?|picture|environment|scale|view)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_offset_value",
@@ -21311,8 +21527,12 @@
         "\\ballocat\\w*\\b"
       ],
       "negative_context": [
-        "\\bcarbon\\s+offsets?\\b"
-      ]
+        "\\bcarbon\\s+offsets?\\b",
+        "\\boffset\\s+by\\b",
+        "\\boffsets\\s+(?:the|this|that)\\b",
+        "\\b(?:to|carbon|partially|can|will)\\s+offsets?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_trait_type",
@@ -21341,8 +21561,10 @@
       ],
       "negative_context": [
         "\\bpersonality\\s+traits?\\b",
-        "\\bcharacter\\s+traits?\\b"
-      ]
+        "\\bcharacter\\s+traits?\\b",
+        "\\b(?:personality|character|genetic|human|common|inherited|family)\\s+traits?\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_inheritance_oop",
@@ -21395,8 +21617,11 @@
       "negative_context": [
         "\\bexecutor\\s+of\\s+(?:the|his|her)\\s+(?:will|estate)\\b",
         "\\bexecutors?\\s+of\\s+(?:the|his|her|their)\\s+(?:will|estate)\\b",
-        "\\b(?:will|estate)\\W+(?:\\w+\\W+){0,3}executors?\\b"
-      ]
+        "\\b(?:will|estate)\\W+(?:\\w+\\W+){0,3}executors?\\b",
+        "\\b(?:will|estate|house|money)\\W+(?:\\w+\\W+){0,3}executors?\\b",
+        "\\bexecutors?\\W+(?:\\w+\\W+){0,3}(?:will|estate|house|money)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_single_threaded",
@@ -21599,7 +21824,8 @@
       ],
       "negative_context": [
         "\\b(?:wooden|metal|door|plastic)\\s+shims?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_tokio_runtime",
@@ -21627,7 +21853,8 @@
         "\\bheaders?\\b",
         "\\bprotocols?\\b",
         "\\bkernels?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_zig_language",
@@ -21696,7 +21923,8 @@
       "lock_mode": "exact",
       "negative_context": [
         "\\bsmart\\s?nix\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_nix_derivation",
@@ -21720,8 +21948,10 @@
         "\\bevaluat\\w*\\b"
       ],
       "negative_context": [
-        "\\bderivation\\s+of\\s+(?:the|this)\\s+(?:word|name|formula)\\b"
-      ]
+        "\\bderivation\\s+of\\s+(?:the|this)\\s+(?:word|name|formula)\\b",
+        "\\bkey\\s+derivation\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_nixos",
@@ -21780,8 +22010,11 @@
         "\\bfish\\b",
         "\\bswim\\w*\\s+(?:\\w+\\s+)?upstream\\b",
         "\\b(?:rivers?|water|boats?|salmon)\\W+(?:\\w+\\W+){0,3}upstream\\b",
-        "\\bupstream\\W+(?:\\w+\\W+){0,3}(?:rivers?|dam|village|eggs|bridge)\\b"
-      ]
+        "\\bupstream\\W+(?:\\w+\\W+){0,3}(?:rivers?|dam|village|eggs|bridge)\\b",
+        "\\b(?:fish|bridge|salmon|river|dam)\\W+(?:\\w+\\W+){0,3}upstream\\b",
+        "\\bupstream\\W+(?:\\w+\\W+){0,3}(?:fish|bridge|salmon|river|dam)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_downstream_project",
@@ -21824,8 +22057,11 @@
       "negative_context": [
         "\\briver\\w*\\b",
         "\\b(?:rivers?|water|boats?|floated|swept)\\W+(?:\\w+\\W+){0,3}downstream\\b",
-        "\\bdownstream\\W+(?:\\w+\\W+){0,3}(?:rivers?|dam|village|bridge|factory|town)\\b"
-      ]
+        "\\bdownstream\\W+(?:\\w+\\W+){0,3}(?:rivers?|dam|village|bridge|factory|town)\\b",
+        "\\b(?:mill|river|boat|dam|bridge)\\W+(?:\\w+\\W+){0,3}downstream\\b",
+        "\\bdownstream\\W+(?:\\w+\\W+){0,3}(?:mill|river|boat|dam|bridge)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_maintainer_role",
@@ -21884,7 +22120,8 @@
       ],
       "negative_context": [
         "\\bend\\s+of\\s+life\\s+care\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_patch_set",
@@ -21922,7 +22159,8 @@
       ],
       "negative_context": [
         "\\bmainline\\s+(?:station|train|railway|church)\\w*\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_linux_distribution",
@@ -22100,7 +22338,8 @@
         "\\bDocker\\b",
         "\\bPodman\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_rootless_mode",
@@ -22210,7 +22449,8 @@
         "\\bYAML\\b",
         "\\bVMs?\\b",
         "\\bdeploy\\w*\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_public_cloud",
@@ -22296,7 +22536,8 @@
       "negative_context": [
         "\\b(?:musical|orchestral|jazz|flight|medical|surgical|orchestra)\\s+instrumentation\\b",
         "\\binstrumentation\\s+of\\s+(?:the|this)\\s+(?:song|piece|track|symphony)\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_auto_instrumentation",
@@ -22335,8 +22576,11 @@
       "negative_context": [
         "\\battention\\s+span\\b",
         "\\blife\\s?span\\b",
-        "\\bspan\\s+of\\s+time\\b"
-      ]
+        "\\bspan\\s+of\\s+time\\b",
+        "\\b(?:time|attention|life|short|wing|memory|bridge)\\s+spans?\\b",
+        "\\bspans?\\s+(?:across|multiple|over|several|many|from|of|two|three|both|the)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_otel_collector",
@@ -22377,7 +22621,8 @@
       ],
       "negative_context": [
         "\\bexporters?\\s+of\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_cardinality_values",
@@ -22575,12 +22820,13 @@
         "\\bbanks?\\b",
         "\\bextend\\w*\\b"
       ],
+      "lock_mode": "exact",
       "negative_context": [
         "\\bPCR\\s+tests?\\b",
         "\\bcovid\\b",
         "\\b(?:positive|negative)\\s+PCR\\b"
       ],
-      "lock_mode": "exact"
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_virtual_tpm",
@@ -22701,7 +22947,12 @@
         "\\bmetadata\\b",
         "\\bverif\\w*\\b",
         "\\bSBOMs?\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:painting|museum|art|artworks?)\\W+(?:\\w+\\W+){0,3}provenance\\b",
+        "\\bprovenance\\W+(?:\\w+\\W+){0,3}(?:painting|museum|art|artworks?)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_vex_statement",
@@ -22719,7 +22970,8 @@
         "\\badvisor\\w*\\b",
         "\\bSPDX\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_transparency_log",
@@ -22747,7 +22999,8 @@
         "\\bservices?\\b",
         "\\bsystems?\\b",
         "\\bkeys\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_signing_key",
@@ -22894,8 +23147,11 @@
         "\\bpost\\W?handshake\\b"
       ],
       "negative_context": [
-        "\\bfirm\\s+handshakes?\\b"
-      ]
+        "\\bfirm\\s+handshakes?\\b",
+        "\\b(?:firm|greeting|smile)\\W+(?:\\w+\\W+){0,3}handshakes?\\b",
+        "\\bhandshakes?\\W+(?:\\w+\\W+){0,3}(?:firm|greeting|smile)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_memory_safe",
@@ -22983,7 +23239,8 @@
       "negative_context": [
         "\\bpaper\\b",
         "\\bpage\\s+size\\s+(?:A4|letter)\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_mount_point",
@@ -23061,8 +23318,10 @@
       ],
       "negative_context": [
         "\\bto\\s+interrupt\\b",
-        "\\binterrupt\\s+(?:you|me|him|her|us)\\b"
-      ]
+        "\\binterrupt\\s+(?:you|me|him|her|us)\\b",
+        "\\b(?:to|can|could|will|would|don't|not|let\\s+me|may|I|you|we|just)\\s+interrupt\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_polling_loop",
@@ -23093,8 +23352,11 @@
         "\\bdata\\b"
       ],
       "negative_context": [
-        "\\bpolling\\s+(?:stations?|places?|days?)\\b"
-      ]
+        "\\bpolling\\s+(?:stations?|places?|days?)\\b",
+        "\\bpolling\\s+(?:stations?|numbers?|day|places?|data\\s+from\\s+voters)\\b",
+        "\\b(?:opinion|exit|election)\\s+polling\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_unix_domain_socket",
@@ -23208,7 +23470,8 @@
         "\\bload\\b",
         "\\bdistribution\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_coreboot",
@@ -23303,7 +23566,8 @@
         "\\bconfig\\w*\\b",
         "\\bPython\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_guest_os",
@@ -23374,8 +23638,11 @@
         "\\btool\\b"
       ],
       "negative_context": [
-        "\\b(?:police|military|border|security)\\s+checkpoints?\\b"
-      ]
+        "\\b(?:police|military|border|security)\\s+checkpoints?\\b",
+        "\\b(?:police|border|soldiers?|military|passport)\\W+(?:\\w+\\W+){0,3}checkpoints?\\b",
+        "\\bcheckpoints?\\W+(?:\\w+\\W+){0,3}(?:police|border|soldiers?|military|passport)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_zephyr_rtos",
@@ -23400,7 +23667,8 @@
         "\\bSPDX\\b",
         "\\bgenerates\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_yocto_project",
@@ -23510,7 +23778,8 @@
         "\\bstart-?up\\s+accelerators?\\b",
         "\\bbusiness\\s+accelerators?\\b",
         "\\baccelerator\\s+pedal\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_printed_circuit_board",
@@ -23886,7 +24155,8 @@
         "\\bpipeline\\b",
         "\\bB3\\b",
         "\\bcardinality\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_binary_log",
@@ -23944,7 +24214,12 @@
         "\\bsecond\\b",
         "\\brow\\b",
         "\\benable\\w*\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:museum|statue|gun|ship|watch)\\W+(?:\\w+\\W+){0,3}replicas?\\b",
+        "\\breplicas?\\W+(?:\\w+\\W+){0,3}(?:museum|statue|gun|ship|watch)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_prepared_statement",
@@ -24086,8 +24361,11 @@
         "\\btenant\\s+(?:buildings?|houses?)\\b",
         "\\blandlords?\\b",
         "\\bapartments?\\b",
-        "\\brent\\b"
-      ]
+        "\\brent\\b",
+        "\\b(?:rent|flat|lease|landlord|evict\\w*)\\W+(?:\\w+\\W+){0,3}tenants?\\b",
+        "\\btenants?\\W+(?:\\w+\\W+){0,3}(?:rent|flat|lease|landlord|evict\\w*)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_local_first",
@@ -24174,7 +24452,8 @@
       "negative_context": [
         "\\b(?:white|red|brown)\\s+dwarfs?\\b",
         "\\bdwarf\\s+planets?\\b"
-      ]
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_trampoline_code",
@@ -24199,7 +24478,12 @@
         "\\breturns?\\b",
         "\\bthreads?\\b",
         "\\bpage\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:jump\\w*|kids|children|garden)\\W+(?:\\w+\\W+){0,3}trampolines?\\b",
+        "\\btrampolines?\\W+(?:\\w+\\W+){0,3}(?:jump\\w*|kids|children|garden)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_javascript_engine",
@@ -24418,7 +24702,12 @@
         "\\bcontext\\b",
         "\\bvector\\w*\\b",
         "\\blayout\\b"
-      ]
+      ],
+      "negative_context": [
+        "\\b(?:cheese|meat)\\W+(?:\\w+\\W+){0,3}chunking\\b",
+        "\\bchunking\\W+(?:\\w+\\W+){0,3}(?:cheese|meat)\\b"
+      ],
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_matrix_multiplication",
@@ -24493,10 +24782,11 @@
         "\\bshell\\b",
         "\\bCLI\\b"
       ],
+      "lock_mode": "exact",
       "negative_context": [
         "\\bservo\\s+motors?\\b"
       ],
-      "lock_mode": "exact"
+      "it_talk_is_enough": true
     },
     {
       "term_id": "term_browser_devtools",

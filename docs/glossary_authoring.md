@@ -41,6 +41,7 @@ An entry with the same `term_id` as an earlier pack replaces that entry.
 | `target_aliases` | Translations to replace when the translator loses the term |
 | `negative_context` | Regular expressions around the term that forbid locking (`road closure`) |
 | `required_context` | At least one must match in the same clause (`promise` near `async`) |
+| `it_talk_is_enough` | `true` lifts `required_context` while the talk is about IT: three different terms were heard in the last three minutes. Leave it out for words that keep their everyday meaning there (*promise*, *temperature*) |
 
 | Lock mode | "Closures work" becomes |
 | :--- | :--- |

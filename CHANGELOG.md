@@ -14,11 +14,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The dark panel is only as tall as the text, except while you move the window
+- A definition is shown above the sentence, in a larger font
+- Opening the program twice no longer starts a second copy without hotkeys
 - A sentence ends after 480 ms of silence instead of 320 ms, so a speaker who stops to think is not
   cut into pieces. An existing `config.toml` keeps its old `hangover_ms`
 
 ### Fixed
 
+- The definition of a term no longer slips behind the subtitles after two seconds
 - The window no longer moves by one pixel with every restart
 - Unfinished sentences are no longer translated into Russian instead of Ukrainian
 - A misheard phrase no longer returns in the following lines
@@ -27,7 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.1.0] - 2026-12-22
 
-First working version: tasks T01-T11 of the [task breakdown](docs/spec/TASK_BREAKDOWN.md).
+First working version.
 
 ### Added
 

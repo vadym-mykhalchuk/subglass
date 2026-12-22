@@ -50,7 +50,7 @@ def test_core_pack_content() -> None:
         ),
     ],
 )
-def test_stage_a_of_the_specification(matcher: GlossaryMatcher, text: str, protected: str) -> None:
+def test_terms_become_tokens(matcher: GlossaryMatcher, text: str, protected: str) -> None:
     assert matcher.protect(text, "exact", "nmt_token")[0] == protected
 
 

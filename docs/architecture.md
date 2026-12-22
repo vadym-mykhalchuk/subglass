@@ -51,7 +51,7 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
 
 ## Decisions worth knowing
 
-- **480 ms of silence ends a sentence**, not 320 ms as in the specification. On hesitant speech this
+- **480 ms of silence ends a sentence**, not 320 ms as planned at first. On hesitant speech this
   gave 14 lines instead of 48, for 160 ms of delay.
 - **Only confident lines become context for the next one.** With every line in the prompt one
   misheard phrase kept coming back. With none, Whisper lost an 11-second sentence of a real talk.
@@ -59,12 +59,11 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
   sentences: 19 of 112 collected lines. Suppressing the words costs no measurable time.
 - **No matching of terms by sound.** It recovered *Kubernetes* from "Cuba or Nets", and also found
   *deadlock* in "the talk".
-
 - **opus-mt for English to Ukrainian, NLLB for the rest.** On twelve lines recognised from a real
   conference talk, opus-mt read more naturally and took 115 ms (median) against 659 ms.
 - **Short sentinels inside the opus-mt adapter.** That model damaged 7 of 27 `GLOSS00` tokens and
   none of 27 `GL0` tokens, so the adapter renames them on the way in and out.
 - **No packed matrices in CTranslate2.** `CT2_PACKED_GEMM=0` cut committed memory of Whisper plus
   NLLB from 4.8 GB to 1.5 GB. See `src/subglass/__init__.py`.
-- **Interactive mode takes focus.** It removes `WS_EX_NOACTIVATE`, as section 5.5 of the
-  [specification](spec/TECHNICAL_SPECIFICATION.md) asks, so that tooltips and dragging work.
+- **Interactive mode takes focus.** It removes `WS_EX_NOACTIVATE`, so that tooltips and dragging
+  work.

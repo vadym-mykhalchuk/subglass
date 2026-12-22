@@ -12,7 +12,7 @@ uv run pytest -m "not slow_model"
 
 Tests marked `slow_model` use the real models and skip themselves when these are not downloaded.
 
-- One task, one branch: `feat/T06-glossary-engine`, `fix/hotkey-conflict`.
+- One change, one branch: `feat/glossary-engine`, `fix/hotkey-conflict`.
 - Commit messages follow Conventional Commits: `fix(asr): reset prompt after two rejections`.
 - Never commit API keys, model weights or recordings of other people's talks.
 - **New terms:** see [docs/glossary_authoring.md](docs/glossary_authoring.md).

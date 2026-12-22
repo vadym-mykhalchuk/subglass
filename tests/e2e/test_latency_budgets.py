@@ -1,4 +1,4 @@
-"""The code around the models must stay far below the latency budgets of the specification."""
+"""The code around the models must stay far below the latency budgets."""
 
 import json
 import subprocess

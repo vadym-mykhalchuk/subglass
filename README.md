@@ -7,15 +7,14 @@
 ![Windows 10/11](https://img.shields.io/badge/windows-10%20%7C%2011-0078d6)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-![SubGlass translates a conference talk into Ukrainian. The terms "cache" and "cache hit" stay in English and are highlighted, and pointing at one shows its definition.](docs/media/demo.gif)
+![SubGlass translates a conference talk into Ukrainian while the speaker is talking. The terms "cache" and "cache hit" stay in English and are highlighted, and pointing at one shows its definition.](docs/media/demo.gif)
 
-Recorded in real time, not sped up, on a laptop without an NVIDIA card. The recording is older than live
-translation, so there the text appears only after each phrase.
+Recorded in real time, not sped up, on a laptop without an NVIDIA card.
 
 <details>
-<summary><b>Watch 50 seconds with sound</b></summary>
+<summary><b>Watch 20 seconds with sound</b></summary>
 
-https://github.com/user-attachments/assets/75869f54-6b03-4bb2-b46e-1c3869a6190c
+https://github.com/user-attachments/assets/407e0a64-bac7-4e56-9215-e3f96e5dbb17
 
 </details>
 
@@ -152,6 +151,8 @@ how much padding to cut off.
 
 ## Limits
 
+- Every minute or two Whisper starts to repeat itself on a phrase. SubGlass notices and recognises the
+  phrase again, so that one appears 3 to 5 seconds late.
 - A very strong accent together with loud voices around defeats `small.en`: in a synthetic check only
   3 of 16 terms survived.
 - Names and terms that are not in the glossary can come out wrong. In the talk above, the attack

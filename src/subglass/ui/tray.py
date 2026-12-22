@@ -44,12 +44,14 @@ class SystemTrayController(QObject):
         language_menu = self.menu.addMenu("Subtitle language")
         assert language_menu is not None
         group = QActionGroup(language_menu)
+        self.languages: dict[str, QAction] = {}
         for language in languages:
             action = QAction(language, group)
             action.setCheckable(True)
             action.setChecked(language == config.translation.target_lang)
             action.triggered.connect(lambda _checked, lang=language: on_language(lang))
             language_menu.addAction(action)
+            self.languages[language] = action
         self.menu.addAction("Open settings and logs folder", on_open_folder)
         self.menu.addSeparator()
         self.menu.addAction("Quit", on_quit)

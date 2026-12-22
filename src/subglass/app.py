@@ -9,6 +9,7 @@ import sys
 import threading
 from collections.abc import Callable
 from pathlib import Path
+from types import TracebackType
 
 from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QIcon
@@ -233,6 +234,9 @@ class SubGlassApp:
             pipeline.start()
             self._pipeline = pipeline
             self._set_notice("")
+            chosen = self._config.translation.target_lang
+            if chosen != pipeline.translator.target_lang:  # picked in the tray while loading
+                self._switch_language(chosen)
         except Exception as error:
             self._fail(error)
 
@@ -260,6 +264,8 @@ class SubGlassApp:
             event = self._events.get()
             if event.code in _NOTIFY_CODES:
                 self.tray.notify(event.message)
+            if event.code in ("LANGUAGE_CHANGED", "LANGUAGE_FAILED"):
+                self._settle_language()
         status = self._current_status()
         if status != self._status:
             self._status = status
@@ -302,19 +308,27 @@ class SubGlassApp:
 
     def set_language(self, language: str) -> None:
         self._config.translation.target_lang = language
+        if self._pipeline is not None:
+            threading.Thread(target=self._switch_language, args=(language,), daemon=True).start()
+
+    def _settle_language(self) -> None:
+        """Show and save the language in use. Only the UI thread writes the config file."""
+        language = self._config.translation.target_lang
+        current = self.tray.languages.get(language)
+        if current is not None:
+            current.setChecked(True)
 
         def edit(saved: SubGlassConfig) -> None:
             saved.translation.target_lang = language
 
         _edit_saved_config(edit)
-        if self._pipeline is not None:
-            threading.Thread(target=self._switch_language, args=(language,), daemon=True).start()
 
     def _switch_language(self, language: str) -> None:
         assert self._factory is not None and self._pipeline is not None
         try:
             provider = self._factory.provider(language)
         except Exception as error:  # keep translating to the previous language
+            self._config.translation.target_lang = self._pipeline.translator.target_lang
             LOGGER.exception("language switch failed", extra={"component": "translator"})
             self.report(PipelineHealthEvent("translator", "error", "LANGUAGE_FAILED", str(error)))
             return
@@ -323,6 +337,7 @@ class SubGlassApp:
         if self._config.translation.target_lang == language:  # the user may have switched again
             translator = self._pipeline.translator
             translator.provider, translator.target_lang = provider, language
+            self.report(PipelineHealthEvent("translator", "info", "LANGUAGE_CHANGED", language))
 
     def quit(self) -> None:
         application = QApplication.instance()
@@ -335,6 +350,9 @@ class SubGlassApp:
         if self._pipeline is not None:
             self._pipeline.stop()
         self._hotkeys.unregister_all()
+        application = QApplication.instance()
+        assert application is not None
+        application.removeNativeEventFilter(self._hotkeys)
         self.tray.icon.hide()
         placement = self.window.placement()
 
@@ -349,6 +367,13 @@ def _edit_saved_config(edit: Callable[[SubGlassConfig], None]) -> None:
     saved = load_config()
     edit(saved)
     save_config(saved)
+
+
+def log_unhandled(
+    kind: type[BaseException], error: BaseException, trace: TracebackType | None
+) -> None:
+    """Without a custom hook PyQt aborts the whole process when a slot raises."""
+    LOGGER.error("unhandled error", exc_info=(kind, error, trace), extra={"component": "overlay"})
 
 
 def run(
@@ -373,6 +398,7 @@ def run(
     if offline:
         config.runtime.offline_mode = True
     setup_logging(config)
+    sys.excepthook = log_unhandled
 
     app = SubGlassApp(config, early_events)
     # Python handles Ctrl+C only between bytecodes; the UI timer gives it that chance.

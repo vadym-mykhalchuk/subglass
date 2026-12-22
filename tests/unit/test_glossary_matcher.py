@@ -1,0 +1,173 @@
+import json
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from subglass.config.loader import asset_path
+from subglass.glossary.loader import GlossaryRepository, LocalJsonGlossaryRepository
+from subglass.glossary.matcher import GlossaryMatcher, keep_tags_to_nmt_tokens
+
+CORE = asset_path("assets/glossaries/en_it_core.json")
+
+
+@pytest.fixture(scope="module")
+def matcher() -> GlossaryMatcher:
+    return GlossaryMatcher(LocalJsonGlossaryRepository([CORE]).entries())
+
+
+def locked(matcher: GlossaryMatcher, text: str) -> list[str]:
+    _, matches = matcher.protect(text, "exact", "nmt_token")
+    assert all(text[m.start_char : m.end_char] == m.matched_surface for m in matches)
+    return [m.matched_surface for m in matches]
+
+
+def test_core_pack_content() -> None:
+    entries = LocalJsonGlossaryRepository([CORE]).entries()
+    terms = {e.canonical_term for e in entries.values()}
+    assert len(terms) >= 80
+    assert terms >= {
+        *("closure", "deadlock", "sharding", "mutex", "event loop", "race condition"),
+        *("C++", "C#", ".NET", "Node.js", "CI/CD", "TCP/IP"),
+    }
+    assert all(e.definition_short and e.uk_gloss for e in entries.values())
+
+
+@pytest.mark.parametrize(
+    ("text", "protected"),
+    [
+        (
+            "A closure captures variables from its lexical scope.",
+            "A GLOSS00 captures variables from its lexical scope.",
+        ),
+        (
+            "Two threads entered a deadlock waiting on mutexes.",
+            "Two threads entered a GLOSS00 waiting on GLOSS01.",
+        ),
+        (
+            "Horizontal sharding distributes database writes across nodes.",
+            "Horizontal GLOSS00 distributes database writes across nodes.",
+        ),
+    ],
+)
+def test_stage_a_of_the_specification(matcher: GlossaryMatcher, text: str, protected: str) -> None:
+    assert matcher.protect(text, "exact", "nmt_token")[0] == protected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("C++, C# and .NET, or Node.js?", ["C++", "C#", ".NET", "Node.js"]),
+        ("our CI/CD over TCP/IP.", ["CI/CD", "TCP/IP"]),
+        ("ASP.NET is not .NET", ["ASP.NET", ".NET"]),
+        ("AC++B and digits in C++17", []),
+        ("The event loop hit a race condition", ["event loop", "race condition"]),
+        ("a distributed lock", ["distributed lock"]),
+        ("closures and Deadlocks", ["closures", "Deadlocks"]),
+        ("enclosure, foreclosure", []),
+        ("", []),
+    ],
+)
+def test_token_boundaries(matcher: GlossaryMatcher, text: str, expected: list[str]) -> None:
+    assert locked(matcher, text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "count"),
+    [
+        ("The road closure lasted a week.", 0),
+        ("A lexical closure is a function.", 1),
+        ("We discussed road closure and then lexical closure in JS.", 1),
+        ("After the road, closure of the function matters.", 1),
+        ("I promise you will like it.", 0),
+        ("The promise resolves with JSON.", 2),
+        ("He used Node.js for the promise chain", 2),
+        ("Rust on the old car", 0),
+        ("the Rust compiler", 1),
+        ("Franz Kafka wrote novels, Kafka stores events", 1),
+    ],
+)
+def test_context_rules(matcher: GlossaryMatcher, text: str, count: int) -> None:
+    assert len(locked(matcher, text)) == count
+
+
+def test_second_closure_is_the_locked_one(matcher: GlossaryMatcher) -> None:
+    text = "We discussed road closure and then lexical closure in JS."
+    _, (match,) = matcher.protect(text, "exact", "nmt_token")
+    assert match.start_char == text.rindex("closure")
+
+
+def test_context_does_not_cross_a_clause(matcher: GlossaryMatcher) -> None:
+    assert locked(matcher, "I promise. Async code is hard.") == []
+
+
+def test_xml_style_escapes_the_rest_of_the_text(matcher: GlossaryMatcher) -> None:
+    protected, matches = matcher.protect("if a < b && C++ > C", "exact", "xml_keep")
+    assert protected == 'if a &lt; b &amp;&amp; <keep id="0">C++</keep> &gt; C'
+    assert matches[0].placeholder_token == '<keep id="0">C++</keep>'
+    assert keep_tags_to_nmt_tokens(protected) == "if a < b && GLOSS00 > C"
+
+
+def test_rejected_long_term_still_allows_a_shorter_one(tmp_path: Path) -> None:
+    pack = {
+        "pack_id": "t",
+        "version": "1",
+        "entries": [
+            {
+                "term_id": "long",
+                "canonical_term": "event loop",
+                "category": "x",
+                "required_context": [r"\bjs\b"],
+            },
+            {"term_id": "short", "canonical_term": "loop", "category": "x"},
+        ],
+    }
+    path = tmp_path / "pack.json"
+    path.write_text(json.dumps(pack), encoding="utf-8")
+    matcher = GlossaryMatcher(LocalJsonGlossaryRepository([path]).entries())
+    assert locked(matcher, "an event loop") == ["loop"]
+    assert locked(matcher, "a js event loop") == ["event loop"]
+
+
+def test_packs_merge_and_hot_reload(tmp_path: Path) -> None:
+    def write(definition: str) -> None:
+        entry = {
+            "term_id": "term_closure",
+            "canonical_term": "closure",
+            "category": "x",
+            "definition_short": definition,
+        }
+        content = {"pack_id": "mine", "version": "1", "entries": [entry]}
+        path.write_text(json.dumps(content), encoding="utf-8")
+
+    path = tmp_path / "mine.json"
+    write("first")
+    repository = LocalJsonGlossaryRepository([CORE, path])
+    assert isinstance(repository, GlossaryRepository)
+    before = repository.entries()
+    assert before["term_closure"].definition_short == "first"
+    assert "term_deadlock" in before
+    assert repository.entries() is before
+
+    write("second")
+    stamp = path.stat().st_mtime_ns + 10**9
+    import os
+
+    os.utime(path, ns=(stamp, stamp))
+    assert repository.entries()["term_closure"].definition_short == "second"
+
+    path.write_text("{ half written", encoding="utf-8")
+    os.utime(path, ns=(stamp * 2, stamp * 2))
+    assert repository.entries()["term_closure"].definition_short == "second"
+
+
+def test_bad_regex_in_a_pack_is_reported(tmp_path: Path) -> None:
+    entry = {"term_id": "a", "canonical_term": "a", "category": "x", "negative_context": ["("]}
+    path = tmp_path / "bad.json"
+    path.write_text(json.dumps({"pack_id": "p", "version": "1", "entries": [entry]}))
+    with pytest.raises(ValidationError, match="bad regex"):
+        LocalJsonGlossaryRepository([path])
+
+
+def test_empty_glossary_matches_nothing() -> None:
+    assert GlossaryMatcher({}).protect("closure", "exact", "nmt_token") == ("closure", [])

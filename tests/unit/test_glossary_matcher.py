@@ -135,6 +135,18 @@ def test_context_rules(matcher: GlossaryMatcher, text: str, count: int) -> None:
         "The interpreter translated the president's speech into French.",
         "He tore his ACL during the football game.",
         "The man in the middle of the room is my uncle.",
+        "Santa and his elf packed the presents.",
+        "The fuse blew when I plugged in the kettle.",
+        "We watched a soap opera and bought a bar of soap.",
+        "The level of detail in this painting is amazing.",
+        "I frame the picture on one hot summer day.",
+        "The tower of Babel was never finished.",
+        "He walked in with a lot of swagger.",
+        "My nan makes the best apple pie.",
+        "Our insurance offers a PPO plan.",
+        "The red team won the football match.",
+        "Deflate the air mattress before you pack it.",
+        "The basic block of the house was built in 1950.",
     ],
 )
 def test_everyday_words_are_left_alone(matcher: GlossaryMatcher, text: str) -> None:
@@ -154,6 +166,10 @@ def test_everyday_words_are_left_alone(matcher: GlossaryMatcher, text: str) -> N
         ("store the password with a salt and hash it with bcrypt", ["salt", "bcrypt"]),
         ("Compaction in RocksDB", ["Compaction", "RocksDB"]),
         ("ownership rules in Rust", ["ownership", "Rust"]),
+        ("We fine-tune the LLM with PPO", ["LLM", "PPO"]),
+        ("The ELF header of the binary", ["ELF"]),
+        ("the phi function of a basic block", ["phi function", "basic block"]),
+        ("B+ trees and H.264", ["B+ trees", "H.264"]),
     ],
 )
 def test_same_words_are_terms_in_an_it_talk(
@@ -167,6 +183,15 @@ def test_same_words_are_terms_in_an_it_talk(
     [
         *("HTTP/3", "tight coupling", "imperative programming", "zero-shot", "exploding gradient"),
         *(
+            *(
+                "iptables",
+                "nftables",
+                "WebAuthn",
+                "FIDO2",
+                "self-attention",
+                "logical clock",
+                "GnuPG",
+            ),
             "read amplification",
             "Turing machine",
             "adjacency matrix",

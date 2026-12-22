@@ -65,6 +65,15 @@ def test_terms_become_anchors_and_text_is_escaped() -> None:
     assert "enclosure" in html
 
 
+def test_shortened_plural_abbreviation_is_highlighted() -> None:
+    state = SubtitleState()
+    vms = replace(
+        CLOSURE, term_id="term_vm", canonical_term="virtual machine", matched_surface="VMs"
+    )
+    state.apply(segment("a", text="дві VM", terms=(vms,)), 0)
+    assert '<a href="term_vm"' in utterance_html(state.visible(0)[0])
+
+
 def test_confirmed_words_are_white_and_new_ones_grey() -> None:
     state = SubtitleState()
     versions = ["Кеш вирішує про-", "Кеш вирішує, <проблему>", "Кеш вирішує проблему."]

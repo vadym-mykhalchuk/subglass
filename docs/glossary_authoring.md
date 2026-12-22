@@ -34,7 +34,7 @@ An entry with the same `term_id` as an earlier pack replaces that entry.
 | :--- | :--- |
 | `term_id` | Unique id, also the key for overriding |
 | `canonical_term` | The spelling shown in `exact` mode |
-| `aliases` | Plurals and other spellings of the same term. Subtitles show `canonical_term`, so a related but different term needs its own entry |
+| `aliases` | Plurals and other spellings of the same term. Subtitles show `canonical_term`, so a related but different term needs its own entry. Only an abbreviation of a longer name (*XSS*) stays as it was said |
 | `definition_short` | Explanation in the card that opens when you point at the term in **Move** mode. One or two sentences, up to about 125 characters, so that it can be read while the video goes on |
 | `uk_gloss` | Ukrainian name: the title of the card, and the text in brackets in `bilingual_gloss` mode (Ukrainian subtitles only) |
 | `lock_mode` | Overrides the global mode for this term |

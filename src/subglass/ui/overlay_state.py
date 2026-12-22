@@ -97,7 +97,11 @@ def utterance_html(utterance: RenderedUtterance) -> str:
     terms = {
         surface.lower(): term.term_id
         for term in utterance.locked_terms
-        for surface in (term.canonical_term, term.matched_surface)
+        for surface in (
+            term.canonical_term,
+            term.matched_surface,
+            term.matched_surface.removesuffix("s"),
+        )
     }
     settled = utterance.is_final and not utterance.uncertain
     color = "#ffffff" if settled else "#b8c0cc"

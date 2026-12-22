@@ -6,9 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- 985 new glossary terms, 1,121 in total. Besides the basics of AI, security, networking, Git and Linux, there are
+- 1,818 new glossary terms, 1,954 in total. Besides the basics of AI, security, networking, Git and Linux, there are
   advanced ones: CPU internals, compilers, type systems, database engines, consensus, cryptography, exploits, neural
-  networks and algorithms.
+  networks, algorithms, 3D graphics, compression, video codecs and quantum computing.
+- An abbreviation stays short in the subtitles: *XSS* is no longer spelled out as *cross-site scripting*. The card
+  still shows the full name.
 - Words with an everyday meaning, such as *cookie*, *kernel* or *socket*, count as terms only next to other IT words.
 
 ### Changed

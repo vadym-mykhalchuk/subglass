@@ -35,9 +35,14 @@ def restored_form(match: GlossaryMatch, entry: GlossaryEntry | None, target_lang
         if only_sentence_case and match.canonical_term[0].islower():
             return surface[0].lower() + surface[1:]
         return surface
+    name = match.canonical_term
+    spoken = match.matched_surface.removesuffix("s")
+    # "XSS" stays short in the subtitle; the card shows the full name.
+    if " " not in spoken and sum(map(str.isupper, spoken)) > 1 and len(spoken) + 2 < len(name):
+        name = spoken
     if match.lock_mode == "bilingual_gloss" and entry and entry.uk_gloss and target_lang == "uk":
-        return f"{match.canonical_term} ({entry.uk_gloss})"
-    return match.canonical_term
+        return f"{name} ({entry.uk_gloss})"
+    return name
 
 
 def restore(

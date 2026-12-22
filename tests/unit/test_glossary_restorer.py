@@ -113,6 +113,13 @@ def test_gloss_is_only_used_for_ukrainian() -> None:
     assert run(CLOSURE, "GLOSS00 działa", "bilingual_gloss", lang="pl") == "closure działa"
 
 
+def test_abbreviation_stays_as_it_was_said() -> None:
+    assert run("an XSS bug", "вада GLOSS00") == "вада XSS"
+    assert run("two VMs", "дві GLOSS00", "bilingual_gloss") == "дві VM (віртуальна машина)"
+    assert run("cross-site scripting", "GLOSS00") == "cross-site scripting"
+    assert run("C plus plus", "мова GLOSS00") == "мова C++"
+
+
 def test_sentence_case_is_normalised_but_real_case_is_kept() -> None:
     assert run("Closures work", "GLOSS00 працюють", "preserve_plural_case") == "closures працюють"
     assert run("a DEADLOCK", "це GLOSS00", "preserve_plural_case") == "це DEADLOCK"

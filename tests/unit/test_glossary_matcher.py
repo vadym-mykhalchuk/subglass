@@ -147,6 +147,12 @@ def test_context_rules(matcher: GlossaryMatcher, text: str, count: int) -> None:
         "The red team won the football match.",
         "Deflate the air mattress before you pack it.",
         "The basic block of the house was built in 1950.",
+        "Fish swim upstream to lay their eggs in the river",
+        "The kids jump on the trampoline in the garden",
+        "Every tenant pays the rent on Friday",
+        "We can't risk five people getting hurt",
+        "Taylor Swift played three concerts",
+        "A firm handshake is a good start",
     ],
 )
 def test_everyday_words_are_left_alone(matcher: GlossaryMatcher, text: str) -> None:
@@ -176,6 +182,20 @@ def test_same_words_are_terms_in_an_it_talk(
     matcher: GlossaryMatcher, text: str, expected: list[str]
 ) -> None:
     assert locked(matcher, text) == expected
+
+
+@pytest.mark.parametrize(
+    ("heard", "meant"),
+    [
+        ("We generate S-bombs for every release", "SBOM"),
+        ("The kernel boots on a risk five board", "RISC-V"),
+        ("We start the guest in QMU", "QEMU"),
+        ("The rows are stored in my sequel database", "MySQL"),
+        ("Download the model from hugging phase", "Hugging Face"),
+    ],
+)
+def test_misheard_names_are_recognised(matcher: GlossaryMatcher, heard: str, meant: str) -> None:
+    assert meant in [m.canonical_term for m in matcher.protect(heard, "exact", "nmt_token")[1]]
 
 
 @pytest.mark.parametrize(

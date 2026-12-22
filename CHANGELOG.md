@@ -6,9 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- 1,818 new glossary terms, 1,954 in total. Besides the basics of AI, security, networking, Git and Linux, there are
+- 2,079 new glossary terms, 2,215 in total. Besides the basics of AI, security, networking, Git and Linux, there are
   advanced ones: CPU internals, compilers, type systems, database engines, consensus, cryptography, exploits, neural
   networks, algorithms, 3D graphics, compression, video codecs and quantum computing.
+- Names that speech recognition often mishears are found too: *S-bomb* is SBOM, *risk five* is RISC-V. The spellings come
+  from the captions of 784 public talks.
 - An abbreviation stays short in the subtitles: *XSS* is no longer spelled out as *cross-site scripting*. The card
   still shows the full name.
 - Words with an everyday meaning, such as *cookie*, *kernel* or *socket*, count as terms only next to other IT words.
@@ -29,6 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   were in English.
 - The control panel no longer needs scrolling while models download.
 - The tray hint changes its language together with the interface.
+- A term whose placeholder the translation model damaged showed up as a scrap like *GL1D*. The term is put back.
 
 ## [0.2.1] - 2026-12-22
 

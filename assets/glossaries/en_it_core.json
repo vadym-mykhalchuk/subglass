@@ -1,6 +1,6 @@
 {
   "pack_id": "en_it_core",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "entries": [
     {
       "term_id": "term_closure",
@@ -149,7 +149,10 @@
       "canonical_term": "bytecode",
       "category": "programming",
       "definition_short": "Компактні інструкції, на які компілюють вихідний код. Їх виконує віртуальна машина, а не безпосередньо процесор.",
-      "uk_gloss": "байт-код"
+      "uk_gloss": "байт-код",
+      "aliases": [
+        "byte code"
+      ]
     },
     {
       "term_id": "term_type_inference",
@@ -162,7 +165,11 @@
       "term_id": "term_coroutine",
       "canonical_term": "coroutine",
       "aliases": [
-        "coroutines"
+        "coroutines",
+        "co-routine",
+        "co-routines",
+        "co routine",
+        "co routines"
       ],
       "category": "programming",
       "definition_short": "Функція, яку можна призупинити, а згодом продовжити з того самого місця зі збереженим станом.",
@@ -172,7 +179,9 @@
       "term_id": "term_goroutine",
       "canonical_term": "goroutine",
       "aliases": [
-        "goroutines"
+        "goroutines",
+        "go routine",
+        "go routines"
       ],
       "category": "programming",
       "definition_short": "Функція, що виконується одночасно з іншими в програмі на Go. Значно легша за потік операційної системи.",
@@ -401,7 +410,9 @@
       "term_id": "term_spinlock",
       "canonical_term": "spinlock",
       "aliases": [
-        "spinlocks"
+        "spinlocks",
+        "spin lock",
+        "spin locks"
       ],
       "category": "concurrency",
       "definition_short": "Блокування, за якого потік не засинає, а в циклі перевіряє, чи звільнився ресурс. Вигідне для дуже коротких очікувань.",
@@ -484,7 +495,10 @@
       "term_id": "term_postgresql",
       "canonical_term": "PostgreSQL",
       "aliases": [
-        "Postgres"
+        "Postgres",
+        "post gres",
+        "Postgress",
+        "Postgre"
       ],
       "category": "databases",
       "definition_short": "Об'єктно-реляційна система керування базами даних з відкритим кодом, відома розширюваністю та підтримкою стандарту SQL.",
@@ -497,7 +511,15 @@
       "category": "databases",
       "definition_short": "Реляційна система керування базами даних з відкритим кодом, поширена у вебзастосунках.",
       "uk_gloss": "MySQL",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "my SQL",
+        "my sequel"
+      ],
+      "negative_context": [
+        "\\bmy\\s+sequel\\s+(?:to|will|is|was)\\b",
+        "\\bmy\\s+SQL\\s+(?:quer\\w+|statements?|code|skills?|editor|files?|knowledge)\\b"
+      ]
     },
     {
       "term_id": "term_mongodb",
@@ -729,7 +751,9 @@
       "term_id": "term_microservice",
       "canonical_term": "microservice",
       "aliases": [
-        "microservices"
+        "microservices",
+        "micro service",
+        "micro services"
       ],
       "category": "distributed_systems",
       "definition_short": "Невеликий самостійний сервіс з однією зоною відповідальності, який розробляють і розгортають окремо від інших.",
@@ -826,7 +850,9 @@
       "term_id": "term_webhook",
       "canonical_term": "webhook",
       "aliases": [
-        "webhooks"
+        "webhooks",
+        "web hook",
+        "web hooks"
       ],
       "category": "networking",
       "definition_short": "HTTP-запит, який сервіс автоматично надсилає на вказану адресу, коли стається певна подія.",
@@ -1113,7 +1139,27 @@
         "\\bmemory\\b",
         "\\bcode\\b",
         "\\bownership\\b",
-        "\\bborrow\\s+checker\\b"
+        "\\bborrow\\s+checker\\b",
+        "\\bapplications?\\b",
+        "\\blibrar(?:y|ies)\\b",
+        "\\bToki?yo\\b",
+        "\\basync\\b",
+        "\\bunsafe\\b",
+        "\\bsafe(?:ty)?\\b",
+        "\\bC\\b",
+        "\\bJava\\b",
+        "\\bGo\\b",
+        "\\bPython\\b",
+        "\\bkernel\\b",
+        "\\bdevelopers?\\b",
+        "\\bfunctions?\\b",
+        "\\btoolchain\\b",
+        "\\bbindings?\\b",
+        "\\bAPIs?\\b",
+        "\\bZig\\b",
+        "\\bdatabases?\\b",
+        "\\bimplement\\w*\\b",
+        "\\btypes?\\b"
       ],
       "lock_mode": "exact"
     },
@@ -1835,7 +1881,8 @@
       "term_id": "term_hugging_face",
       "canonical_term": "Hugging Face",
       "aliases": [
-        "HuggingFace"
+        "HuggingFace",
+        "hugging phase"
       ],
       "category": "ai",
       "definition_short": "Платформа, де публікують і завантажують відкриті моделі ШІ та набори даних, а також бібліотеки для них.",
@@ -3350,7 +3397,8 @@
       "canonical_term": "Protobuf",
       "aliases": [
         "Protobufs",
-        "Protocol Buffers"
+        "Protocol Buffers",
+        "Protobuff"
       ],
       "category": "networking",
       "definition_short": "Формат серіалізації від Google: компактні двійкові дані за описаною наперед схемою. Використовується в gRPC.",
@@ -3543,7 +3591,10 @@
         "\\bkubernetes\\b",
         "\\bquer\\w*\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "Prometius"
+      ]
     },
     {
       "term_id": "term_grafana",
@@ -3559,7 +3610,14 @@
       "category": "devops",
       "definition_short": "Вебсервер, який часто використовують також як зворотний проксі, балансувальник навантаження й кеш.",
       "uk_gloss": "Nginx",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "NGNX",
+        "engine X"
+      ],
+      "negative_context": [
+        "\\b(?:search|game|jet|rocket)\\s+engine\\s+x\\b"
+      ]
     },
     {
       "term_id": "term_infrastructure_as_code",
@@ -3833,7 +3891,9 @@
       "term_id": "term_hotfix",
       "canonical_term": "hotfix",
       "aliases": [
-        "hotfixes"
+        "hotfixes",
+        "hot fix",
+        "hot fixes"
       ],
       "category": "version_control",
       "definition_short": "Швидке виправлення критичної помилки в робочій системі поза звичайним графіком випусків.",
@@ -3843,7 +3903,9 @@
       "term_id": "term_monorepo",
       "canonical_term": "monorepo",
       "aliases": [
-        "monorepos"
+        "monorepos",
+        "mono repo",
+        "mono repos"
       ],
       "category": "version_control",
       "definition_short": "Один репозиторій для коду багатьох проєктів або сервісів, замість окремого для кожного.",
@@ -4057,12 +4119,24 @@
       "term_id": "term_risc_v",
       "canonical_term": "RISC-V",
       "aliases": [
-        "RISC V"
+        "RISC V",
+        "RIS5",
+        "RIS-5",
+        "risk five",
+        "risk-five",
+        "RISC five",
+        "risk 5",
+        "risk-5"
       ],
       "category": "hardware",
       "definition_short": "Відкрита архітектура команд процесора, яку кожен може використовувати без ліцензійних платежів.",
       "uk_gloss": "RISC-V",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\b(?:to|not|can't|cannot|won't|don't|would|will|at)\\s+risk[\\s-](?:five|5)\\b",
+        "\\brisk[\\s-](?:five|5)\\s+(?:percent|dollars|euros|million|thousand|people|years|lives|times|days)\\b",
+        "\\brisk[\\s-]5\\s*%"
+      ]
     },
     {
       "term_id": "term_iot",
@@ -4540,9 +4614,18 @@
         "\\bobjective-c\\b",
         "\\bmacOS\\b",
         "\\bprogramming\\b",
-        "\\bkotlin\\b"
+        "\\bkotlin\\b",
+        "\\bcompilers?\\b",
+        "\\bembedded\\b",
+        "\\bpackages?\\b",
+        "\\bcode\\b",
+        "\\bRust\\b",
+        "\\bconcurrency\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\bTaylor\\s+Swift\\b"
+      ]
     },
     {
       "term_id": "term_haskell",
@@ -4663,7 +4746,9 @@
       "canonical_term": "Jupyter",
       "aliases": [
         "Jupyter notebook",
-        "Jupyter notebooks"
+        "Jupyter notebooks",
+        "Jupiter notebook",
+        "Jupiter notebooks"
       ],
       "category": "frameworks",
       "definition_short": "Інтерактивні документи, де код, його результати, графіки й пояснення стоять поруч.",
@@ -5798,11 +5883,24 @@
       "term_id": "term_intermediate_representation",
       "canonical_term": "intermediate representation",
       "aliases": [
-        "intermediate representations"
+        "intermediate representations",
+        "IR"
       ],
       "category": "compilers",
       "definition_short": "Форма коду між вихідною мовою та машинними командами, зручна для аналізу й оптимізації.",
-      "uk_gloss": "проміжне подання"
+      "uk_gloss": "проміжне подання",
+      "required_context": [
+        "\\brepresentations?\\b",
+        "\\bLLVM\\b",
+        "\\bcompil\\w*\\b",
+        "\\boptimi\\w*\\b",
+        "\\bpass\\w*\\b",
+        "\\blower\\w*\\b",
+        "\\bClang\\b",
+        "\\bMLIR\\b",
+        "\\bfrontend\\b",
+        "\\bbackend\\b"
+      ]
     },
     {
       "term_id": "term_llvm",
@@ -6431,7 +6529,8 @@
       "term_id": "term_microarchitecture",
       "canonical_term": "microarchitecture",
       "aliases": [
-        "microarchitectures"
+        "microarchitectures",
+        "micro architecture"
       ],
       "category": "hardware",
       "definition_short": "Внутрішня будова процесора: конвеєр, кеші, блоки обчислень. Той самий набір команд можна втілити по-різному.",
@@ -6795,11 +6894,35 @@
       "aliases": [
         "system on chip",
         "system-on-a-chip",
-        "system-on-chip"
+        "system-on-chip",
+        "SoC",
+        "SoCs"
       ],
       "category": "hardware",
       "definition_short": "Процесор, графіка, контролери та інші вузли в одній мікросхемі, як у смартфонах.",
-      "uk_gloss": "система на кристалі"
+      "uk_gloss": "система на кристалі",
+      "required_context": [
+        "\\bchips?\\b",
+        "\\bCPUs?\\b",
+        "\\bcores?\\b",
+        "\\bboards?\\b",
+        "\\bARM\\w*\\b",
+        "\\bRISC\\W?V\\b",
+        "\\bvendors?\\b",
+        "\\bGPUs?\\b",
+        "\\bsilicon\\b",
+        "\\bhardware\\b",
+        "\\bkernels?\\b",
+        "\\bLinux\\b",
+        "\\bdevices?\\b",
+        "\\bdrivers?\\b",
+        "\\bembedded\\b",
+        "\\bmemory\\b",
+        "\\bsupport\\w*\\b"
+      ],
+      "negative_context": [
+        "\\bSOC\\s+(?:2|analysts?|teams?|reports?|compliance)\\b"
+      ]
     },
     {
       "term_id": "term_endianness",
@@ -6916,7 +7039,11 @@
       "canonical_term": "cgroups",
       "aliases": [
         "cgroup",
-        "control groups"
+        "control groups",
+        "C group",
+        "C groups",
+        "C-group",
+        "C-groups"
       ],
       "category": "operating_systems",
       "definition_short": "Механізм ядра Linux, що обмежує пам'ять, процесор і диск для групи процесів. Одна з основ контейнерів.",
@@ -6926,7 +7053,9 @@
       "term_id": "term_namespace",
       "canonical_term": "namespace",
       "aliases": [
-        "namespaces"
+        "namespaces",
+        "name space",
+        "name spaces"
       ],
       "category": "operating_systems",
       "definition_short": "Область, у якій імена не перетинаються з іншими. У Linux і Kubernetes ще й розділяє ресурси.",
@@ -6936,7 +7065,10 @@
       "term_id": "term_ebpf",
       "canonical_term": "eBPF",
       "aliases": [
-        "BPF"
+        "BPF",
+        "EPPF",
+        "EVPF",
+        "EDPF"
       ],
       "category": "operating_systems",
       "definition_short": "Технологія, що дає змогу безпечно запускати невеликі програми в ядрі Linux без зміни його коду.",
@@ -7014,7 +7146,9 @@
       "term_id": "term_inode",
       "canonical_term": "inode",
       "aliases": [
-        "inodes"
+        "inodes",
+        "i-node",
+        "i-nodes"
       ],
       "category": "operating_systems",
       "definition_short": "Запис файлової системи з розміром, правами й розташуванням файлу, але без його імені.",
@@ -7047,7 +7181,8 @@
       "aliases": [
         "microkernels",
         "micro-kernel",
-        "micro kernel"
+        "micro kernel",
+        "micro kernels"
       ],
       "category": "operating_systems",
       "definition_short": "Ядро, де лишилося тільки найнеобхідніше, а драйвери й файлові системи працюють як звичайні процеси.",
@@ -7088,7 +7223,8 @@
       "canonical_term": "user space",
       "aliases": [
         "userspace",
-        "userland"
+        "userland",
+        "user land"
       ],
       "category": "operating_systems",
       "definition_short": "Область, де працюють звичайні програми без прямого доступу до обладнання та пам'яті ядра.",
@@ -7179,7 +7315,10 @@
       "category": "operating_systems",
       "definition_short": "Стандарт спільного інтерфейсу Unix-подібних систем, завдяки якому програми легше переносити між ними.",
       "uk_gloss": "POSIX",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "posics"
+      ]
     },
     {
       "term_id": "term_device_driver",
@@ -7298,7 +7437,9 @@
       "term_id": "term_memtable",
       "canonical_term": "memtable",
       "aliases": [
-        "memtables"
+        "memtables",
+        "mem table",
+        "mem tables"
       ],
       "category": "databases",
       "definition_short": "Упорядкована таблиця в оперативній пам'яті, куди LSM-база спершу записує зміни.",
@@ -7351,7 +7492,9 @@
       "term_id": "term_query_plan",
       "canonical_term": "query plan",
       "aliases": [
-        "query plans"
+        "query plans",
+        "execution plan",
+        "execution plans"
       ],
       "category": "databases",
       "definition_short": "Послідовність кроків, якими база виконає запит. Показує, зокрема, чи використано індекс.",
@@ -7538,7 +7681,8 @@
         "column store",
         "column stores",
         "columnar database",
-        "columnar databases"
+        "columnar databases",
+        "columnar format"
       ],
       "category": "databases",
       "definition_short": "Зберігання даних за стовпцями, а не рядками. Пришвидшує аналітику й добре стискається.",
@@ -8192,7 +8336,8 @@
       "term_id": "term_http2",
       "canonical_term": "HTTP/2",
       "aliases": [
-        "HTTP 2"
+        "HTTP 2",
+        "HTTP2"
       ],
       "category": "networking",
       "definition_short": "Версія HTTP, що передає багато запитів одночасно одним з'єднанням TCP і стискає заголовки.",
@@ -8499,7 +8644,10 @@
       "category": "networking",
       "definition_short": "Програма, що перехоплює мережеві пакети й показує їхній вміст за протоколами.",
       "uk_gloss": "Wireshark",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "wire shark"
+      ]
     },
     {
       "term_id": "term_symmetric_encryption",
@@ -8763,7 +8911,8 @@
       "aliases": [
         "post quantum cryptography",
         "quantum-resistant cryptography",
-        "quantum resistant cryptography"
+        "quantum resistant cryptography",
+        "PQC"
       ],
       "category": "security",
       "definition_short": "Алгоритми, які мають витримати атаку навіть із потужним квантовим комп'ютером.",
@@ -9196,7 +9345,8 @@
       "term_id": "term_openid_connect",
       "canonical_term": "OpenID Connect",
       "aliases": [
-        "OIDC"
+        "OIDC",
+        "open ID connect"
       ],
       "category": "security",
       "definition_short": "Надбудова над OAuth 2.0, що повідомляє застосунку, хто саме увійшов.",
@@ -10798,7 +10948,9 @@
         "key value store",
         "key value stores",
         "key-value database",
-        "key value database"
+        "key value database",
+        "key-value storage",
+        "key value storage"
       ],
       "category": "databases",
       "definition_short": "Проста база, що дістає значення за ключем, як словник. Приклади: Redis, etcd.",
@@ -10889,7 +11041,10 @@
       "category": "databases",
       "definition_short": "Стовпцева база даних з відкритим кодом для дуже швидкої аналітики великих таблиць.",
       "uk_gloss": "ClickHouse",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "click house"
+      ]
     },
     {
       "term_id": "term_sidecar",
@@ -10932,7 +11087,12 @@
       "category": "devops",
       "definition_short": "Командна програма, через яку керують кластером Kubernetes.",
       "uk_gloss": "kubectl",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "cube CTL",
+        "kube CTL",
+        "kube control"
+      ]
     },
     {
       "term_id": "term_kubernetes_ingress",
@@ -11205,7 +11365,8 @@
       "term_id": "term_opentelemetry",
       "canonical_term": "OpenTelemetry",
       "aliases": [
-        "OTel"
+        "OTel",
+        "open telemetry"
       ],
       "category": "devops",
       "definition_short": "Відкритий стандарт і бібліотеки для збору метрик, журналів і трасувань із програм.",
@@ -11254,7 +11415,15 @@
       "canonical_term": "SBOM",
       "aliases": [
         "SBOMs",
-        "software bill of materials"
+        "software bill of materials",
+        "S-bom",
+        "S-boms",
+        "S bom",
+        "S boms",
+        "S-bomb",
+        "S-bombs",
+        "S bomb",
+        "S bombs"
       ],
       "category": "devops",
       "definition_short": "Список усіх бібліотек і версій у програмі, щоб швидко знайти, де є вразлива.",
@@ -11267,7 +11436,11 @@
       "category": "devops",
       "definition_short": "Система, що запускає служби Linux під час завантаження та керує ними далі.",
       "uk_gloss": "systemd",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "system D",
+        "system-D"
+      ]
     },
     {
       "term_id": "term_paravirtualization",
@@ -11436,7 +11609,9 @@
       "aliases": [
         "submodules",
         "git submodule",
-        "git submodules"
+        "git submodules",
+        "sub module",
+        "sub modules"
       ],
       "category": "version_control",
       "definition_short": "Репозиторій Git, вкладений в інший і закріплений на певному коміті.",
@@ -11712,7 +11887,10 @@
       "category": "hardware",
       "definition_short": "Сучасна вбудована програма, що готує обладнання й запускає систему. Замінила BIOS.",
       "uk_gloss": "UEFI",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "UFI"
+      ]
     },
     {
       "term_id": "term_nvme",
@@ -11768,7 +11946,9 @@
       "term_id": "term_microcontroller",
       "canonical_term": "microcontroller",
       "aliases": [
-        "microcontrollers"
+        "microcontrollers",
+        "micro controller",
+        "micro controllers"
       ],
       "category": "hardware",
       "definition_short": "Маленький комп'ютер в одній мікросхемі з процесором, пам'яттю та виводами для керування пристроями.",
@@ -11788,7 +11968,11 @@
       "category": "hardware",
       "definition_short": "Стандартний роз'єм і протокол для налагодження та перевірки мікросхем просто на платі.",
       "uk_gloss": "JTAG",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "J tag",
+        "J-tag"
+      ]
     },
     {
       "term_id": "term_moores_law",
@@ -11942,7 +12126,8 @@
       "term_id": "term_http3",
       "canonical_term": "HTTP/3",
       "aliases": [
-        "HTTP 3"
+        "HTTP 3",
+        "HTTP3"
       ],
       "category": "networking",
       "definition_short": "Версія HTTP поверх QUIC, а не TCP. Загублений пакет затримує лише свій потік даних.",
@@ -12573,7 +12758,10 @@
       "category": "frontend",
       "definition_short": "Наступник WebGL: дає сторінці не лише малювати, а й рахувати на відеокарті, зокрема для ШІ.",
       "uk_gloss": "WebGPU",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "web GPU"
+      ]
     },
     {
       "term_id": "term_ray_tracing",
@@ -13047,7 +13235,10 @@
       "category": "graphics",
       "definition_short": "Відкритий стандарт для обчислень на відеокартах, процесорах та інших прискорювачах.",
       "uk_gloss": "OpenCL",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "open CL"
+      ]
     },
     {
       "term_id": "term_unreal_engine",
@@ -13577,7 +13768,10 @@
       "canonical_term": "quantum key distribution",
       "category": "quantum",
       "definition_short": "Обмін ключем через квантові частинки: спроба підслухати змінює їх і стає помітною.",
-      "uk_gloss": "квантовий розподіл ключів"
+      "uk_gloss": "квантовий розподіл ключів",
+      "aliases": [
+        "QKD"
+      ]
     },
     {
       "term_id": "term_surface_code",
@@ -14142,7 +14336,9 @@
       "term_id": "term_abstract_class",
       "canonical_term": "abstract class",
       "aliases": [
-        "abstract classes"
+        "abstract classes",
+        "abstract base class",
+        "abstract base classes"
       ],
       "category": "programming",
       "definition_short": "Клас, від якого не можна створити об'єкт. Він задає спільну основу для підкласів.",
@@ -14569,7 +14765,10 @@
       "category": "security",
       "definition_short": "Дуже швидка сучасна криптографічна хеш-функція, що ділить роботу між ядрами.",
       "uk_gloss": "BLAKE3",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "Blake 3"
+      ]
     },
     {
       "term_id": "term_chacha20",
@@ -14615,7 +14814,8 @@
       "term_id": "term_ciphertext",
       "canonical_term": "ciphertext",
       "aliases": [
-        "ciphertexts"
+        "ciphertexts",
+        "cipher text"
       ],
       "category": "security",
       "definition_short": "Зашифровані дані, які без ключа виглядають як випадковий набір байтів.",
@@ -14908,7 +15108,10 @@
       "category": "security",
       "definition_short": "Сучасний VPN-протокол із дуже малим обсягом коду, швидкий і простий у налаштуванні.",
       "uk_gloss": "WireGuard",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "wire guard"
+      ]
     },
     {
       "term_id": "term_kerberos",
@@ -14916,7 +15119,10 @@
       "category": "security",
       "definition_short": "Протокол входу в корпоративних мережах: замість пароля службам показують тимчасовий квиток.",
       "uk_gloss": "Kerberos",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "Kerberus"
+      ]
     },
     {
       "term_id": "term_ldap",
@@ -15300,7 +15506,11 @@
       "category": "security",
       "definition_short": "Підписує відповіді DNS, щоб їх не можна було непомітно підробити.",
       "uk_gloss": "DNSSEC",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "DNS sec",
+        "DNS-SEC"
+      ]
     },
     {
       "term_id": "term_arp_spoofing",
@@ -15726,7 +15936,10 @@
       "category": "networking",
       "definition_short": "Засоби Linux для правил, які пропускають, блокують або змінюють мережеві пакети.",
       "uk_gloss": "iptables",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "IP tables"
+      ]
     },
     {
       "term_id": "term_netfilter",
@@ -15865,7 +16078,11 @@
       "aliases": [
         "authoritative name servers",
         "authoritative nameserver",
-        "authoritative nameservers"
+        "authoritative nameservers",
+        "authoritative server",
+        "authoritative servers",
+        "authoritative DNS server",
+        "authoritative DNS servers"
       ],
       "category": "networking",
       "definition_short": "Сервер, який зберігає справжні записи домену й дає про нього остаточну відповідь.",
@@ -16376,7 +16593,10 @@
         "\\bsanitizers?\\b",
         "\\btidy\\b"
       ],
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "clank"
+      ]
     },
     {
       "term_id": "term_mlir",
@@ -16482,7 +16702,11 @@
       "category": "compilers",
       "definition_short": "Основна реалізація мови Python, написана на C.",
       "uk_gloss": "CPython",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "C Python",
+        "C-Python"
+      ]
     },
     {
       "term_id": "term_pypy",
@@ -16975,11 +17199,21 @@
       "term_id": "term_high_level_synthesis",
       "canonical_term": "high-level synthesis",
       "aliases": [
-        "high level synthesis"
+        "high level synthesis",
+        "HLS"
       ],
       "category": "hardware",
       "definition_short": "Перетворює код, схожий на C, на схему для FPGA або мікросхеми.",
-      "uk_gloss": "високорівневий синтез"
+      "uk_gloss": "високорівневий синтез",
+      "required_context": [
+        "\\bsynthesis\\b",
+        "\\bFPGAs?\\b",
+        "\\bhardware\\b",
+        "\\bRTL\\b",
+        "\\bVerilog\\b",
+        "\\bchips?\\b",
+        "\\bdesigns?\\b"
+      ]
     },
     {
       "term_id": "term_place_and_route",
@@ -17096,11 +17330,26 @@
       "term_id": "term_watchdog_timer",
       "canonical_term": "watchdog timer",
       "aliases": [
-        "watchdog timers"
+        "watchdog timers",
+        "watchdog",
+        "watchdogs"
       ],
       "category": "hardware",
       "definition_short": "Перезапускає пристрій, якщо програма зависла й перестала вчасно подавати сигнал.",
-      "uk_gloss": "сторожовий таймер"
+      "uk_gloss": "сторожовий таймер",
+      "required_context": [
+        "\\btimers?\\b",
+        "\\bhardware\\b",
+        "\\breset\\w*\\b",
+        "\\breboot\\w*\\b",
+        "\\bkernels?\\b",
+        "\\bdevices?\\b",
+        "\\bdrivers?\\b",
+        "\\bsystemd\\b",
+        "\\btimeouts?\\b",
+        "\\bservices?\\b",
+        "\\bhang\\w*\\b"
+      ]
     },
     {
       "term_id": "term_bit_banging",
@@ -17129,7 +17378,9 @@
       "aliases": [
         "analog-to-digital converters",
         "analog to digital converter",
-        "analog to digital converters"
+        "analog to digital converters",
+        "ADC",
+        "ADCs"
       ],
       "category": "hardware",
       "definition_short": "Вимірює напругу й перетворює її на число, зрозуміле процесору.",
@@ -17355,7 +17606,8 @@
       "term_id": "term_arm64",
       "canonical_term": "ARM64",
       "aliases": [
-        "AArch64"
+        "AArch64",
+        "ARM 64"
       ],
       "category": "hardware",
       "definition_short": "64-розрядна архітектура ARM: телефони, Apple Silicon, Raspberry Pi та частина серверів.",
@@ -17534,7 +17786,8 @@
       "canonical_term": "OverlayFS",
       "aliases": [
         "overlay file system",
-        "overlay filesystem"
+        "overlay filesystem",
+        "overlay FS"
       ],
       "category": "operating_systems",
       "definition_short": "Накладає одну теку поверх іншої, тож зміни не чіпають основи. Так влаштовані шари Docker.",
@@ -17571,7 +17824,8 @@
       "term_id": "term_direct_io",
       "canonical_term": "direct I/O",
       "aliases": [
-        "O_DIRECT"
+        "O_DIRECT",
+        "direct IO"
       ],
       "category": "operating_systems",
       "definition_short": "Програма читає й пише диск, оминаючи кеш операційної системи.",
@@ -17599,7 +17853,11 @@
       "category": "operating_systems",
       "definition_short": "Показує всі системні виклики програми. Зручно з'ясувати, на чому вона спіткнулася.",
       "uk_gloss": "strace",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "S trace",
+        "S-trace"
+      ]
     },
     {
       "term_id": "term_ptrace",
@@ -17607,7 +17865,11 @@
       "category": "operating_systems",
       "definition_short": "Системний виклик, яким налагоджувач керує іншою програмою й читає її пам'ять.",
       "uk_gloss": "ptrace",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "P trace",
+        "P-trace"
+      ]
     },
     {
       "term_id": "term_gdb_debugger",
@@ -17671,7 +17933,11 @@
       "term_id": "term_kprobes",
       "canonical_term": "kprobe",
       "aliases": [
-        "kprobes"
+        "kprobes",
+        "K probe",
+        "K probes",
+        "K-probe",
+        "K-probes"
       ],
       "category": "operating_systems",
       "definition_short": "Точка спостереження, яку можна поставити майже на будь-яку функцію працюючого ядра Linux.",
@@ -17723,7 +17989,10 @@
       "category": "operating_systems",
       "definition_short": "Емулює інший процесор або комп'ютер. У парі з KVM запускає швидкі віртуальні машини.",
       "uk_gloss": "QEMU",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "QMU"
+      ]
     },
     {
       "term_id": "term_xen_hypervisor",
@@ -17763,7 +18032,11 @@
       "category": "operating_systems",
       "definition_short": "Стандарт швидких віртуальних дисків і мережевих плат для віртуальних машин.",
       "uk_gloss": "VirtIO",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "Vortio",
+        "Vertio"
+      ]
     },
     {
       "term_id": "term_containerd",
@@ -17771,13 +18044,18 @@
       "category": "operating_systems",
       "definition_short": "Служба, що завантажує образи й запускає контейнери. На ній працюють Docker і Kubernetes.",
       "uk_gloss": "containerd",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "container D"
+      ]
     },
     {
       "term_id": "term_micro_vm",
       "canonical_term": "microVM",
       "aliases": [
-        "microVMs"
+        "microVMs",
+        "micro VM",
+        "micro VMs"
       ],
       "category": "operating_systems",
       "definition_short": "Дуже легка віртуальна машина, що стартує за частки секунди. На них працює AWS Lambda.",
@@ -17990,7 +18268,10 @@
       "category": "concurrency",
       "definition_short": "Підказки компілятору C, C++ чи Fortran, які цикли виконувати кількома потоками.",
       "uk_gloss": "OpenMP",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "open MP"
+      ]
     },
     {
       "term_id": "term_message_passing_interface",
@@ -18765,7 +19046,9 @@
       "term_id": "term_configmap",
       "canonical_term": "ConfigMap",
       "aliases": [
-        "ConfigMaps"
+        "ConfigMaps",
+        "config map",
+        "config maps"
       ],
       "category": "devops",
       "definition_short": "Об'єкт Kubernetes із налаштуваннями застосунку, відокремленими від образу.",
@@ -18873,7 +19156,10 @@
       "category": "devops",
       "definition_short": "Хмарний сервіс, що збирає метрики, журнали й трасування роботи застосунків.",
       "uk_gloss": "Datadog",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "data dog"
+      ]
     },
     {
       "term_id": "term_bazel",
@@ -18889,7 +19175,11 @@
       "category": "devops",
       "definition_short": "Описує збірку програм на C і C++ та створює файли для різних компіляторів.",
       "uk_gloss": "CMake",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "C make",
+        "C-make"
+      ]
     },
     {
       "term_id": "term_makefile",
@@ -18916,7 +19206,11 @@
       "category": "devops",
       "definition_short": "Засіб для контейнерів, схожий на Docker, але без постійної служби й прав адміністратора.",
       "uk_gloss": "Podman",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "Pondman",
+        "Potman"
+      ]
     },
     {
       "term_id": "term_cloudflare",
@@ -18924,7 +19218,10 @@
       "category": "devops",
       "definition_short": "Мережа, що прискорює сайти, захищає їх від атак і запускає код поруч із користувачем.",
       "uk_gloss": "Cloudflare",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "cloud flare"
+      ]
     },
     {
       "term_id": "term_firebase",
@@ -20680,7 +20977,10 @@
       "category": "networking",
       "definition_short": "Сучасна заміна iptables у Linux: єдиний засіб для правил фільтрації пакетів.",
       "uk_gloss": "nftables",
-      "lock_mode": "exact"
+      "lock_mode": "exact",
+      "aliases": [
+        "NF tables"
+      ]
     },
     {
       "term_id": "term_swagger_tool",
@@ -20802,6 +21102,3548 @@
         "\\bplots?\\b"
       ],
       "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_standard_library",
+      "canonical_term": "standard library",
+      "aliases": [
+        "standard libraries"
+      ],
+      "category": "programming",
+      "definition_short": "Набір готових функцій, який постачають разом із мовою програмування.",
+      "uk_gloss": "стандартна бібліотека"
+    },
+    {
+      "term_id": "term_data_structure",
+      "canonical_term": "data structure",
+      "aliases": [
+        "data structures"
+      ],
+      "category": "programming",
+      "definition_short": "Спосіб розкласти дані в пам'яті так, щоб потрібні дії з ними були швидкими.",
+      "uk_gloss": "структура даних"
+    },
+    {
+      "term_id": "term_hash_table",
+      "canonical_term": "hash table",
+      "aliases": [
+        "hash tables"
+      ],
+      "category": "programming",
+      "definition_short": "Зберігає пари «ключ і значення» та знаходить потрібну майже миттєво за хешем ключа.",
+      "uk_gloss": "хеш-таблиця"
+    },
+    {
+      "term_id": "term_control_flow",
+      "canonical_term": "control flow",
+      "category": "programming",
+      "definition_short": "Порядок, у якому програма виконує команди: умови, цикли й виклики функцій.",
+      "uk_gloss": "потік керування"
+    },
+    {
+      "term_id": "term_entry_point",
+      "canonical_term": "entry point",
+      "aliases": [
+        "entry points",
+        "entrypoint",
+        "entrypoints"
+      ],
+      "category": "programming",
+      "definition_short": "Місце, з якого починається виконання програми, бібліотеки чи контейнера.",
+      "uk_gloss": "точка входу",
+      "required_context": [
+        "\\bprogram\\w*\\b",
+        "\\bcode\\b",
+        "\\bfunctions?\\b",
+        "\\bcontainers?\\b",
+        "\\bbinar\\w*\\b",
+        "\\bscripts?\\b",
+        "\\bapps?\\b",
+        "\\bapplications?\\b",
+        "\\bkernels?\\b",
+        "\\bimages?\\b",
+        "\\blibrar\\w*\\b",
+        "\\bAPIs?\\b",
+        "\\bmodules?\\b",
+        "\\bboot\\w*\\b",
+        "\\bDocker\\w*\\b",
+        "\\bentrypoints?\\b",
+        "\\bpackages?\\b",
+        "\\bPython\\b"
+      ]
+    },
+    {
+      "term_id": "term_business_logic",
+      "canonical_term": "business logic",
+      "category": "programming",
+      "definition_short": "Частина програми з правилами самої справи: ціни, знижки, права, а не екрани чи база даних.",
+      "uk_gloss": "бізнес-логіка"
+    },
+    {
+      "term_id": "term_abstraction_layer",
+      "canonical_term": "abstraction layer",
+      "aliases": [
+        "abstraction layers",
+        "layer of abstraction"
+      ],
+      "category": "programming",
+      "definition_short": "Ховає деталі нижчого рівня за простим інтерфейсом, щоб їх можна було змінити непомітно.",
+      "uk_gloss": "рівень абстракції"
+    },
+    {
+      "term_id": "term_reference_implementation",
+      "canonical_term": "reference implementation",
+      "aliases": [
+        "reference implementations"
+      ],
+      "category": "programming",
+      "definition_short": "Зразкова програма, що показує, як саме має працювати стандарт.",
+      "uk_gloss": "еталонна реалізація"
+    },
+    {
+      "term_id": "term_machine_code",
+      "canonical_term": "machine code",
+      "category": "programming",
+      "definition_short": "Команди у вигляді чисел, які процесор виконує безпосередньо, без перекладу.",
+      "uk_gloss": "машинний код"
+    },
+    {
+      "term_id": "term_user_defined_function",
+      "canonical_term": "user-defined function",
+      "aliases": [
+        "user-defined functions",
+        "user defined function",
+        "user defined functions"
+      ],
+      "category": "programming",
+      "definition_short": "Функція, яку пише сам користувач бази чи програми, щоб додати те, чого в ній немає.",
+      "uk_gloss": "функція користувача"
+    },
+    {
+      "term_id": "term_struct_type",
+      "canonical_term": "struct",
+      "aliases": [
+        "structs"
+      ],
+      "category": "programming",
+      "definition_short": "Тип, що об'єднує кілька полів різних типів під однією назвою.",
+      "uk_gloss": "структура"
+    },
+    {
+      "term_id": "term_boolean_type",
+      "canonical_term": "Boolean",
+      "aliases": [
+        "Booleans"
+      ],
+      "category": "programming",
+      "definition_short": "Тип лише з двома значеннями: true (так) і false (ні).",
+      "uk_gloss": "логічне значення"
+    },
+    {
+      "term_id": "term_macro_code",
+      "canonical_term": "macro",
+      "aliases": [
+        "macros"
+      ],
+      "category": "programming",
+      "definition_short": "Шаблон, який ще до компіляції розгортається у звичайний код.",
+      "uk_gloss": "макрос",
+      "required_context": [
+        "\\bC\\b",
+        "\\bC\\+\\+",
+        "\\bpreprocessor\\b",
+        "\\bRust\\b",
+        "\\bexpan\\w+\\b",
+        "\\bdefin\\w+\\b",
+        "\\bcode\\b",
+        "\\bcompil\\w*\\b",
+        "\\bfunctions?\\b",
+        "\\bheaders?\\b",
+        "\\bkernel\\b",
+        "\\blanguages?\\b",
+        "\\bprocedural\\b",
+        "\\b(?-i:C|Rust|Zig|SDK|API)\\b",
+        "\\bcompilers?\\b",
+        "\\bkernels?\\b",
+        "\\bfunction\\b",
+        "\\bdefin\\w*\\b",
+        "\\bexpand\\w*\\b",
+        "\\blibrar\\w*\\b",
+        "\\bquery\\b",
+        "\\bheader\\b",
+        "\\bvariables?\\b",
+        "\\bloader\\b",
+        "\\binterface\\b"
+      ],
+      "negative_context": [
+        "\\bmacro\\s+(?:lens\\w*|photo\\w*|econom\\w*|level|trends?|shots?|nutrients?|picture|environment|blocks?|scale)\\b"
+      ]
+    },
+    {
+      "term_id": "term_offset_value",
+      "canonical_term": "offset",
+      "aliases": [
+        "offsets"
+      ],
+      "category": "programming",
+      "definition_short": "Відстань у байтах від початку файла, пакета чи структури до потрібного місця.",
+      "uk_gloss": "зміщення",
+      "required_context": [
+        "\\bbytes?\\b",
+        "\\bmemory\\b",
+        "\\bbuffers?\\b",
+        "\\bfiles?\\b",
+        "\\barrays?\\b",
+        "\\bpackets?\\b",
+        "\\bpointers?\\b",
+        "\\bregisters?\\b",
+        "\\bstructs?\\b",
+        "\\btables?\\b",
+        "\\baddress\\w*\\b",
+        "\\bfields?\\b",
+        "\\bKafka\\b",
+        "\\bindex\\w*\\b",
+        "\\bpages?\\b",
+        "\\bheaders?\\b",
+        "\\b(?:same|fixed|arbitrary)\\s+offsets?\\b",
+        "\\boffsets?\\s+(?:zero|into)\\b",
+        "\\bsnapshots?\\b",
+        "\\ballocat\\w*\\b"
+      ],
+      "negative_context": [
+        "\\bcarbon\\s+offsets?\\b"
+      ]
+    },
+    {
+      "term_id": "term_trait_type",
+      "canonical_term": "trait",
+      "aliases": [
+        "traits"
+      ],
+      "category": "programming",
+      "definition_short": "У Rust чи Scala описує набір методів, які тип зобов'язується мати.",
+      "uk_gloss": "трейт",
+      "required_context": [
+        "\\bRust\\b",
+        "\\bScala\\b",
+        "\\bimpl\\w*\\b",
+        "\\btypes?\\b",
+        "\\bgenerics?\\b",
+        "\\bmethods?\\b",
+        "\\bstructs?\\b",
+        "\\bcompilers?\\b",
+        "\\bbounds?\\b",
+        "\\bderives?\\b",
+        "\\binstance\\b",
+        "\\bdependenc\\w*\\b",
+        "\\bSDK\\b",
+        "\\baudit\\b"
+      ],
+      "negative_context": [
+        "\\bpersonality\\s+traits?\\b",
+        "\\bcharacter\\s+traits?\\b"
+      ]
+    },
+    {
+      "term_id": "term_inheritance_oop",
+      "canonical_term": "inheritance",
+      "category": "programming",
+      "definition_short": "Клас отримує поля й методи іншого класу і може їх доповнити або змінити.",
+      "uk_gloss": "успадкування",
+      "required_context": [
+        "\\bclass\\w*\\b",
+        "\\bobjects?\\b",
+        "\\binterfaces?\\b",
+        "\\btypes?\\b",
+        "\\bmethods?\\b",
+        "\\bcomposition\\b",
+        "\\bprototyp\\w*\\b",
+        "\\bpolymorphism\\b",
+        "\\bJava\\b",
+        "\\bC\\+\\+",
+        "\\bhierarch\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_executor_async",
+      "canonical_term": "executor",
+      "aliases": [
+        "executors"
+      ],
+      "category": "programming",
+      "definition_short": "Компонент, що бере готові завдання з черги й запускає їх у потоках.",
+      "uk_gloss": "виконавець завдань",
+      "required_context": [
+        "\\basync\\w*\\b",
+        "\\btasks?\\b",
+        "\\bthreads?\\b",
+        "\\bruntimes?\\b",
+        "\\bjobs?\\b",
+        "\\bfutures?\\b",
+        "\\bpipelines?\\b",
+        "\\bSpark\\b",
+        "\\bqueues?\\b",
+        "\\bRust\\b",
+        "\\bTokio\\b",
+        "\\basync\\b",
+        "\\bnodes?\\b",
+        "\\bpool\\b",
+        "\\bschedul\\w*\\b",
+        "\\bworkers?\\b",
+        "\\b(?-i:Spark|Tokio|ROS)\\b"
+      ],
+      "negative_context": [
+        "\\bexecutor\\s+of\\s+(?:the|his|her)\\s+(?:will|estate)\\b",
+        "\\bexecutors?\\s+of\\s+(?:the|his|her|their)\\s+(?:will|estate)\\b",
+        "\\b(?:will|estate)\\W+(?:\\w+\\W+){0,3}executors?\\b"
+      ]
+    },
+    {
+      "term_id": "term_single_threaded",
+      "canonical_term": "single-threaded",
+      "aliases": [
+        "single threaded"
+      ],
+      "category": "programming",
+      "definition_short": "Програма, що виконує всі дії по черзі в одному потоці.",
+      "uk_gloss": "однопотоковий"
+    },
+    {
+      "term_id": "term_multi_threaded",
+      "canonical_term": "multi-threaded",
+      "aliases": [
+        "multi threaded"
+      ],
+      "category": "programming",
+      "definition_short": "Програма, що веде кілька потоків одночасно й може зайняти кілька ядер.",
+      "uk_gloss": "багатопотоковий"
+    },
+    {
+      "term_id": "term_command_line",
+      "canonical_term": "command line",
+      "aliases": [
+        "command lines"
+      ],
+      "category": "programming",
+      "definition_short": "Текстове вікно, де програмами керують командами, а не мишею.",
+      "uk_gloss": "командний рядок"
+    },
+    {
+      "term_id": "term_shell_script",
+      "canonical_term": "shell script",
+      "aliases": [
+        "shell scripts"
+      ],
+      "category": "programming",
+      "definition_short": "Файл із командами терміналу, які виконуються одна за одною.",
+      "uk_gloss": "скрипт оболонки"
+    },
+    {
+      "term_id": "term_header_file",
+      "canonical_term": "header file",
+      "aliases": [
+        "header files"
+      ],
+      "category": "programming",
+      "definition_short": "У C і C++ описує функції й типи, щоб інші файли могли ними користуватися.",
+      "uk_gloss": "заголовний файл"
+    },
+    {
+      "term_id": "term_object_file",
+      "canonical_term": "object file",
+      "aliases": [
+        "object files"
+      ],
+      "category": "programming",
+      "definition_short": "Результат компіляції одного файла коду, який лінкер потім збирає у програму.",
+      "uk_gloss": "об'єктний файл"
+    },
+    {
+      "term_id": "term_shared_library",
+      "canonical_term": "shared library",
+      "aliases": [
+        "shared libraries",
+        "dynamic library",
+        "dynamic libraries"
+      ],
+      "category": "programming",
+      "definition_short": "Код, який кілька програм завантажують під час роботи, а не носять кожна в собі.",
+      "uk_gloss": "динамічна бібліотека"
+    },
+    {
+      "term_id": "term_static_library",
+      "canonical_term": "static library",
+      "aliases": [
+        "static libraries"
+      ],
+      "category": "programming",
+      "definition_short": "Код, який під час збирання повністю вставляють усередину програми.",
+      "uk_gloss": "статична бібліотека"
+    },
+    {
+      "term_id": "term_c_library",
+      "canonical_term": "libc",
+      "aliases": [
+        "lib C",
+        "C standard library"
+      ],
+      "category": "programming",
+      "definition_short": "Стандартна бібліотека мови C: через неї програми відкривають файли й просять пам'ять.",
+      "uk_gloss": "libc",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_inline_assembly",
+      "canonical_term": "inline assembly",
+      "category": "programming",
+      "definition_short": "Команди процесора, записані просто всередині коду мовою C чи Rust.",
+      "uk_gloss": "вбудований асемблер"
+    },
+    {
+      "term_id": "term_preprocessor_c",
+      "canonical_term": "preprocessor",
+      "aliases": [
+        "preprocessors"
+      ],
+      "category": "programming",
+      "definition_short": "Обробляє текст коду перед компіляцією: вставляє файли й розгортає макроси.",
+      "uk_gloss": "препроцесор"
+    },
+    {
+      "term_id": "term_random_number_generator",
+      "canonical_term": "random number generator",
+      "aliases": [
+        "random number generators"
+      ],
+      "category": "programming",
+      "definition_short": "Видає послідовність чисел, яку важко або неможливо передбачити.",
+      "uk_gloss": "генератор випадкових чисел"
+    },
+    {
+      "term_id": "term_state_space_search",
+      "canonical_term": "state space",
+      "aliases": [
+        "state spaces"
+      ],
+      "category": "programming",
+      "definition_short": "Усі стани, у яких може опинитися система. Тести й перевірки намагаються їх обійти.",
+      "uk_gloss": "простір станів"
+    },
+    {
+      "term_id": "term_language_server",
+      "canonical_term": "language server",
+      "aliases": [
+        "language servers"
+      ],
+      "category": "programming",
+      "definition_short": "Окрема програма, що дає редактору підказки, помилки й перехід до означення.",
+      "uk_gloss": "мовний сервер"
+    },
+    {
+      "term_id": "term_json_schema",
+      "canonical_term": "JSON Schema",
+      "aliases": [
+        "JSON Schemas"
+      ],
+      "category": "programming",
+      "definition_short": "Опис того, які поля і якого типу мають бути в документі JSON.",
+      "uk_gloss": "JSON Schema",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_type_checker",
+      "canonical_term": "type checker",
+      "aliases": [
+        "type checkers"
+      ],
+      "category": "programming",
+      "definition_short": "Ще до запуску знаходить місця, де число переплутано з рядком чи іншим типом.",
+      "uk_gloss": "програма перевірки типів"
+    },
+    {
+      "term_id": "term_shim_layer",
+      "canonical_term": "shim",
+      "aliases": [
+        "shims"
+      ],
+      "category": "programming",
+      "definition_short": "Невеликий код між двома частинами системи, що підганяє один інтерфейс під інший.",
+      "uk_gloss": "прошарок сумісності",
+      "required_context": [
+        "\\bcode\\b",
+        "\\bAPIs?\\b",
+        "\\blayers?\\b",
+        "\\blibrar\\w*\\b",
+        "\\bboot\\w*\\b",
+        "\\bloaders?\\b",
+        "\\bbinar\\w*\\b",
+        "\\bkernels?\\b",
+        "\\bcompat\\w*\\b",
+        "\\bcontainerd\\b",
+        "\\bGRUB\\b",
+        "\\b(?-i:C|Rust|Zig|SDK|API)\\b",
+        "\\bcompilers?\\b",
+        "\\bfunction\\b",
+        "\\bpreprocessor\\b",
+        "\\bdefin\\w*\\b",
+        "\\bexpand\\w*\\b",
+        "\\bquery\\b",
+        "\\bheader\\b",
+        "\\bvariables?\\b",
+        "\\bloader\\b",
+        "\\binterface\\b",
+        "\\bsigned\\b",
+        "\\bMicrosoft\\b",
+        "\\bboot\\b",
+        "\\blayer\\b"
+      ],
+      "negative_context": [
+        "\\b(?:wooden|metal|door|plastic)\\s+shims?\\b"
+      ]
+    },
+    {
+      "term_id": "term_tokio_runtime",
+      "canonical_term": "Tokio",
+      "category": "programming",
+      "definition_short": "Найпоширеніша бібліотека для асинхронного коду на Rust.",
+      "uk_gloss": "Tokio",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_magic_number",
+      "canonical_term": "magic number",
+      "aliases": [
+        "magic numbers"
+      ],
+      "category": "programming",
+      "definition_short": "Число в коді без пояснення або перші байти файла, за якими впізнають його формат.",
+      "uk_gloss": "магічне число",
+      "required_context": [
+        "\\bcode\\b",
+        "\\bfiles?\\b",
+        "\\bbytes?\\b",
+        "\\bconstants?\\b",
+        "\\bformats?\\b",
+        "\\bheaders?\\b",
+        "\\bprotocols?\\b",
+        "\\bkernels?\\b"
+      ]
+    },
+    {
+      "term_id": "term_zig_language",
+      "canonical_term": "Zig",
+      "category": "languages",
+      "definition_short": "Мова для системного коду, простіша за C++, з прямим керуванням пам'яттю.",
+      "uk_gloss": "Zig",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_micropython",
+      "canonical_term": "MicroPython",
+      "aliases": [
+        "Micro Python"
+      ],
+      "category": "languages",
+      "definition_short": "Невеликий Python, що працює просто на мікроконтролері.",
+      "uk_gloss": "MicroPython",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_fortran_language",
+      "canonical_term": "Fortran",
+      "category": "languages",
+      "definition_short": "Одна з найстаріших мов, досі жива в наукових розрахунках.",
+      "uk_gloss": "Fortran",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_opentofu",
+      "canonical_term": "OpenTofu",
+      "aliases": [
+        "Open Tofu"
+      ],
+      "category": "languages",
+      "definition_short": "Вільне відгалуження Terraform для опису інфраструктури кодом.",
+      "uk_gloss": "OpenTofu",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_nix_package_manager",
+      "canonical_term": "Nix",
+      "category": "languages",
+      "definition_short": "Менеджер пакетів, що збирає програми відтворювано й тримає версії поруч.",
+      "uk_gloss": "Nix",
+      "required_context": [
+        "\\bpackages?\\b",
+        "\\bbuil\\w+\\b",
+        "\\bderivations?\\b",
+        "\\bflakes?\\b",
+        "\\bstore\\b",
+        "\\breproducib\\w*\\b",
+        "\\bGuix\\b",
+        "\\bLinux\\b",
+        "\\bshell\\b",
+        "\\bexpressions?\\b",
+        "\\bconfig\\w*\\b",
+        "\\bmodules?\\b",
+        "\\bNixOS\\b",
+        "\\b(?-i:[a-z]+\\s+(?:Nix|NIX))\\b",
+        "\\bdependenc\\w*\\b",
+        "\\bpacket\\b",
+        "\\bflake\\w*\\b",
+        "\\bclosures?\\b"
+      ],
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\bsmart\\s?nix\\b"
+      ]
+    },
+    {
+      "term_id": "term_nix_derivation",
+      "canonical_term": "derivation",
+      "aliases": [
+        "derivations"
+      ],
+      "category": "languages",
+      "definition_short": "Точний рецепт збирання пакета в Nix: вхідні файли, залежності й команди.",
+      "uk_gloss": "деривація Nix",
+      "required_context": [
+        "\\bNix\\w*\\b",
+        "\\bbuild\\w*\\b",
+        "\\bpackages?\\b",
+        "\\bGuix\\b",
+        "\\bstore\\b",
+        "\\bflakes?\\b",
+        "\\bmodules?\\b",
+        "\\binputs?\\b",
+        "\\bdependenc\\w*\\b",
+        "\\bevaluat\\w*\\b"
+      ],
+      "negative_context": [
+        "\\bderivation\\s+of\\s+(?:the|this)\\s+(?:word|name|formula)\\b"
+      ]
+    },
+    {
+      "term_id": "term_nixos",
+      "canonical_term": "NixOS",
+      "category": "languages",
+      "definition_short": "Дистрибутив Linux, де всю систему описано одним файлом, тож її легко повторити чи відкотити.",
+      "uk_gloss": "NixOS",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_upstream_project",
+      "canonical_term": "upstream",
+      "category": "process",
+      "definition_short": "Початковий проєкт, з якого беруть код. Туди ж повертають свої виправлення.",
+      "uk_gloss": "основний проєкт",
+      "required_context": [
+        "\\bkernels?\\b",
+        "\\bprojects?\\b",
+        "\\bcode\\b",
+        "\\bpatch\\w*\\b",
+        "\\bchanges?\\b",
+        "\\bmerg\\w*\\b",
+        "\\bcontribut\\w*\\b",
+        "\\bfork\\w*\\b",
+        "\\bpackag\\w*\\b",
+        "\\bdistro\\w*\\b",
+        "\\bversions?\\b",
+        "\\bopen\\s+source\\b",
+        "\\bdownstream\\b",
+        "\\bLinux\\b",
+        "\\bcommunit\\w*\\b",
+        "\\bsupport\\b",
+        "\\bmaintainers?\\b",
+        "\\bfix\\w*\\b",
+        "\\bdrivers?\\b",
+        "\\bpush\\w*\\b",
+        "\\brepo\\w*\\b",
+        "\\bLLVM\\b",
+        "\\bGCC\\b",
+        "\\bcommits?\\b",
+        "\\bdistributions?\\b",
+        "\\bopen\\b",
+        "\\bsource\\b",
+        "\\bbits\\b",
+        "\\bsupport\\w*\\b",
+        "\\bbranch\\b",
+        "\\bpackages?\\b",
+        "\\bdriver\\w*\\b",
+        "\\bsubmit\\w*\\b",
+        "\\bBSP\\b",
+        "\\bdependenc\\w*\\b"
+      ],
+      "negative_context": [
+        "\\bswim\\w*\\s+upstream\\b",
+        "\\briver\\w*\\b",
+        "\\bfish\\b",
+        "\\bswim\\w*\\s+(?:\\w+\\s+)?upstream\\b",
+        "\\b(?:rivers?|water|boats?|salmon)\\W+(?:\\w+\\W+){0,3}upstream\\b",
+        "\\bupstream\\W+(?:\\w+\\W+){0,3}(?:rivers?|dam|village|eggs|bridge)\\b"
+      ]
+    },
+    {
+      "term_id": "term_downstream_project",
+      "canonical_term": "downstream",
+      "category": "process",
+      "definition_short": "Проєкт, що бере чужий код і доопрацьовує його, наприклад дистрибутив Linux.",
+      "uk_gloss": "похідний проєкт",
+      "required_context": [
+        "\\bkernels?\\b",
+        "\\bprojects?\\b",
+        "\\bcode\\b",
+        "\\bpatch\\w*\\b",
+        "\\bpackag\\w*\\b",
+        "\\bdistro\\w*\\b",
+        "\\bversions?\\b",
+        "\\bopen\\s+source\\b",
+        "\\bupstream\\b",
+        "\\bLinux\\b",
+        "\\bmaintain\\w*\\b",
+        "\\bconsumers?\\b",
+        "\\bfork\\w*\\b",
+        "\\bmerg\\w*\\b",
+        "\\bcommits?\\b",
+        "\\bdistributions?\\b",
+        "\\bmaintainers?\\b",
+        "\\bopen\\b",
+        "\\bsource\\b",
+        "\\bbits\\b",
+        "\\bsupport\\w*\\b",
+        "\\bbranch\\b",
+        "\\brepo\\w*\\b",
+        "\\bpackages?\\b",
+        "\\bchanges?\\b",
+        "\\bdriver\\w*\\b",
+        "\\bcontribut\\w*\\b",
+        "\\bsubmit\\w*\\b",
+        "\\bBSP\\b",
+        "\\bdependenc\\w*\\b"
+      ],
+      "negative_context": [
+        "\\briver\\w*\\b",
+        "\\b(?:rivers?|water|boats?|floated|swept)\\W+(?:\\w+\\W+){0,3}downstream\\b",
+        "\\bdownstream\\W+(?:\\w+\\W+){0,3}(?:rivers?|dam|village|bridge|factory|town)\\b"
+      ]
+    },
+    {
+      "term_id": "term_maintainer_role",
+      "canonical_term": "maintainer",
+      "aliases": [
+        "maintainers"
+      ],
+      "category": "process",
+      "definition_short": "Людина, що відповідає за проєкт: переглядає чужі зміни, виправляє помилки, випускає версії.",
+      "uk_gloss": "супровідник проєкту"
+    },
+    {
+      "term_id": "term_backport_patch",
+      "canonical_term": "backport",
+      "aliases": [
+        "backports",
+        "backporting"
+      ],
+      "category": "process",
+      "definition_short": "Виправлення з нової версії переносять у стару, яку ще підтримують.",
+      "uk_gloss": "перенесення виправлення"
+    },
+    {
+      "term_id": "term_long_term_support",
+      "canonical_term": "LTS",
+      "aliases": [
+        "long-term support",
+        "long term support"
+      ],
+      "category": "process",
+      "definition_short": "Версія програми, яку виправляють кілька років довше, ніж звичайну.",
+      "uk_gloss": "LTS",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_end_of_life_product",
+      "canonical_term": "end of life",
+      "aliases": [
+        "end-of-life",
+        "EOL"
+      ],
+      "category": "process",
+      "definition_short": "Дата, після якої версія більше не отримує навіть виправлень безпеки.",
+      "uk_gloss": "кінець підтримки",
+      "required_context": [
+        "\\bversions?\\b",
+        "\\bsupport\\w*\\b",
+        "\\bsoftware\\b",
+        "\\breleases?\\b",
+        "\\bsecurity\\b",
+        "\\bupdates?\\b",
+        "\\bproducts?\\b",
+        "\\bdistro\\w*\\b",
+        "\\bdevices?\\b",
+        "\\bLinux\\b"
+      ],
+      "negative_context": [
+        "\\bend\\s+of\\s+life\\s+care\\b"
+      ]
+    },
+    {
+      "term_id": "term_patch_set",
+      "canonical_term": "patch set",
+      "aliases": [
+        "patch sets",
+        "patchset",
+        "patchsets",
+        "patch series"
+      ],
+      "category": "process",
+      "definition_short": "Кілька пов'язаних змін, які надсилають на розгляд разом.",
+      "uk_gloss": "набір патчів"
+    },
+    {
+      "term_id": "term_mainline_kernel",
+      "canonical_term": "mainline",
+      "category": "process",
+      "definition_short": "Головна версія ядра Linux, куди врешті мають потрапити всі зміни.",
+      "uk_gloss": "основна гілка ядра",
+      "required_context": [
+        "\\bkernels?\\b",
+        "\\bLinux\\b",
+        "\\bdrivers?\\b",
+        "\\bsupport\\w*\\b",
+        "\\bpatch\\w*\\b",
+        "\\bupstream\\w*\\b",
+        "\\bboards?\\b",
+        "\\bdevices?\\b",
+        "\\bbranch\\w*\\b",
+        "\\bpart\\b",
+        "\\breleased\\b",
+        "\\bboot\\w*\\b",
+        "\\bsubsystem\\b"
+      ],
+      "negative_context": [
+        "\\bmainline\\s+(?:station|train|railway|church)\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_linux_distribution",
+      "canonical_term": "Linux distribution",
+      "aliases": [
+        "Linux distributions",
+        "distro",
+        "distros"
+      ],
+      "category": "process",
+      "definition_short": "Готова система на ядрі Linux з програмами й установником: Ubuntu, Debian, Fedora.",
+      "uk_gloss": "дистрибутив"
+    },
+    {
+      "term_id": "term_source_of_truth",
+      "canonical_term": "source of truth",
+      "category": "process",
+      "definition_short": "Одне місце, дані з якого вважають правильними, а решта лише копії.",
+      "uk_gloss": "єдине джерело правди"
+    },
+    {
+      "term_id": "term_proof_of_concept",
+      "canonical_term": "proof of concept",
+      "aliases": [
+        "proofs of concept",
+        "proof-of-concept"
+      ],
+      "category": "process",
+      "definition_short": "Невелика спроба, яка показує, що задум узагалі може працювати.",
+      "uk_gloss": "перевірка ідеї"
+    },
+    {
+      "term_id": "term_rfc_document",
+      "canonical_term": "RFC",
+      "aliases": [
+        "RFCs"
+      ],
+      "category": "process",
+      "definition_short": "Пронумерований документ зі стандартом інтернету або пропозиція, яку виносять на обговорення.",
+      "uk_gloss": "RFC",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_feedback_loop",
+      "canonical_term": "feedback loop",
+      "aliases": [
+        "feedback loops"
+      ],
+      "category": "process",
+      "definition_short": "Результат роботи повертається до того, хто її робить, і впливає на наступний крок.",
+      "uk_gloss": "цикл зворотного зв'язку"
+    },
+    {
+      "term_id": "term_merge_commit",
+      "canonical_term": "merge commit",
+      "aliases": [
+        "merge commits"
+      ],
+      "category": "version_control",
+      "definition_short": "Коміт із двома попередниками, що з'єднує дві гілки.",
+      "uk_gloss": "коміт злиття"
+    },
+    {
+      "term_id": "term_git_blame",
+      "canonical_term": "git blame",
+      "category": "version_control",
+      "definition_short": "Команда, що показує, хто й коли останнім змінив кожен рядок файла.",
+      "uk_gloss": "git blame",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_build_system",
+      "canonical_term": "build system",
+      "aliases": [
+        "build systems"
+      ],
+      "category": "devops",
+      "definition_short": "Програма, що знає порядок збирання проєкту й перезбирає лише змінене: Make, Bazel.",
+      "uk_gloss": "система збирання"
+    },
+    {
+      "term_id": "term_toolchain",
+      "canonical_term": "toolchain",
+      "aliases": [
+        "toolchains",
+        "tool chain",
+        "tool chains"
+      ],
+      "category": "devops",
+      "definition_short": "Компілятор, лінкер та інші програми, що разом перетворюють код на готовий файл.",
+      "uk_gloss": "набір інструментів збирання"
+    },
+    {
+      "term_id": "term_build_artifact",
+      "canonical_term": "build artifact",
+      "aliases": [
+        "build artifacts",
+        "build artefact",
+        "build artefacts"
+      ],
+      "category": "devops",
+      "definition_short": "Файл, який лишається після збирання: програма, архів або образ.",
+      "uk_gloss": "результат збирання"
+    },
+    {
+      "term_id": "term_lock_file_deps",
+      "canonical_term": "lockfile",
+      "aliases": [
+        "lockfiles",
+        "lock file",
+        "lock files"
+      ],
+      "category": "devops",
+      "definition_short": "Записує точні версії всіх залежностей, щоб кожне збирання було однаковим.",
+      "uk_gloss": "файл точних версій"
+    },
+    {
+      "term_id": "term_package_registry",
+      "canonical_term": "package registry",
+      "aliases": [
+        "package registries"
+      ],
+      "category": "devops",
+      "definition_short": "Сервер, звідки менеджер пакетів завантажує бібліотеки: npm, PyPI, crates.io.",
+      "uk_gloss": "реєстр пакетів"
+    },
+    {
+      "term_id": "term_software_supply_chain",
+      "canonical_term": "software supply chain",
+      "aliases": [
+        "software supply chains"
+      ],
+      "category": "devops",
+      "definition_short": "Усе, з чого зроблено програму: чужі бібліотеки, інструменти, сервери збирання.",
+      "uk_gloss": "ланцюг постачання ПЗ"
+    },
+    {
+      "term_id": "term_container_runtime",
+      "canonical_term": "container runtime",
+      "aliases": [
+        "container runtimes"
+      ],
+      "category": "devops",
+      "definition_short": "Програма, що безпосередньо запускає контейнери: containerd, runc, CRI-O.",
+      "uk_gloss": "середовище контейнерів"
+    },
+    {
+      "term_id": "term_oci_image",
+      "canonical_term": "OCI image",
+      "aliases": [
+        "OCI images"
+      ],
+      "category": "devops",
+      "definition_short": "Образ контейнера у спільному форматі, який розуміють Docker, Podman і Kubernetes.",
+      "uk_gloss": "образ OCI"
+    },
+    {
+      "term_id": "term_oci_standard",
+      "canonical_term": "OCI",
+      "aliases": [
+        "Open Container Initiative"
+      ],
+      "category": "devops",
+      "definition_short": "Спільні стандарти для образів контейнерів і програм, що їх запускають.",
+      "uk_gloss": "OCI",
+      "required_context": [
+        "\\bimages?\\b",
+        "\\bcontainers?\\b",
+        "\\bregistr\\w*\\b",
+        "\\bruntimes?\\b",
+        "\\bspec\\w*\\b",
+        "\\bartifacts?\\b",
+        "\\bcompliant\\b",
+        "\\bformat\\b",
+        "\\bDocker\\b",
+        "\\bPodman\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_rootless_mode",
+      "canonical_term": "rootless",
+      "category": "devops",
+      "definition_short": "Контейнер, який запускає звичайний користувач, тож злам не дає влади над системою.",
+      "uk_gloss": "без прав root"
+    },
+    {
+      "term_id": "term_quadlet_podman",
+      "canonical_term": "Quadlet",
+      "aliases": [
+        "Quadlets"
+      ],
+      "category": "devops",
+      "definition_short": "Файл, за яким systemd сам запускає контейнер Podman як звичайну службу.",
+      "uk_gloss": "Quadlet",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_kubernetes_cluster",
+      "canonical_term": "Kubernetes cluster",
+      "aliases": [
+        "Kubernetes clusters"
+      ],
+      "category": "devops",
+      "definition_short": "Група комп'ютерів, на яких Kubernetes розміщує контейнери.",
+      "uk_gloss": "кластер Kubernetes"
+    },
+    {
+      "term_id": "term_storage_class_k8s",
+      "canonical_term": "StorageClass",
+      "aliases": [
+        "StorageClasses",
+        "storage class",
+        "storage classes"
+      ],
+      "category": "devops",
+      "definition_short": "У Kubernetes описує вид диска, який треба створити: швидкий, дешевий, з копіями.",
+      "uk_gloss": "клас сховища",
+      "required_context": [
+        "\\bKubernetes\\b",
+        "\\bvolumes?\\b",
+        "\\bclusters?\\b",
+        "\\bpersistent\\b",
+        "\\bpods?\\b",
+        "\\bprovision\\w*\\b",
+        "\\bPVCs?\\b",
+        "\\bclaims?\\b",
+        "\\bCSI\\b",
+        "\\bCeph\\b"
+      ]
+    },
+    {
+      "term_id": "term_cluster_api",
+      "canonical_term": "Cluster API",
+      "category": "devops",
+      "definition_short": "Дає створювати й оновлювати кластери Kubernetes так само, як звичайні об'єкти.",
+      "uk_gloss": "Cluster API",
+      "required_context": [
+        "\\bKubernetes\\b",
+        "\\bclusters\\b",
+        "\\bprovider\\w*\\b",
+        "\\bmachines?\\b",
+        "\\bmanagement\\b",
+        "\\bprovision\\w*\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_gateway_api",
+      "canonical_term": "Gateway API",
+      "category": "devops",
+      "definition_short": "Новий спосіб описати в Kubernetes, як зовнішній трафік потрапляє до служб.",
+      "uk_gloss": "Gateway API",
+      "required_context": [
+        "\\bKubernetes\\b",
+        "\\bingress\\b",
+        "\\broutes?\\b",
+        "\\bIstio\\b",
+        "\\btraffic\\b",
+        "\\bmesh\\b",
+        "\\bcluster\\b",
+        "\\bHTTP\\w*\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ansible_playbook",
+      "canonical_term": "playbook",
+      "aliases": [
+        "playbooks",
+        "Ansible playbook",
+        "Ansible playbooks"
+      ],
+      "category": "devops",
+      "definition_short": "Файл із кроками, за якими Ansible налаштовує сервери.",
+      "uk_gloss": "сценарій Ansible",
+      "required_context": [
+        "\\bAnsible\\b",
+        "\\bservers?\\b",
+        "\\bautomat\\w*\\b",
+        "\\broles?\\b",
+        "\\btasks?\\b",
+        "\\bhosts?\\b",
+        "\\binventor\\w*\\b",
+        "\\bYAML\\b",
+        "\\bVMs?\\b",
+        "\\bdeploy\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_public_cloud",
+      "canonical_term": "public cloud",
+      "aliases": [
+        "public clouds"
+      ],
+      "category": "devops",
+      "definition_short": "Сервери, які будь-хто орендує в AWS, Azure чи Google через інтернет.",
+      "uk_gloss": "публічна хмара"
+    },
+    {
+      "term_id": "term_hybrid_cloud",
+      "canonical_term": "hybrid cloud",
+      "aliases": [
+        "hybrid clouds"
+      ],
+      "category": "devops",
+      "definition_short": "Частина систем працює на власних серверах, а частина в орендованій хмарі.",
+      "uk_gloss": "гібридна хмара"
+    },
+    {
+      "term_id": "term_hpc_computing",
+      "canonical_term": "HPC",
+      "aliases": [
+        "high-performance computing",
+        "high performance computing"
+      ],
+      "category": "devops",
+      "definition_short": "Обчислення на суперкомп'ютерах: погода, фізика, великі моделі.",
+      "uk_gloss": "HPC",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_compute_node",
+      "canonical_term": "compute node",
+      "aliases": [
+        "compute nodes"
+      ],
+      "category": "devops",
+      "definition_short": "Один сервер кластера, на якому виконуються завдання користувачів.",
+      "uk_gloss": "обчислювальний вузол"
+    },
+    {
+      "term_id": "term_slurm_scheduler",
+      "canonical_term": "Slurm",
+      "category": "devops",
+      "definition_short": "Планувальник, що розподіляє завдання між вузлами суперкомп'ютера.",
+      "uk_gloss": "Slurm",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_instrumentation_code",
+      "canonical_term": "instrumentation",
+      "category": "devops",
+      "definition_short": "Додавання в програму коду, який вимірює її роботу й надсилає дані.",
+      "uk_gloss": "інструментування",
+      "required_context": [
+        "\\bcode\\b",
+        "\\btrac\\w+\\b",
+        "\\btelemetry\\b",
+        "\\bmetrics?\\b",
+        "\\bapplications?\\b",
+        "\\blibrar\\w*\\b",
+        "\\bprofil\\w*\\b",
+        "\\bauto\\w*\\b",
+        "\\bcompil\\w*\\b",
+        "\\bspans?\\b",
+        "\\bruntime\\b",
+        "\\bmanual\\b",
+        "\\beBPF\\b",
+        "\\bagents?\\b",
+        "\\bkernel\\b",
+        "\\btraces?\\b",
+        "\\btracing\\b",
+        "\\bmetrics\\b",
+        "\\bautomatic\\b",
+        "\\bagent\\b",
+        "\\btest\\b",
+        "\\bdefault\\b",
+        "\\boverhead\\b"
+      ],
+      "negative_context": [
+        "\\b(?:musical|orchestral|jazz|flight|medical|surgical|orchestra)\\s+instrumentation\\b",
+        "\\binstrumentation\\s+of\\s+(?:the|this)\\s+(?:song|piece|track|symphony)\\b"
+      ]
+    },
+    {
+      "term_id": "term_auto_instrumentation",
+      "canonical_term": "auto-instrumentation",
+      "aliases": [
+        "automatic instrumentation",
+        "zero-code instrumentation",
+        "auto instrumentation",
+        "zero code instrumentation"
+      ],
+      "category": "devops",
+      "definition_short": "Вимірювання програми без змін у її коді: агент підключається сам.",
+      "uk_gloss": "автоматичне інструментування"
+    },
+    {
+      "term_id": "term_trace_span",
+      "canonical_term": "span",
+      "aliases": [
+        "spans"
+      ],
+      "category": "devops",
+      "definition_short": "Один крок запиту з часом початку й кінця. Із таких кроків складається траса.",
+      "uk_gloss": "відрізок трасування",
+      "required_context": [
+        "\\btrac\\w+\\b",
+        "\\bparent\\b",
+        "\\btelemetry\\b",
+        "\\brequests?\\b",
+        "\\bcollectors?\\b",
+        "\\battributes?\\b",
+        "\\bID\\b",
+        "\\bJaeger\\b",
+        "\\bchild\\b",
+        "\\bmetrics\\b"
+      ],
+      "negative_context": [
+        "\\battention\\s+span\\b",
+        "\\blife\\s?span\\b",
+        "\\bspan\\s+of\\s+time\\b"
+      ]
+    },
+    {
+      "term_id": "term_otel_collector",
+      "canonical_term": "OpenTelemetry Collector",
+      "aliases": [
+        "Open Telemetry Collector",
+        "OTel Collector"
+      ],
+      "category": "devops",
+      "definition_short": "Приймає метрики, траси й журнали від програм, обробляє та пересилає їх далі.",
+      "uk_gloss": "OpenTelemetry Collector",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_prometheus_exporter",
+      "canonical_term": "exporter",
+      "aliases": [
+        "exporters"
+      ],
+      "category": "devops",
+      "definition_short": "Невелика програма, що віддає стан системи у форматі, зрозумілому Prometheus.",
+      "uk_gloss": "експортер метрик",
+      "required_context": [
+        "\\bPrometheus\\b",
+        "\\bmetrics?\\b",
+        "\\btelemetry\\b",
+        "\\bcollectors?\\b",
+        "\\bendpoints?\\b",
+        "\\btrac\\w+\\b",
+        "\\bGrafana\\b",
+        "\\bscrap\\w+\\b",
+        "\\bblack\\s?box\\b",
+        "\\bgrid\\b",
+        "\\brunning\\b",
+        "\\bdashboards?\\b",
+        "\\bnode\\b",
+        "\\bagents?\\b"
+      ],
+      "negative_context": [
+        "\\bexporters?\\s+of\\b"
+      ]
+    },
+    {
+      "term_id": "term_cardinality_values",
+      "canonical_term": "cardinality",
+      "category": "devops",
+      "definition_short": "Кількість різних значень поля. Коли їх мільйони, системи моніторингу й бази сповільнюються.",
+      "uk_gloss": "кардинальність"
+    },
+    {
+      "term_id": "term_continuous_profiling",
+      "canonical_term": "continuous profiling",
+      "category": "devops",
+      "definition_short": "Постійно, але рідко знімає, чим зайняті програми в роботі, майже не гальмуючи їх.",
+      "uk_gloss": "безперервне профілювання"
+    },
+    {
+      "term_id": "term_test_suite",
+      "canonical_term": "test suite",
+      "aliases": [
+        "test suites"
+      ],
+      "category": "testing",
+      "definition_short": "Усі тести проєкту, які запускають разом після кожної зміни.",
+      "uk_gloss": "набір тестів"
+    },
+    {
+      "term_id": "term_test_case",
+      "canonical_term": "test case",
+      "aliases": [
+        "test cases"
+      ],
+      "category": "testing",
+      "definition_short": "Одна перевірка: вхідні дані, дії й результат, який має вийти.",
+      "uk_gloss": "тестовий випадок"
+    },
+    {
+      "term_id": "term_test_harness",
+      "canonical_term": "test harness",
+      "aliases": [
+        "test harnesses"
+      ],
+      "category": "testing",
+      "definition_short": "Допоміжний код, що готує умови, запускає тести й збирає результати.",
+      "uk_gloss": "тестова обв'язка"
+    },
+    {
+      "term_id": "term_deterministic_simulation",
+      "canonical_term": "deterministic simulation testing",
+      "category": "testing",
+      "definition_short": "Усю систему проганяють у симуляторі зі збоями, а кожну помилку можна точно повторити.",
+      "uk_gloss": "детерміноване симуляційне тестування"
+    },
+    {
+      "term_id": "term_fuzzer_tool",
+      "canonical_term": "fuzzer",
+      "aliases": [
+        "fuzzers"
+      ],
+      "category": "testing",
+      "definition_short": "Програма, що засипає іншу випадковими даними, щоб знайти збої та вразливості.",
+      "uk_gloss": "фазер"
+    },
+    {
+      "term_id": "term_attestation",
+      "canonical_term": "attestation",
+      "aliases": [
+        "attestations"
+      ],
+      "category": "security",
+      "definition_short": "Підписаний доказ того, що саме запущено на комп'ютері або з чого зібрано програму.",
+      "uk_gloss": "підтвердження справжності"
+    },
+    {
+      "term_id": "term_confidential_computing",
+      "canonical_term": "confidential computing",
+      "category": "security",
+      "definition_short": "Дані лишаються зашифрованими навіть під час обробки, тож їх не бачить і власник хмари.",
+      "uk_gloss": "конфіденційні обчислення"
+    },
+    {
+      "term_id": "term_confidential_vm",
+      "canonical_term": "confidential VM",
+      "aliases": [
+        "confidential VMs",
+        "confidential virtual machine",
+        "confidential virtual machines"
+      ],
+      "category": "security",
+      "definition_short": "Віртуальна машина із зашифрованою пам'яттю, яку не прочитає навіть гіпервізор.",
+      "uk_gloss": "конфіденційна віртуальна машина"
+    },
+    {
+      "term_id": "term_confidential_containers",
+      "canonical_term": "confidential containers",
+      "aliases": [
+        "confidential container"
+      ],
+      "category": "security",
+      "definition_short": "Контейнери всередині зашифрованої віртуальної машини, закриті від власника сервера.",
+      "uk_gloss": "конфіденційні контейнери"
+    },
+    {
+      "term_id": "term_amd_sev",
+      "canonical_term": "AMD SEV",
+      "category": "security",
+      "definition_short": "Технологія процесорів AMD, що шифрує пам'ять кожної віртуальної машини окремим ключем.",
+      "uk_gloss": "AMD SEV",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_sev_snp",
+      "canonical_term": "SEV-SNP",
+      "aliases": [
+        "AMD SEV-SNP",
+        "SEV SNP",
+        "AMD SEV SNP"
+      ],
+      "category": "security",
+      "definition_short": "Третє покоління захисту AMD: гіпервізор не може ні прочитати, ні підмінити пам'ять машини.",
+      "uk_gloss": "SEV-SNP",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_intel_tdx",
+      "canonical_term": "Intel TDX",
+      "aliases": [
+        "TDX"
+      ],
+      "category": "security",
+      "definition_short": "Технологія Intel, що відгороджує цілу віртуальну машину від гіпервізора.",
+      "uk_gloss": "Intel TDX",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_measured_boot",
+      "canonical_term": "measured boot",
+      "category": "security",
+      "definition_short": "Під час запуску хеш кожного етапу записують у TPM, щоб потім перевірити, що нічого не підмінено.",
+      "uk_gloss": "вимірюване завантаження"
+    },
+    {
+      "term_id": "term_root_of_trust",
+      "canonical_term": "root of trust",
+      "aliases": [
+        "roots of trust"
+      ],
+      "category": "security",
+      "definition_short": "Частина системи, зазвичай у залізі, якій довіряють без доказів і від якої йде вся перевірка.",
+      "uk_gloss": "корінь довіри"
+    },
+    {
+      "term_id": "term_chain_of_trust",
+      "canonical_term": "chain of trust",
+      "aliases": [
+        "trust chain",
+        "trust chains"
+      ],
+      "category": "security",
+      "definition_short": "Кожна ланка підтверджує наступну: від кореневого сертифіката до сертифіката сайту.",
+      "uk_gloss": "ланцюг довіри"
+    },
+    {
+      "term_id": "term_trust_anchor",
+      "canonical_term": "trust anchor",
+      "aliases": [
+        "trust anchors"
+      ],
+      "category": "security",
+      "definition_short": "Ключ або сертифікат, якому довіряють наперед і з якого починають перевірку решти.",
+      "uk_gloss": "якір довіри"
+    },
+    {
+      "term_id": "term_platform_configuration_register",
+      "canonical_term": "PCR",
+      "aliases": [
+        "PCRs",
+        "platform configuration register",
+        "platform configuration registers"
+      ],
+      "category": "security",
+      "definition_short": "Комірка TPM, у якій накопичуються хеші всього, що запускалося під час завантаження.",
+      "uk_gloss": "PCR",
+      "required_context": [
+        "\\bTPMs?\\b",
+        "\\bboot\\w*\\b",
+        "\\bmeasure\\w*\\b",
+        "\\bpolic\\w+\\b",
+        "\\bvalues?\\b",
+        "\\bregisters?\\b",
+        "\\bquotes?\\b",
+        "\\bhash\\w*\\b",
+        "\\bsecure\\b",
+        "\\bsealed\\b",
+        "\\b(?-i:PCRs?)\\b",
+        "\\bbanks?\\b",
+        "\\bextend\\w*\\b"
+      ],
+      "negative_context": [
+        "\\bPCR\\s+tests?\\b",
+        "\\bcovid\\b",
+        "\\b(?:positive|negative)\\s+PCR\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_virtual_tpm",
+      "canonical_term": "vTPM",
+      "aliases": [
+        "vTPMs",
+        "virtual TPM",
+        "virtual TPMs"
+      ],
+      "category": "security",
+      "definition_short": "Програмний TPM для віртуальної машини, що поводиться як справжній чип.",
+      "uk_gloss": "vTPM",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_endorsement_key",
+      "canonical_term": "endorsement key",
+      "aliases": [
+        "endorsement keys"
+      ],
+      "category": "security",
+      "definition_short": "Унікальний ключ, закладений у TPM на заводі, який доводить справжність чипа.",
+      "uk_gloss": "ключ підтвердження"
+    },
+    {
+      "term_id": "term_relying_party",
+      "canonical_term": "relying party",
+      "aliases": [
+        "relying parties"
+      ],
+      "category": "security",
+      "definition_short": "Сервіс, який сам не перевіряє особу чи пристрій, а покладається на чужий підтверджений результат.",
+      "uk_gloss": "сторона, що довіряє"
+    },
+    {
+      "term_id": "term_trusted_computing_base",
+      "canonical_term": "trusted computing base",
+      "category": "security",
+      "definition_short": "Усе залізо й код, помилка в яких ламає безпеку всієї системи. Чим менше, тим краще.",
+      "uk_gloss": "довірена обчислювальна база"
+    },
+    {
+      "term_id": "term_spdx_format",
+      "canonical_term": "SPDX",
+      "category": "security",
+      "definition_short": "Стандарт запису того, з яких компонентів і під якими ліцензіями складено програму.",
+      "uk_gloss": "SPDX",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_cyclonedx",
+      "canonical_term": "CycloneDX",
+      "aliases": [
+        "Cyclone DX"
+      ],
+      "category": "security",
+      "definition_short": "Формат переліку складників програми (SBOM) від OWASP, зручний для пошуку вразливостей.",
+      "uk_gloss": "CycloneDX",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_slsa_levels",
+      "canonical_term": "SLSA",
+      "category": "security",
+      "definition_short": "Рівні вимог до збирання програм, щоб їх ніхто не підмінив дорогою до користувача.",
+      "uk_gloss": "SLSA",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_sigstore",
+      "canonical_term": "Sigstore",
+      "category": "security",
+      "definition_short": "Безплатний сервіс, яким підписують відкриті програми, не зберігаючи довгострокових ключів.",
+      "uk_gloss": "Sigstore",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_in_toto",
+      "canonical_term": "in-toto",
+      "category": "security",
+      "definition_short": "Формат підписаних записів про кожен крок збирання програми.",
+      "uk_gloss": "in-toto",
+      "required_context": [
+        "\\battest\\w*\\b",
+        "\\bsupply\\b",
+        "\\bSLSA\\b",
+        "\\bprovenance\\b",
+        "\\bbuild\\w*\\b",
+        "\\bpredicates?\\b",
+        "\\bstatements?\\b",
+        "\\bsign\\w*\\b",
+        "\\bSBOMs?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_build_provenance",
+      "canonical_term": "provenance",
+      "category": "security",
+      "definition_short": "Записи про те, хто, коли й з якого коду зібрав програму.",
+      "uk_gloss": "походження збірки",
+      "required_context": [
+        "\\bbuil\\w+\\b",
+        "\\bpackages?\\b",
+        "\\bartifacts?\\b",
+        "\\bsupply\\b",
+        "\\bsoftware\\b",
+        "\\battest\\w*\\b",
+        "\\bSLSA\\b",
+        "\\bcontainers?\\b",
+        "\\bbinar\\w*\\b",
+        "\\btrack\\w*\\b",
+        "\\bsigned\\b",
+        "\\bdefault\\b",
+        "\\btoolkit\\b",
+        "\\bgenerat\\w*\\b",
+        "\\bstatements?\\b",
+        "\\bmetadata\\b",
+        "\\bverif\\w*\\b",
+        "\\bSBOMs?\\b"
+      ]
+    },
+    {
+      "term_id": "term_vex_statement",
+      "canonical_term": "VEX",
+      "category": "security",
+      "definition_short": "Документ, де виробник пояснює, чи справді вразливість компонента загрожує його продукту.",
+      "uk_gloss": "VEX",
+      "required_context": [
+        "\\bSBOMs?\\b",
+        "\\bvulnerabilit\\w*\\b",
+        "\\bCVEs?\\b",
+        "\\bdocuments?\\b",
+        "\\bstatements?\\b",
+        "\\bOpenVEX\\b",
+        "\\badvisor\\w*\\b",
+        "\\bSPDX\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_transparency_log",
+      "canonical_term": "transparency log",
+      "aliases": [
+        "transparency logs"
+      ],
+      "category": "security",
+      "definition_short": "Відкритий журнал, куди можна лише дописувати, тож таємний підпис чи сертифікат стане видно.",
+      "uk_gloss": "журнал прозорості"
+    },
+    {
+      "term_id": "term_key_management",
+      "canonical_term": "key management",
+      "category": "security",
+      "definition_short": "Створення, зберігання, заміна й знищення ключів шифрування.",
+      "uk_gloss": "керування ключами",
+      "required_context": [
+        "\\bencrypt\\w*\\b",
+        "\\bcrypto\\w*\\b",
+        "\\bsecur\\w*\\b",
+        "\\bsecrets?\\b",
+        "\\bcertificates?\\b",
+        "\\bHSMs?\\b",
+        "\\bservices?\\b",
+        "\\bsystems?\\b",
+        "\\bkeys\\b"
+      ]
+    },
+    {
+      "term_id": "term_signing_key",
+      "canonical_term": "signing key",
+      "aliases": [
+        "signing keys"
+      ],
+      "category": "security",
+      "definition_short": "Таємний ключ, яким ставлять цифровий підпис під програмою або повідомленням.",
+      "uk_gloss": "ключ підпису"
+    },
+    {
+      "term_id": "term_symmetric_key",
+      "canonical_term": "symmetric key",
+      "aliases": [
+        "symmetric keys"
+      ],
+      "category": "security",
+      "definition_short": "Один і той самий таємний ключ, яким і шифрують, і розшифровують.",
+      "uk_gloss": "симетричний ключ"
+    },
+    {
+      "term_id": "term_shared_secret",
+      "canonical_term": "shared secret",
+      "aliases": [
+        "shared secrets"
+      ],
+      "category": "security",
+      "definition_short": "Значення, відоме лише двом сторонам, з якого роблять ключ шифрування.",
+      "uk_gloss": "спільний секрет"
+    },
+    {
+      "term_id": "term_post_quantum",
+      "canonical_term": "post-quantum",
+      "aliases": [
+        "quantum-safe",
+        "post quantum",
+        "quantum safe"
+      ],
+      "category": "security",
+      "definition_short": "Стійкий до зламу квантовим комп'ютером. Так називають нові алгоритми шифрування.",
+      "uk_gloss": "постквантовий"
+    },
+    {
+      "term_id": "term_access_control",
+      "canonical_term": "access control",
+      "aliases": [
+        "access controls"
+      ],
+      "category": "security",
+      "definition_short": "Правила, хто і що може робити з файлами, даними чи службами.",
+      "uk_gloss": "керування доступом"
+    },
+    {
+      "term_id": "term_audit_log",
+      "canonical_term": "audit log",
+      "aliases": [
+        "audit logs"
+      ],
+      "category": "security",
+      "definition_short": "Запис про те, хто, коли й що змінив у системі, для перевірок і розслідувань.",
+      "uk_gloss": "журнал аудиту"
+    },
+    {
+      "term_id": "term_vulnerability_management",
+      "canonical_term": "vulnerability management",
+      "category": "security",
+      "definition_short": "Постійний пошук, оцінка й виправлення дір у програмах, які використовує компанія.",
+      "uk_gloss": "керування вразливостями"
+    },
+    {
+      "term_id": "term_workload_identity",
+      "canonical_term": "workload identity",
+      "aliases": [
+        "workload identities"
+      ],
+      "category": "security",
+      "definition_short": "Посвідчення, яке отримує програма чи контейнер, щоб входити до інших служб без паролів.",
+      "uk_gloss": "ідентичність служби"
+    },
+    {
+      "term_id": "term_linux_security_module",
+      "canonical_term": "Linux Security Module",
+      "aliases": [
+        "Linux Security Modules",
+        "LSM",
+        "LSMs"
+      ],
+      "category": "security",
+      "definition_short": "Місця в ядрі, де SELinux, AppArmor чи BPF вирішують, дозволити дію чи ні.",
+      "uk_gloss": "модуль безпеки Linux",
+      "required_context": [
+        "\\bkernels?\\b",
+        "\\bhooks?\\b",
+        "\\be?BPF\\b",
+        "\\bSELinux\\b",
+        "\\bAppArmor\\b",
+        "\\bsecurity\\b",
+        "\\bLandlock\\b",
+        "\\bmodules?\\b"
+      ],
+      "negative_context": [
+        "\\bLSM\\W+trees?\\b"
+      ]
+    },
+    {
+      "term_id": "term_landlock",
+      "canonical_term": "Landlock",
+      "category": "security",
+      "definition_short": "Дає програмі самій обмежити власний доступ до файлів, без прав адміністратора.",
+      "uk_gloss": "Landlock",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_sandboxing",
+      "canonical_term": "sandboxing",
+      "category": "security",
+      "definition_short": "Запуск програми в обмеженому середовищі, з якого вона не дістане решту системи.",
+      "uk_gloss": "ізоляція в пісочниці"
+    },
+    {
+      "term_id": "term_handshake_protocol",
+      "canonical_term": "handshake",
+      "aliases": [
+        "handshakes"
+      ],
+      "category": "security",
+      "definition_short": "Перші повідомлення, якими дві сторони домовляються про з'єднання та ключі.",
+      "uk_gloss": "рукостискання",
+      "required_context": [
+        "\\bTLS\\b",
+        "\\bSSL\\b",
+        "\\bTCP\\b",
+        "\\bprotocols?\\b",
+        "\\bservers?\\b",
+        "\\bcrypto\\w*\\b",
+        "\\bcertificates?\\b",
+        "\\bWireGuard\\b",
+        "\\bQUIC\\b",
+        "\\bpackets?\\b",
+        "\\bmessages?\\b",
+        "\\bduring\\b",
+        "\\bauthenticat\\w*\\b",
+        "\\bpost\\W?handshake\\b"
+      ],
+      "negative_context": [
+        "\\bfirm\\s+handshakes?\\b"
+      ]
+    },
+    {
+      "term_id": "term_memory_safe",
+      "canonical_term": "memory-safe",
+      "aliases": [
+        "memory safe"
+      ],
+      "category": "security",
+      "definition_short": "Мова або код, де неможливо випадково вийти за межі масиву чи взяти звільнену пам'ять.",
+      "uk_gloss": "безпечний щодо пам'яті"
+    },
+    {
+      "term_id": "term_file_system",
+      "canonical_term": "file system",
+      "aliases": [
+        "file systems",
+        "filesystem",
+        "filesystems"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Визначає, як файли й теки лежать на диску: ext4, NTFS, Btrfs.",
+      "uk_gloss": "файлова система"
+    },
+    {
+      "term_id": "term_address_space",
+      "canonical_term": "address space",
+      "aliases": [
+        "address spaces"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Усі адреси пам'яті, до яких може звертатися програма. У кожного процесу він свій.",
+      "uk_gloss": "адресний простір"
+    },
+    {
+      "term_id": "term_physical_memory",
+      "canonical_term": "physical memory",
+      "category": "operating_systems",
+      "definition_short": "Справжні мікросхеми пам'яті, на відміну від віртуальних адрес, які бачить програма.",
+      "uk_gloss": "фізична пам'ять"
+    },
+    {
+      "term_id": "term_memory_pressure",
+      "canonical_term": "memory pressure",
+      "category": "operating_systems",
+      "definition_short": "Стан, коли вільна пам'ять закінчується і система мусить щось витісняти.",
+      "uk_gloss": "брак пам'яті"
+    },
+    {
+      "term_id": "term_memory_footprint",
+      "canonical_term": "memory footprint",
+      "aliases": [
+        "memory footprints"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Скільки пам'яті займає програма під час роботи.",
+      "uk_gloss": "споживання пам'яті"
+    },
+    {
+      "term_id": "term_page_size_memory",
+      "canonical_term": "page size",
+      "aliases": [
+        "page sizes"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Найменша частина пам'яті, якою керує система: зазвичай 4 КБ, на Mac 16 КБ.",
+      "uk_gloss": "розмір сторінки",
+      "required_context": [
+        "\\bmemory\\b",
+        "\\bkernels?\\b",
+        "\\bARM\\w*\\b",
+        "\\bkilobytes?\\b",
+        "\\bTLB\\b",
+        "\\bhuge\\b",
+        "\\ballocat\\w*\\b",
+        "\\bdatabases?\\b",
+        "\\bx86\\b",
+        "\\bvirtual\\b",
+        "\\bkernel\\b",
+        "\\bbytes\\b",
+        "\\b4K\\b",
+        "\\b16K\\b",
+        "\\b64K\\b",
+        "\\bARM\\b"
+      ],
+      "negative_context": [
+        "\\bpaper\\b",
+        "\\bpage\\s+size\\s+(?:A4|letter)\\b"
+      ]
+    },
+    {
+      "term_id": "term_mount_point",
+      "canonical_term": "mount point",
+      "aliases": [
+        "mount points"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Тека, у якій з'являється вміст підключеного диска чи мережевої папки.",
+      "uk_gloss": "точка монтування"
+    },
+    {
+      "term_id": "term_root_file_system",
+      "canonical_term": "root file system",
+      "aliases": [
+        "root file systems",
+        "rootfs"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Головна файлова система Linux, від якої починаються всі шляхи.",
+      "uk_gloss": "коренева файлова система"
+    },
+    {
+      "term_id": "term_kernel_mode",
+      "canonical_term": "kernel mode",
+      "category": "operating_systems",
+      "definition_short": "Режим процесора з повним доступом до заліза, у якому працює лише ядро.",
+      "uk_gloss": "режим ядра"
+    },
+    {
+      "term_id": "term_user_mode",
+      "canonical_term": "user mode",
+      "category": "operating_systems",
+      "definition_short": "Обмежений режим процесора, у якому працюють звичайні програми.",
+      "uk_gloss": "режим користувача"
+    },
+    {
+      "term_id": "term_kernel_driver",
+      "canonical_term": "kernel driver",
+      "aliases": [
+        "kernel drivers"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Драйвер, що працює всередині ядра, тому його помилка може звалити всю систему.",
+      "uk_gloss": "драйвер ядра"
+    },
+    {
+      "term_id": "term_hardware_interrupt_event",
+      "canonical_term": "interrupt",
+      "aliases": [
+        "interrupts"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Сигнал, на який процесор кидає поточну роботу й біжить обробляти подію.",
+      "uk_gloss": "переривання",
+      "required_context": [
+        "\\bkernels?\\b",
+        "\\bCPUs?\\b",
+        "\\bhandlers?\\b",
+        "\\bcontrollers?\\b",
+        "\\bdrivers?\\b",
+        "\\bhardware\\b",
+        "\\bdevices?\\b",
+        "\\bprocessors?\\b",
+        "\\bcores?\\b",
+        "\\btimers?\\b",
+        "\\bcontext\\b",
+        "\\blatency\\b",
+        "\\bdisabl\\w*\\b",
+        "\\bIRQs?\\b",
+        "\\binterrupt\\s+(?:handl\\w*|service|line|request|routine)\\b",
+        "\\bby\\s+(?:an\\s+)?interrupts?\\b",
+        "\\bthrough\\s+interrupts\\b",
+        "\\bsoftware\\b"
+      ],
+      "negative_context": [
+        "\\bto\\s+interrupt\\b",
+        "\\binterrupt\\s+(?:you|me|him|her|us)\\b"
+      ]
+    },
+    {
+      "term_id": "term_polling_loop",
+      "canonical_term": "polling",
+      "aliases": [
+        "busy polling"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Програма сама раз у раз перевіряє, чи є щось нове, замість чекати на сигнал.",
+      "uk_gloss": "опитування",
+      "required_context": [
+        "\\binterrupts?\\b",
+        "\\bAPIs?\\b",
+        "\\brequests?\\b",
+        "\\bkernels?\\b",
+        "\\bservers?\\b",
+        "\\bdevices?\\b",
+        "\\bloops?\\b",
+        "\\bbusy\\b",
+        "\\bdrivers?\\b",
+        "\\bintervals?\\b",
+        "\\bmilliseconds?\\b",
+        "\\bpackets?\\b",
+        "\\bCPUs?\\b",
+        "\\bquery\\w*\\b",
+        "\\bconstantly\\b",
+        "\\balert\\w*\\b",
+        "\\bdata\\b"
+      ],
+      "negative_context": [
+        "\\bpolling\\s+(?:stations?|places?|days?)\\b"
+      ]
+    },
+    {
+      "term_id": "term_unix_domain_socket",
+      "canonical_term": "Unix domain socket",
+      "aliases": [
+        "Unix domain sockets",
+        "domain socket",
+        "domain sockets",
+        "Unix socket",
+        "Unix sockets"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Канал зв'язку між програмами на одному комп'ютері через спеціальний файл.",
+      "uk_gloss": "сокет Unix"
+    },
+    {
+      "term_id": "term_linux_namespace_network",
+      "canonical_term": "network namespace",
+      "aliases": [
+        "network namespaces"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Окремі мережеві карти, адреси й маршрути, видимі лише контейнеру.",
+      "uk_gloss": "мережевий простір імен"
+    },
+    {
+      "term_id": "term_tracepoint",
+      "canonical_term": "tracepoint",
+      "aliases": [
+        "tracepoints",
+        "trace point",
+        "trace points"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Наперед підготовлене місце в ядрі, до якого можна під'єднати свій код для спостереження.",
+      "uk_gloss": "точка трасування"
+    },
+    {
+      "term_id": "term_bpf_type_format",
+      "canonical_term": "BTF",
+      "category": "operating_systems",
+      "definition_short": "Опис типів ядра, завдяки якому одна програма eBPF працює на різних версіях Linux.",
+      "uk_gloss": "BTF",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ebpf_verifier",
+      "canonical_term": "eBPF verifier",
+      "aliases": [
+        "BPF verifier"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Частина ядра, що перед запуском перевіряє, чи програма eBPF безпечна й колись завершиться.",
+      "uk_gloss": "верифікатор eBPF"
+    },
+    {
+      "term_id": "term_bpf_map",
+      "canonical_term": "BPF map",
+      "aliases": [
+        "BPF maps",
+        "eBPF map",
+        "eBPF maps"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Сховище «ключ і значення», через яке програма eBPF обмінюється даними з іншими.",
+      "uk_gloss": "таблиця BPF"
+    },
+    {
+      "term_id": "term_bpftrace",
+      "canonical_term": "bpftrace",
+      "aliases": [
+        "BPF trace"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Проста мова, якою однією командою спостерігають за ядром і програмами через eBPF.",
+      "uk_gloss": "bpftrace",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_u_boot",
+      "canonical_term": "U-Boot",
+      "aliases": [
+        "U Boot"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Завантажувач для плат і вбудованих пристроїв, що готує залізо й запускає Linux.",
+      "uk_gloss": "U-Boot",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_grub_loader",
+      "canonical_term": "GRUB",
+      "category": "operating_systems",
+      "definition_short": "Завантажувач, що першим показує меню вибору системи на багатьох комп'ютерах з Linux.",
+      "uk_gloss": "GRUB",
+      "required_context": [
+        "\\bboot\\w*\\b",
+        "\\bLinux\\b",
+        "\\bkernels?\\b",
+        "\\bmenu\\b",
+        "\\bUEFI\\b",
+        "\\bEFI\\b",
+        "\\bconfig\\w*\\b",
+        "\\bdistro\\w*\\b",
+        "\\bshim\\b",
+        "\\bsecure\\b",
+        "\\bpartitions?\\b",
+        "\\b(?-i:GRUB|Grub)\\b",
+        "\\bcompilation\\b",
+        "\\bversion\\b",
+        "\\bload\\b",
+        "\\bdistribution\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_coreboot",
+      "canonical_term": "coreboot",
+      "aliases": [
+        "core boot"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Відкрита прошивка, що замінює фірмовий BIOS і запускає комп'ютер швидше.",
+      "uk_gloss": "coreboot",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_edk2",
+      "canonical_term": "EDK2",
+      "aliases": [
+        "EDK II"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Відкритий код від Intel та спільноти, на якому виробники будують прошивки UEFI.",
+      "uk_gloss": "EDK2",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_unified_kernel_image",
+      "canonical_term": "unified kernel image",
+      "aliases": [
+        "unified kernel images",
+        "UKI",
+        "UKIs"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Ядро, початкова система й параметри в одному підписаному файлі для UEFI.",
+      "uk_gloss": "єдиний образ ядра"
+    },
+    {
+      "term_id": "term_acpi",
+      "canonical_term": "ACPI",
+      "category": "operating_systems",
+      "definition_short": "Стандарт, через який прошивка повідомляє системі про залізо та керування живленням.",
+      "uk_gloss": "ACPI",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_baseboard_management_controller",
+      "canonical_term": "BMC",
+      "aliases": [
+        "BMCs",
+        "baseboard management controller"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Окремий мініатюрний комп'ютер на сервері, через який ним керують навіть вимкненим.",
+      "uk_gloss": "BMC",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_virtual_machine_monitor",
+      "canonical_term": "VMM",
+      "aliases": [
+        "VMMs",
+        "virtual machine monitor",
+        "virtual machine monitors"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Програма, що створює віртуальні машини й показує їм віртуальне залізо: QEMU, Firecracker.",
+      "uk_gloss": "VMM",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_firecracker_vmm",
+      "canonical_term": "Firecracker",
+      "category": "operating_systems",
+      "definition_short": "Програма Amazon, що запускає крихітні віртуальні машини за частку секунди.",
+      "uk_gloss": "Firecracker",
+      "required_context": [
+        "\\bmicro\\s?VMs?\\b",
+        "\\bVMs?\\b",
+        "\\bVMMs?\\b",
+        "\\bAmazon\\b",
+        "\\bAWS\\b",
+        "\\bLambda\\b",
+        "\\bQEMU\\b",
+        "\\bKVM\\b",
+        "\\bhypervisors?\\b",
+        "\\bRust\\b",
+        "\\bserverless\\b",
+        "\\b(?-i:[a-z]+\\s+Firecracker)\\b",
+        "\\bboot\\w*\\b",
+        "\\bJSON\\b",
+        "\\bopen-source\\b",
+        "\\btool\\b",
+        "\\bconfig\\w*\\b",
+        "\\bPython\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_guest_os",
+      "canonical_term": "guest OS",
+      "aliases": [
+        "guest operating system",
+        "guest operating systems"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Операційна система всередині віртуальної машини.",
+      "uk_gloss": "гостьова система"
+    },
+    {
+      "term_id": "term_host_kernel",
+      "canonical_term": "host kernel",
+      "aliases": [
+        "host kernels"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Ядро комп'ютера, на якому працюють віртуальні машини або контейнери.",
+      "uk_gloss": "ядро основної системи"
+    },
+    {
+      "term_id": "term_live_patching",
+      "canonical_term": "live patching",
+      "aliases": [
+        "livepatching",
+        "live patch",
+        "live patches"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Заміна вразливого коду ядра без перезавантаження сервера.",
+      "uk_gloss": "виправлення наживо"
+    },
+    {
+      "term_id": "term_checkpoint_restore",
+      "canonical_term": "checkpoint",
+      "aliases": [
+        "checkpoints",
+        "checkpointing"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Збережений стан програми або навчання, з якого можна продовжити після зупинки.",
+      "uk_gloss": "контрольна точка",
+      "required_context": [
+        "\\bcontainers?\\b",
+        "\\bprocess\\w*\\b",
+        "\\brestor\\w*\\b",
+        "\\bmodels?\\b",
+        "\\btrain\\w*\\b",
+        "\\bsnapshots?\\b",
+        "\\bdatabases?\\b",
+        "\\bstates?\\b",
+        "\\bsav\\w+\\b",
+        "\\bweights?\\b",
+        "\\bimages?\\b",
+        "\\bCRIU\\b",
+        "\\bmemory\\b",
+        "\\bmechanism\\b",
+        "\\bmultiple\\b",
+        "\\bGPU\\b",
+        "\\bfiles?\\b",
+        "\\bload\\w*\\b",
+        "\\bresum\\w*\\b",
+        "\\bkernel\\b",
+        "\\bfrozen\\b",
+        "\\bbenchmark\\b",
+        "\\btool\\b"
+      ],
+      "negative_context": [
+        "\\b(?:police|military|border|security)\\s+checkpoints?\\b"
+      ]
+    },
+    {
+      "term_id": "term_zephyr_rtos",
+      "canonical_term": "Zephyr",
+      "category": "operating_systems",
+      "definition_short": "Невелика операційна система реального часу для датчиків і мікроконтролерів.",
+      "uk_gloss": "Zephyr",
+      "required_context": [
+        "\\bRTOS\\b",
+        "\\bembedded\\b",
+        "\\bboards?\\b",
+        "\\bmicrocontrollers?\\b",
+        "\\bkernels?\\b",
+        "\\bfirmware\\b",
+        "\\bdevices?\\b",
+        "\\breal-time\\b",
+        "\\bbuild\\b",
+        "\\bLinux\\b",
+        "\\bproject\\b",
+        "\\bBluetooth\\b",
+        "\\b(?-i:[a-z]+\\s+Zephyr)\\b",
+        "\\bSPDX\\b",
+        "\\bgenerates\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_yocto_project",
+      "canonical_term": "Yocto",
+      "aliases": [
+        "Yocto Project"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Набір інструментів, яким збирають власний Linux для пристроїв.",
+      "uk_gloss": "Yocto",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_openwrt",
+      "canonical_term": "OpenWrt",
+      "aliases": [
+        "Open WRT"
+      ],
+      "category": "operating_systems",
+      "definition_short": "Вільна система на Linux для домашніх роутерів.",
+      "uk_gloss": "OpenWrt",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_embedded_linux",
+      "canonical_term": "embedded Linux",
+      "category": "operating_systems",
+      "definition_short": "Linux усередині пристроїв: роутерів, телевізорів, верстатів.",
+      "uk_gloss": "вбудований Linux"
+    },
+    {
+      "term_id": "term_nfs_protocol",
+      "canonical_term": "NFS",
+      "category": "operating_systems",
+      "definition_short": "Дає працювати з теками іншого комп'ютера через мережу, як зі своїми.",
+      "uk_gloss": "NFS",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_vector_extension",
+      "canonical_term": "vector extension",
+      "aliases": [
+        "vector extensions"
+      ],
+      "category": "hardware",
+      "definition_short": "Додаткові команди процесора, що обробляють багато чисел за один раз.",
+      "uk_gloss": "векторне розширення"
+    },
+    {
+      "term_id": "term_risc_v_vector",
+      "canonical_term": "RVV",
+      "aliases": [
+        "RISC-V Vector",
+        "RISC V Vector"
+      ],
+      "category": "hardware",
+      "definition_short": "Векторні команди RISC-V, де ту саму програму можна запустити на чипах з різною довжиною векторів.",
+      "uk_gloss": "RVV",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_hardware_accelerator",
+      "canonical_term": "hardware accelerator",
+      "aliases": [
+        "hardware accelerators",
+        "accelerator",
+        "accelerators"
+      ],
+      "category": "hardware",
+      "definition_short": "Окремий чип для однієї роботи, наприклад для нейромереж чи відео.",
+      "uk_gloss": "апаратний прискорювач",
+      "required_context": [
+        "\\bhardware\\b",
+        "\\bGPUs?\\b",
+        "\\bAI\\b",
+        "\\bchips?\\b",
+        "\\bmodels?\\b",
+        "\\bCPUs?\\b",
+        "\\bFPGAs?\\b",
+        "\\bdrivers?\\b",
+        "\\binference\\b",
+        "\\bdevices?\\b",
+        "\\bcomput\\w*\\b",
+        "\\bTPUs?\\b",
+        "\\bNPUs?\\b",
+        "\\bmemory\\b",
+        "\\blearning\\b",
+        "\\bneural\\b",
+        "\\bnetwork\\b",
+        "\\bML\\b",
+        "\\bMLIR\\b",
+        "\\bXLA\\b",
+        "\\bNVIDIA\\b",
+        "\\bvendor\\w*\\b",
+        "\\bkernels?\\b",
+        "\\btensor\\w*\\b",
+        "\\boffload\\w*\\b",
+        "\\bsupport\\w*\\b",
+        "\\bprogram\\w*\\b",
+        "\\bcode\\b",
+        "\\bcustom\\b",
+        "\\bdifferent\\b",
+        "\\bmultiple\\b"
+      ],
+      "negative_context": [
+        "\\bparticle\\s+accelerators?\\b",
+        "\\bstart-?up\\s+accelerators?\\b",
+        "\\bbusiness\\s+accelerators?\\b",
+        "\\baccelerator\\s+pedal\\b"
+      ]
+    },
+    {
+      "term_id": "term_printed_circuit_board",
+      "canonical_term": "PCB",
+      "aliases": [
+        "PCBs",
+        "printed circuit board",
+        "printed circuit boards"
+      ],
+      "category": "hardware",
+      "definition_short": "Пластина з мідними доріжками, на якій розпаяно деталі пристрою.",
+      "uk_gloss": "PCB",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_process_design_kit",
+      "canonical_term": "PDK",
+      "aliases": [
+        "PDKs",
+        "process design kit",
+        "process design kits"
+      ],
+      "category": "hardware",
+      "definition_short": "Набір правил і готових деталей від заводу, без якого не спроєктувати мікросхему.",
+      "uk_gloss": "PDK",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_register_transfer_level",
+      "canonical_term": "RTL",
+      "category": "hardware",
+      "definition_short": "Опис мікросхеми мовою Verilog чи VHDL: регістри й дані, що ходять між ними.",
+      "uk_gloss": "RTL",
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\bRTL\\s+(?:languages?|TV|text|layout)\\b"
+      ]
+    },
+    {
+      "term_id": "term_digital_signal_processor",
+      "canonical_term": "DSP",
+      "aliases": [
+        "DSPs"
+      ],
+      "category": "hardware",
+      "definition_short": "Процесор або алгоритми для обробки звуку, радіо й сигналів датчиків.",
+      "uk_gloss": "DSP",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_microcontroller_mcu",
+      "canonical_term": "MCU",
+      "aliases": [
+        "MCUs"
+      ],
+      "category": "hardware",
+      "definition_short": "Мікроконтролер: невеликий комп'ютер в одному чипі для побутових пристроїв.",
+      "uk_gloss": "MCU",
+      "required_context": [
+        "\\bchips?\\b",
+        "\\bfirmware\\b",
+        "\\bmicrocontrollers?\\b",
+        "\\bembedded\\b",
+        "\\bboards?\\b",
+        "\\bsensors?\\b",
+        "\\bhardware\\b",
+        "\\bpower\\b",
+        "\\bRAM\\b",
+        "\\bflash\\b",
+        "\\bcode\\b",
+        "\\bdevices?\\b",
+        "\\bCortex\\b",
+        "\\bRust\\b"
+      ],
+      "negative_context": [
+        "\\bMarvel\\b",
+        "\\bmovies?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_serial_port",
+      "canonical_term": "serial port",
+      "aliases": [
+        "serial ports",
+        "serial console"
+      ],
+      "category": "hardware",
+      "definition_short": "Простий порт, що передає біти один за одним. Через нього налагоджують плати.",
+      "uk_gloss": "послідовний порт"
+    },
+    {
+      "term_id": "term_tape_out",
+      "canonical_term": "tape-out",
+      "aliases": [
+        "tapeout"
+      ],
+      "category": "hardware",
+      "definition_short": "Момент, коли готовий проєкт мікросхеми надсилають на завод.",
+      "uk_gloss": "передача у виробництво"
+    },
+    {
+      "term_id": "term_crystal_oscillator",
+      "canonical_term": "oscillator",
+      "aliases": [
+        "oscillators"
+      ],
+      "category": "hardware",
+      "definition_short": "Схема, що видає рівний ритм, за яким працює чип або радіо.",
+      "uk_gloss": "генератор частоти"
+    },
+    {
+      "term_id": "term_emulator_hw",
+      "canonical_term": "emulator",
+      "aliases": [
+        "emulators"
+      ],
+      "category": "hardware",
+      "definition_short": "Програма, що вдає іншу машину, тож на ній працюють чужі або старі програми.",
+      "uk_gloss": "емулятор"
+    },
+    {
+      "term_id": "term_hardware_acceleration",
+      "canonical_term": "hardware acceleration",
+      "category": "hardware",
+      "definition_short": "Важку роботу, наприклад відео, виконує спеціальна мікросхема, а не процесор.",
+      "uk_gloss": "апаратне прискорення"
+    },
+    {
+      "term_id": "term_load_balancing",
+      "canonical_term": "load balancing",
+      "category": "networking",
+      "definition_short": "Розподіл запитів між кількома серверами, щоб жоден не перевантажився.",
+      "uk_gloss": "балансування навантаження"
+    },
+    {
+      "term_id": "term_network_stack",
+      "canonical_term": "network stack",
+      "aliases": [
+        "network stacks",
+        "networking stack",
+        "networking stacks"
+      ],
+      "category": "networking",
+      "definition_short": "Шари програм, через які проходить пакет: від мережевої карти до програми.",
+      "uk_gloss": "мережевий стек"
+    },
+    {
+      "term_id": "term_dns_resolver",
+      "canonical_term": "DNS resolver",
+      "aliases": [
+        "DNS resolvers"
+      ],
+      "category": "networking",
+      "definition_short": "Програма або сервер, що за назвою сайту знаходить його адресу.",
+      "uk_gloss": "DNS-резолвер"
+    },
+    {
+      "term_id": "term_virtual_routing_forwarding",
+      "canonical_term": "VRF",
+      "aliases": [
+        "VRFs"
+      ],
+      "category": "networking",
+      "definition_short": "Кілька незалежних таблиць маршрутів в одному маршрутизаторі.",
+      "uk_gloss": "VRF",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_evpn",
+      "canonical_term": "EVPN",
+      "category": "networking",
+      "definition_short": "Поєднує віддалені мережі так, ніби вони в одному комутаторі, а адреси розносить BGP.",
+      "uk_gloss": "EVPN",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_sflow_monitoring",
+      "canonical_term": "sFlow",
+      "category": "networking",
+      "definition_short": "Комутатор надсилає вибірку пакетів, щоб бачити, чим зайнята мережа, без її сповільнення.",
+      "uk_gloss": "sFlow",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_netbox_dcim",
+      "canonical_term": "NetBox",
+      "category": "networking",
+      "definition_short": "Облікова система для мереж: які є сервери, кабелі, адреси й де вони стоять.",
+      "uk_gloss": "NetBox",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_link_aggregation",
+      "canonical_term": "link aggregation",
+      "category": "networking",
+      "definition_short": "Кілька мережевих кабелів працюють як один швидший, а обрив одного не страшний.",
+      "uk_gloss": "об'єднання каналів"
+    },
+    {
+      "term_id": "term_container_network_interface",
+      "canonical_term": "CNI",
+      "aliases": [
+        "CNIs",
+        "Container Network Interface"
+      ],
+      "category": "networking",
+      "definition_short": "Стандарт, за яким Kubernetes під'єднує контейнери до мережі.",
+      "uk_gloss": "CNI",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_cilium_cni",
+      "canonical_term": "Cilium",
+      "category": "networking",
+      "definition_short": "Мережа й захист для Kubernetes, що працюють просто в ядрі через eBPF.",
+      "uk_gloss": "Cilium",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_stateful_firewall",
+      "canonical_term": "stateful firewall",
+      "aliases": [
+        "stateful firewalls"
+      ],
+      "category": "networking",
+      "definition_short": "Пам'ятає відкриті з'єднання, тому пропускає відповіді на ваші ж запити.",
+      "uk_gloss": "брандмауер зі станом"
+    },
+    {
+      "term_id": "term_packet_fragmentation",
+      "canonical_term": "packet fragmentation",
+      "aliases": [
+        "IP fragmentation"
+      ],
+      "category": "networking",
+      "definition_short": "Завеликий пакет ділять на частини, а отримувач збирає їх назад.",
+      "uk_gloss": "фрагментація пакетів"
+    },
+    {
+      "term_id": "term_webtransport",
+      "canonical_term": "WebTransport",
+      "aliases": [
+        "Web Transport"
+      ],
+      "category": "networking",
+      "definition_short": "Дає браузеру обмінюватися даними із сервером через HTTP/3: утрачений пакет не затримує решту.",
+      "uk_gloss": "WebTransport",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_server_federation",
+      "canonical_term": "federation",
+      "category": "networking",
+      "definition_short": "Незалежні сервери обмінюються даними, тож користувачі різних серверів спілкуються між собою.",
+      "uk_gloss": "федерація",
+      "required_context": [
+        "\\bservers?\\b",
+        "\\bidentit\\w*\\b",
+        "\\bprotocols?\\b",
+        "\\bMatrix\\b",
+        "\\bFediverse\\b",
+        "\\bclusters?\\b",
+        "\\binstances?\\b",
+        "\\bActivityPub\\b",
+        "\\bMastodon\\b",
+        "\\bGraphQL\\b",
+        "\\bdecentrali\\w*\\b",
+        "\\bXMPP\\b",
+        "\\bplatform\\b",
+        "\\bHPC\\b",
+        "\\bsync\\w*\\b",
+        "\\bmetadata\\b"
+      ],
+      "negative_context": [
+        "\\b(?:football|tennis|sports?|Russian|trade)\\s+federation\\b"
+      ]
+    },
+    {
+      "term_id": "term_fediverse",
+      "canonical_term": "Fediverse",
+      "category": "networking",
+      "definition_short": "Мережа незалежних соцмереж, як-от Mastodon, що обмінюються дописами між собою.",
+      "uk_gloss": "Fediverse",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_activitypub",
+      "canonical_term": "ActivityPub",
+      "aliases": [
+        "Activity Pub"
+      ],
+      "category": "networking",
+      "definition_short": "Протокол, через який сервери Mastodon та інших соцмереж передають дописи й підписки.",
+      "uk_gloss": "ActivityPub",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_key_value_pair",
+      "canonical_term": "key-value pair",
+      "aliases": [
+        "key-value pairs",
+        "key value pair",
+        "key value pairs"
+      ],
+      "category": "databases",
+      "definition_short": "Назва та прив'язані до неї дані, наприклад «мова: українська».",
+      "uk_gloss": "пара «ключ і значення»"
+    },
+    {
+      "term_id": "term_storage_engine",
+      "canonical_term": "storage engine",
+      "aliases": [
+        "storage engines"
+      ],
+      "category": "databases",
+      "definition_short": "Частина бази даних, що безпосередньо записує й читає дані з диска.",
+      "uk_gloss": "рушій зберігання"
+    },
+    {
+      "term_id": "term_query_engine",
+      "canonical_term": "query engine",
+      "aliases": [
+        "query engines"
+      ],
+      "category": "databases",
+      "definition_short": "Частина бази, що розбирає запит, складає план і виконує його.",
+      "uk_gloss": "рушій запитів"
+    },
+    {
+      "term_id": "term_vector_search",
+      "canonical_term": "vector search",
+      "aliases": [
+        "similarity search"
+      ],
+      "category": "databases",
+      "definition_short": "Знаходить дані, схожі за змістом, порівнюючи числові вектори, а не слова.",
+      "uk_gloss": "векторний пошук"
+    },
+    {
+      "term_id": "term_hybrid_search",
+      "canonical_term": "hybrid search",
+      "category": "databases",
+      "definition_short": "Поєднує пошук за словами й за змістом, щоб узяти найкраще від обох.",
+      "uk_gloss": "гібридний пошук"
+    },
+    {
+      "term_id": "term_data_ingestion",
+      "canonical_term": "data ingestion",
+      "aliases": [
+        "ingestion"
+      ],
+      "category": "databases",
+      "definition_short": "Завантаження даних з різних джерел у базу чи сховище, часто безперервне.",
+      "uk_gloss": "приймання даних",
+      "required_context": [
+        "\\bdata\\b",
+        "\\bdatabases?\\b",
+        "\\bpipelines?\\b",
+        "\\brows?\\b",
+        "\\brecords?\\b",
+        "\\bquer\\w+\\b",
+        "\\bstream\\w*\\b",
+        "\\blogs?\\b",
+        "\\bmetrics?\\b",
+        "\\bsecond\\b",
+        "\\bdocuments?\\b",
+        "\\bKafka\\b",
+        "\\boptimized\\b",
+        "\\brates?\\b",
+        "\\bevents?\\b",
+        "\\baverage\\b",
+        "\\bpipeline\\b",
+        "\\bB3\\b",
+        "\\bcardinality\\b"
+      ]
+    },
+    {
+      "term_id": "term_binary_log",
+      "canonical_term": "binlog",
+      "aliases": [
+        "binlogs",
+        "binary log",
+        "binary logs"
+      ],
+      "category": "databases",
+      "definition_short": "Журнал усіх змін у MySQL, з якого копії бази повторюють їх у себе.",
+      "uk_gloss": "двійковий журнал"
+    },
+    {
+      "term_id": "term_physical_replication",
+      "canonical_term": "physical replication",
+      "category": "databases",
+      "definition_short": "Копія бази повторює зміни байт у байт, тому вона точна, але потребує тієї ж версії.",
+      "uk_gloss": "фізична реплікація"
+    },
+    {
+      "term_id": "term_database_replica",
+      "canonical_term": "replica",
+      "aliases": [
+        "replicas"
+      ],
+      "category": "databases",
+      "definition_short": "Копія бази або служби, що бере на себе частину роботи чи підміняє головну.",
+      "uk_gloss": "репліка",
+      "required_context": [
+        "\\bdatabases?\\b",
+        "\\bprimary\\b",
+        "\\breads\\b",
+        "\\bnodes?\\b",
+        "\\bclusters?\\b",
+        "\\blag\\b",
+        "\\bwrites\\b",
+        "\\bshards?\\b",
+        "\\bpartitions?\\b",
+        "\\bPostgres\\w*\\b",
+        "\\bMySQL\\b",
+        "\\bsync\\w*\\b",
+        "\\breplicat\\w*\\b",
+        "\\bservers?\\b",
+        "\\bpods?\\b",
+        "\\bsource\\b",
+        "\\bbinary\\b",
+        "\\blog\\w*\\b",
+        "\\bcatch\\b",
+        "\\bhours\\b",
+        "\\bstandby\\b",
+        "\\bfailover\\b",
+        "\\bconnect\\w*\\b",
+        "\\bcopying\\b",
+        "\\bsecond\\b",
+        "\\brow\\b",
+        "\\benable\\w*\\b"
+      ]
+    },
+    {
+      "term_id": "term_prepared_statement",
+      "canonical_term": "prepared statement",
+      "aliases": [
+        "prepared statements"
+      ],
+      "category": "databases",
+      "definition_short": "Запит, який база розібрала наперед, а значення підставляє потім. Захищає від SQL-ін'єкцій.",
+      "uk_gloss": "підготовлений запит"
+    },
+    {
+      "term_id": "term_group_by_clause",
+      "canonical_term": "GROUP BY",
+      "category": "databases",
+      "definition_short": "Частина запиту SQL, що збирає рядки в групи, щоб порахувати кожну окремо.",
+      "uk_gloss": "GROUP BY",
+      "required_context": [
+        "\\bSQL\\b",
+        "\\bquer\\w+\\b",
+        "\\baggregat\\w*\\b",
+        "\\bcolumns?\\b",
+        "\\brows?\\b",
+        "\\btables?\\b",
+        "\\bselect\\b",
+        "\\bcount\\b",
+        "\\bsum\\b",
+        "\\bclauses?\\b",
+        "\\b(?-i:GROUP)\\b",
+        "\\bgrouping\\b",
+        "\\bfilters?\\b",
+        "\\bimplementation\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_asof_join",
+      "canonical_term": "ASOF join",
+      "aliases": [
+        "ASOF joins",
+        "as-of join",
+        "as-of joins",
+        "as of join",
+        "as of joins"
+      ],
+      "category": "databases",
+      "definition_short": "До кожного рядка додає запис з іншої таблиці, найближчий за часом.",
+      "uk_gloss": "з'єднання за найближчим часом"
+    },
+    {
+      "term_id": "term_merge_tree_engine",
+      "canonical_term": "MergeTree",
+      "aliases": [
+        "merge tree"
+      ],
+      "category": "databases",
+      "definition_short": "Основний спосіб зберігання в ClickHouse: швидко пише шматками, а потім зливає їх.",
+      "uk_gloss": "MergeTree",
+      "required_context": [
+        "\\bClick\\s?House\\b",
+        "\\bengines?\\b",
+        "\\btables?\\b",
+        "\\binserts?\\b",
+        "\\bparts?\\b",
+        "\\bqueries\\b",
+        "\\breplacing\\b",
+        "\\bfamily\\b",
+        "\\bvariation\\b",
+        "\\bcompaction\\b",
+        "\\bClickHouse\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_tidb",
+      "canonical_term": "TiDB",
+      "category": "databases",
+      "definition_short": "Розподілена база, сумісна з MySQL, що сама ділить дані між серверами.",
+      "uk_gloss": "TiDB",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_vitess",
+      "canonical_term": "Vitess",
+      "category": "databases",
+      "definition_short": "Ділить велику базу MySQL на частини й приховує це від програми. Створено для YouTube.",
+      "uk_gloss": "Vitess",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_time_series",
+      "canonical_term": "time series",
+      "aliases": [
+        "time series data"
+      ],
+      "category": "databases",
+      "definition_short": "Значення, записані по порядку часу: температура, курс, навантаження сервера.",
+      "uk_gloss": "часовий ряд"
+    },
+    {
+      "term_id": "term_transaction_id",
+      "canonical_term": "transaction ID",
+      "aliases": [
+        "transaction IDs"
+      ],
+      "category": "databases",
+      "definition_short": "Номер, за яким база визначає, які версії рядків бачить кожна транзакція.",
+      "uk_gloss": "номер транзакції"
+    },
+    {
+      "term_id": "term_tenant_isolation",
+      "canonical_term": "tenant",
+      "aliases": [
+        "tenants"
+      ],
+      "category": "databases",
+      "definition_short": "Окремий клієнт, чиї дані й ресурси відділено від решти в спільній системі.",
+      "uk_gloss": "орендар",
+      "required_context": [
+        "\\bmulti\\w*\\b",
+        "\\bcloud\\b",
+        "\\bclusters?\\b",
+        "\\bdatabases?\\b",
+        "\\bquer\\w+\\b",
+        "\\bisolat\\w*\\b",
+        "\\bdata\\b",
+        "\\bSaaS\\b",
+        "\\bshared\\b",
+        "\\bworkloads?\\b",
+        "\\bnamespaces?\\b",
+        "\\bmap\\b",
+        "\\bAPI\\b",
+        "\\bCLI\\b",
+        "\\bbehav\\w*\\b",
+        "\\brouting\\b",
+        "\\bnoisy\\b"
+      ],
+      "negative_context": [
+        "\\btenant\\s+(?:buildings?|houses?)\\b",
+        "\\blandlords?\\b",
+        "\\bapartments?\\b",
+        "\\brent\\b"
+      ]
+    },
+    {
+      "term_id": "term_local_first",
+      "canonical_term": "local-first",
+      "aliases": [
+        "local first"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Дані живуть на вашому пристрої, а синхронізація з іншими йде тоді, коли є мережа.",
+      "uk_gloss": "спершу локально",
+      "required_context": [
+        "\\bsoftware\\b",
+        "\\bapps?\\b",
+        "\\bsync\\w*\\b",
+        "\\bCRDTs?\\b",
+        "\\bdata\\b",
+        "\\bcollaborat\\w*\\b",
+        "\\boffline\\b",
+        "\\bapplications?\\b",
+        "\\bpeer\\b"
+      ]
+    },
+    {
+      "term_id": "term_multi_cluster",
+      "canonical_term": "multi-cluster",
+      "aliases": [
+        "multi cluster"
+      ],
+      "category": "distributed_systems",
+      "definition_short": "Робота відразу з кількома кластерами Kubernetes як з однією системою.",
+      "uk_gloss": "кілька кластерів"
+    },
+    {
+      "term_id": "term_llvm_ir",
+      "canonical_term": "LLVM IR",
+      "category": "compilers",
+      "definition_short": "Проміжна мова LLVM, у яку перетворюють код різних мов перед оптимізацією.",
+      "uk_gloss": "LLVM IR",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_code_generation",
+      "canonical_term": "code generation",
+      "aliases": [
+        "codegen",
+        "code gen"
+      ],
+      "category": "compilers",
+      "definition_short": "Останній етап компілятора або програма, що сама пише код за описом.",
+      "uk_gloss": "генерація коду"
+    },
+    {
+      "term_id": "term_debug_symbols",
+      "canonical_term": "debug symbols",
+      "aliases": [
+        "debug symbol",
+        "debug info"
+      ],
+      "category": "compilers",
+      "definition_short": "Дані, що пов'язують машинний код із назвами функцій і рядками початкового коду.",
+      "uk_gloss": "налагоджувальні символи"
+    },
+    {
+      "term_id": "term_dwarf_format",
+      "canonical_term": "DWARF",
+      "category": "compilers",
+      "definition_short": "Формат налагоджувальних даних у програмах Linux: які рядки, змінні й типи де лежать.",
+      "uk_gloss": "DWARF",
+      "required_context": [
+        "\\bdebug\\w*\\b",
+        "\\bELF\\b",
+        "\\bsymbols?\\b",
+        "\\bsections?\\b",
+        "\\bunwind\\w*\\b",
+        "\\bformat\\b",
+        "\\bstack\\b",
+        "\\binfo\\w*\\b",
+        "\\bcompil\\w*\\b",
+        "\\bBTF\\b",
+        "\\bGDB\\b",
+        "\\b(?-i:DWARF)\\b"
+      ],
+      "lock_mode": "exact",
+      "negative_context": [
+        "\\b(?:white|red|brown)\\s+dwarfs?\\b",
+        "\\bdwarf\\s+planets?\\b"
+      ]
+    },
+    {
+      "term_id": "term_trampoline_code",
+      "canonical_term": "trampoline",
+      "aliases": [
+        "trampolines"
+      ],
+      "category": "compilers",
+      "definition_short": "Короткий шматок коду, що лише перестрибує до потрібної функції, часто створений на ходу.",
+      "uk_gloss": "перехідник",
+      "required_context": [
+        "\\bfunctions?\\b",
+        "\\bcode\\b",
+        "\\bkernels?\\b",
+        "\\be?BPF\\b",
+        "\\bJIT\\b",
+        "\\baddress\\w*\\b",
+        "\\bstack\\b",
+        "\\bregisters?\\b",
+        "\\bimage\\b",
+        "\\bclear\\w*\\b",
+        "\\breturns?\\b",
+        "\\bthreads?\\b",
+        "\\bpage\\b"
+      ]
+    },
+    {
+      "term_id": "term_javascript_engine",
+      "canonical_term": "JavaScript engine",
+      "aliases": [
+        "JavaScript engines",
+        "JS engine",
+        "JS engines"
+      ],
+      "category": "compilers",
+      "definition_short": "Програма всередині браузера, що виконує JavaScript: V8, SpiderMonkey, JavaScriptCore.",
+      "uk_gloss": "рушій JavaScript"
+    },
+    {
+      "term_id": "term_spidermonkey",
+      "canonical_term": "SpiderMonkey",
+      "aliases": [
+        "Spider Monkey"
+      ],
+      "category": "compilers",
+      "definition_short": "Рушій JavaScript у браузері Firefox, найстаріший у світі.",
+      "uk_gloss": "SpiderMonkey",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_wasm_component_model",
+      "canonical_term": "Component Model",
+      "aliases": [
+        "WebAssembly Component Model"
+      ],
+      "category": "compilers",
+      "definition_short": "Дає модулям WebAssembly з різних мов викликати один одного зі складними типами.",
+      "uk_gloss": "Component Model",
+      "required_context": [
+        "\\bWebAssembly\\b",
+        "\\bWasm\\b",
+        "\\bWASI\\b",
+        "\\bWIT\\b",
+        "\\bmodules?\\b",
+        "\\bWasmtime\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_wasmtime",
+      "canonical_term": "Wasmtime",
+      "category": "compilers",
+      "definition_short": "Програма, що швидко й безпечно виконує WebAssembly поза браузером.",
+      "uk_gloss": "Wasmtime",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_graalvm",
+      "canonical_term": "GraalVM",
+      "aliases": [
+        "Graal VM"
+      ],
+      "category": "compilers",
+      "definition_short": "Збірка Java, що вміє перетворити програму на звичайний файл, який стартує миттєво.",
+      "uk_gloss": "GraalVM",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_binary_size",
+      "canonical_term": "binary size",
+      "aliases": [
+        "binary sizes"
+      ],
+      "category": "compilers",
+      "definition_short": "Скільки місця займає готовий файл. Важливо для пристроїв і швидкого завантаження.",
+      "uk_gloss": "розмір програми"
+    },
+    {
+      "term_id": "term_inference_engine",
+      "canonical_term": "inference engine",
+      "aliases": [
+        "inference engines"
+      ],
+      "category": "ai",
+      "definition_short": "Програма, що запускає готову нейромережу й видає відповіді: vLLM, llama.cpp.",
+      "uk_gloss": "рушій виведення"
+    },
+    {
+      "term_id": "term_llama_cpp",
+      "canonical_term": "llama.cpp",
+      "aliases": [
+        "llama CPP",
+        "lama CPP"
+      ],
+      "category": "ai",
+      "definition_short": "Запускає мовні моделі на звичайному комп'ютері, навіть без відеокарти.",
+      "uk_gloss": "llama.cpp",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ggml_library",
+      "canonical_term": "GGML",
+      "category": "ai",
+      "definition_short": "Бібліотека для обчислень нейромереж, на якій побудовано llama.cpp.",
+      "uk_gloss": "GGML",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_gguf_format",
+      "canonical_term": "GGUF",
+      "category": "ai",
+      "definition_short": "Формат файла, у якому стиснуті мовні моделі поширюють для запуску вдома.",
+      "uk_gloss": "GGUF",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_ollama_tool",
+      "canonical_term": "Ollama",
+      "category": "ai",
+      "definition_short": "Програма, що однією командою завантажує й запускає мовну модель на вашому комп'ютері.",
+      "uk_gloss": "Ollama",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_deepseek_model",
+      "canonical_term": "DeepSeek",
+      "aliases": [
+        "Deep Seek"
+      ],
+      "category": "ai",
+      "definition_short": "Китайська компанія та її відкриті мовні моделі.",
+      "uk_gloss": "DeepSeek",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_training_data",
+      "canonical_term": "training data",
+      "aliases": [
+        "training set",
+        "training sets"
+      ],
+      "category": "ai",
+      "definition_short": "Приклади, на яких модель шукає закономірності. Від їхньої якості залежить результат.",
+      "uk_gloss": "навчальні дані"
+    },
+    {
+      "term_id": "term_synthetic_data",
+      "canonical_term": "synthetic data",
+      "category": "ai",
+      "definition_short": "Дані, які створила програма, а не взято з життя: для навчання чи тестів.",
+      "uk_gloss": "синтетичні дані"
+    },
+    {
+      "term_id": "term_model_weights",
+      "canonical_term": "model weights",
+      "category": "ai",
+      "definition_short": "Числа, які нейромережа підібрала під час навчання. Це і є сама модель.",
+      "uk_gloss": "ваги моделі"
+    },
+    {
+      "term_id": "term_chat_template",
+      "canonical_term": "chat template",
+      "aliases": [
+        "chat templates"
+      ],
+      "category": "ai",
+      "definition_short": "Правило, що перетворює список реплік на один текст, зрозумілий конкретній моделі.",
+      "uk_gloss": "шаблон діалогу"
+    },
+    {
+      "term_id": "term_structured_output",
+      "canonical_term": "structured output",
+      "aliases": [
+        "structured outputs"
+      ],
+      "category": "ai",
+      "definition_short": "Модель змушують відповідати строго за схемою, наприклад у JSON.",
+      "uk_gloss": "структурований вивід"
+    },
+    {
+      "term_id": "term_mcp_server",
+      "canonical_term": "MCP server",
+      "aliases": [
+        "MCP servers"
+      ],
+      "category": "ai",
+      "definition_short": "Програма, що дає ШІ-помічнику доступ до даних чи дій: файлів, календаря, бази.",
+      "uk_gloss": "сервер MCP"
+    },
+    {
+      "term_id": "term_knowledge_base",
+      "canonical_term": "knowledge base",
+      "aliases": [
+        "knowledge bases"
+      ],
+      "category": "ai",
+      "definition_short": "Зібрані документи й факти, у яких шукає відповіді людина або ШІ.",
+      "uk_gloss": "база знань"
+    },
+    {
+      "term_id": "term_chunking_text",
+      "canonical_term": "chunking",
+      "category": "ai",
+      "definition_short": "Довгий документ ділять на шматки, щоб модель знаходила й читала лише потрібні.",
+      "uk_gloss": "поділ на фрагменти",
+      "required_context": [
+        "\\bdocuments?\\b",
+        "\\btexts?\\b",
+        "\\bembed\\w*\\b",
+        "\\bRAG\\b",
+        "\\btokens?\\b",
+        "\\bretriev\\w*\\b",
+        "\\bdata\\b",
+        "\\bvectors?\\b",
+        "\\bmodels?\\b",
+        "\\bstrateg\\w+\\b",
+        "\\bfiles?\\b",
+        "\\bembedding\\w*\\b",
+        "\\b(?-i:RAG|LLM)\\b",
+        "\\btext\\b",
+        "\\bcontext\\b",
+        "\\bvector\\w*\\b",
+        "\\blayout\\b"
+      ]
+    },
+    {
+      "term_id": "term_matrix_multiplication",
+      "canonical_term": "matrix multiplication",
+      "aliases": [
+        "matrix multiplications"
+      ],
+      "category": "ai",
+      "definition_short": "Дія, на яку нейромережі витрачають майже весь час, тому її прискорюють відеокарти.",
+      "uk_gloss": "множення матриць"
+    },
+    {
+      "term_id": "term_dot_product",
+      "canonical_term": "dot product",
+      "aliases": [
+        "dot products"
+      ],
+      "category": "ai",
+      "definition_short": "Перемножує два списки чисел попарно й додає. Так міряють схожість векторів.",
+      "uk_gloss": "скалярний добуток"
+    },
+    {
+      "term_id": "term_embedding_model",
+      "canonical_term": "embedding model",
+      "aliases": [
+        "embedding models"
+      ],
+      "category": "ai",
+      "definition_short": "Перетворює текст або зображення на вектор, щоб порівнювати їх за змістом.",
+      "uk_gloss": "модель векторних подань"
+    },
+    {
+      "term_id": "term_rendering_engine",
+      "canonical_term": "rendering engine",
+      "aliases": [
+        "rendering engines",
+        "browser engine",
+        "browser engines"
+      ],
+      "category": "frontend",
+      "definition_short": "Частина браузера, що перетворює HTML і CSS на зображення сторінки: Blink, Gecko, WebKit.",
+      "uk_gloss": "рушій браузера"
+    },
+    {
+      "term_id": "term_webkit_engine",
+      "canonical_term": "WebKit",
+      "category": "frontend",
+      "definition_short": "Рушій браузера Safari, на якому в iPhone працюють майже всі сторінки.",
+      "uk_gloss": "WebKit",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_servo_engine",
+      "canonical_term": "Servo",
+      "category": "frontend",
+      "definition_short": "Експериментальний рушій браузера на Rust, що малює сторінку на багатьох ядрах.",
+      "uk_gloss": "Servo",
+      "required_context": [
+        "\\bbrowsers?\\b",
+        "\\bengines?\\b",
+        "\\bRust\\b",
+        "\\bweb\\b",
+        "\\brender\\w*\\b",
+        "\\bMozilla\\b",
+        "\\bHTML\\b",
+        "\\bCSS\\b",
+        "\\blayout\\b",
+        "\\b(?-i:[a-z]+\\s+Servo)\\b",
+        "\\bterminal\\b",
+        "\\bworkers?\\b",
+        "\\bPRs?\\b",
+        "\\bshell\\b",
+        "\\bCLI\\b"
+      ],
+      "negative_context": [
+        "\\bservo\\s+motors?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_browser_devtools",
+      "canonical_term": "DevTools",
+      "category": "frontend",
+      "definition_short": "Вікно в браузері, де видно код сторінки, запити, помилки й швидкість.",
+      "uk_gloss": "інструменти розробника"
+    },
+    {
+      "term_id": "term_web_extension",
+      "canonical_term": "web extension",
+      "aliases": [
+        "web extensions",
+        "browser extension",
+        "browser extensions",
+        "WebExtension",
+        "WebExtensions"
+      ],
+      "category": "frontend",
+      "definition_short": "Невелика програма, що додає браузеру нові можливості, як-от блокування реклами.",
+      "uk_gloss": "розширення браузера"
+    },
+    {
+      "term_id": "term_ffmpeg",
+      "canonical_term": "FFmpeg",
+      "category": "media",
+      "definition_short": "Програма, що перетворює майже будь-який формат відео й звуку на інший.",
+      "uk_gloss": "FFmpeg",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_gstreamer",
+      "canonical_term": "GStreamer",
+      "aliases": [
+        "G-Streamer",
+        "G Streamer"
+      ],
+      "category": "media",
+      "definition_short": "Складає обробку відео та звуку з готових блоків, з'єднаних у ланцюжок.",
+      "uk_gloss": "GStreamer",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_bitstream_video",
+      "canonical_term": "bitstream",
+      "aliases": [
+        "bitstreams"
+      ],
+      "category": "media",
+      "definition_short": "Готова послідовність бітів: стиснуте відео або налаштування для FPGA.",
+      "uk_gloss": "потік бітів"
+    },
+    {
+      "term_id": "term_high_dynamic_range",
+      "canonical_term": "HDR",
+      "category": "media",
+      "definition_short": "Зображення з більшою різницею між темним і яскравим, ближче до того, що бачить око.",
+      "uk_gloss": "HDR",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_resource_description_framework",
+      "canonical_term": "RDF",
+      "category": "programming",
+      "definition_short": "Записує знання трійками «об'єкт, властивість, значення», які легко поєднувати.",
+      "uk_gloss": "RDF",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_property_graph",
+      "canonical_term": "property graph",
+      "aliases": [
+        "property graphs"
+      ],
+      "category": "programming",
+      "definition_short": "Дані як вузли й зв'язки, де кожен має свої поля. Основа графових баз.",
+      "uk_gloss": "граф із властивостями"
+    },
+    {
+      "term_id": "term_cypher_language",
+      "canonical_term": "Cypher",
+      "category": "programming",
+      "definition_short": "Мова запитів до графових баз, де зв'язки малюють стрілками прямо в тексті.",
+      "uk_gloss": "Cypher",
+      "required_context": [
+        "\\bgraphs?\\b",
+        "\\bNeo4j\\b",
+        "\\bquer\\w+\\b",
+        "\\blanguage\\b",
+        "\\bdatabases?\\b",
+        "\\bSPARQL\\b",
+        "\\bnodes?\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_package_url",
+      "canonical_term": "package URL",
+      "aliases": [
+        "package URLs",
+        "purl",
+        "purls"
+      ],
+      "category": "programming",
+      "definition_short": "Єдиний запис, що точно називає пакет: де лежить, як зветься, яка версія.",
+      "uk_gloss": "package URL",
+      "required_context": [
+        "\\bpackages?\\b",
+        "\\bSBOMs?\\b",
+        "\\bdependenc\\w*\\b",
+        "\\bvulnerabilit\\w*\\b",
+        "\\bversions?\\b",
+        "\\bidentif\\w*\\b",
+        "\\bSPDX\\b"
+      ],
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_kicad",
+      "canonical_term": "KiCad",
+      "category": "programming",
+      "definition_short": "Вільна програма для креслення електронних схем і друкованих плат.",
+      "uk_gloss": "KiCad",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_godot_engine",
+      "canonical_term": "Godot",
+      "category": "programming",
+      "definition_short": "Вільний рушій, на якому роблять ігри для комп'ютера, телефона й браузера.",
+      "uk_gloss": "Godot",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_qiskit",
+      "canonical_term": "Qiskit",
+      "category": "quantum",
+      "definition_short": "Бібліотека IBM на Python для програмування квантових комп'ютерів.",
+      "uk_gloss": "Qiskit",
+      "lock_mode": "exact"
+    },
+    {
+      "term_id": "term_gpu_acceleration",
+      "canonical_term": "GPU acceleration",
+      "category": "graphics",
+      "definition_short": "Обчислення виконує відеокарта, що рахує тисячі однакових дій одночасно.",
+      "uk_gloss": "прискорення на GPU"
     }
   ]
 }

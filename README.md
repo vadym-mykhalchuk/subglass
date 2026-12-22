@@ -2,6 +2,7 @@
 
 **Live translated subtitles for anything your Windows PC is playing, with IT terms left in English.**
 
+[![CI](https://github.com/vadym-mykhalchuk/subglass/actions/workflows/ci.yml/badge.svg)](https://github.com/vadym-mykhalchuk/subglass/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![Windows 10/11](https://img.shields.io/badge/windows-10%20%7C%2011-0078d6)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
@@ -96,7 +97,7 @@ One process, five threads, bounded queues between them. More in
 | IT terms kept on four real talks | **29 of 29** |
 | Wrong words on the same talks | 5 %, 6 %, 10 %, and 25 % |
 | Peak memory | 750 MB |
-| Tests | 234, with 91 % coverage |
+| Tests | 235, with 91 % coverage |
 
 Measured on an Intel i5-12450HX laptop without an NVIDIA card, using Whisper `small.en` and opus-mt.
 

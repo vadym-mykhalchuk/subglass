@@ -19,15 +19,21 @@ jobs:
             extras: --extra dev --extra cuda
     env:
       SUBGLASS_BUILD_VARIANT: ${{ matrix.variant }}
+      PYTHONPATH: src
       ARCHIVE: subglass-win64-${{ matrix.variant }}-${{ github.ref_name }}.zip
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync ${{ matrix.extras }} --locked
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          enable-cache: false
+      # Everything that gets into the program is downloaded here and checked against uv.lock.
+      - run: uv sync ${{ matrix.extras }} --locked --no-install-project
       - name: Tag matches the package version
         shell: pwsh
         run: |
-          $version = (uv run --no-sync subglass --version).Split(" ")[1]
+          $version = (uv run --no-sync python -m subglass --version).Split(" ")[1]
           if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "tag $env:GITHUB_REF_NAME, package $version" }
       - run: uv run --no-sync pyinstaller packaging/subglass.spec --noconfirm
       - name: Check the bundle
@@ -46,25 +52,29 @@ jobs:
         run: |
           $compiler = "C:\Program Files (x86)\NSIS\makensis.exe"
           if (!(Test-Path $compiler)) {
-            choco install nsis --yes --no-progress
+            choco install nsis --version 3.13.0 --yes --no-progress
             if ($LASTEXITCODE) { throw "NSIS unavailable" }
           }
           uv run --no-sync python scripts/build_installer.py --compiler $compiler
           if ($LASTEXITCODE) { throw "Installer build failed" }
-          $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
-          if ($setup.ExitCode) { throw "Installer failed" }
           $folder = Join-Path $env:LOCALAPPDATA "Programs\SubGlass"
+          foreach ($round in "Installation", "Upgrade") {
+            $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
+            if ($setup.ExitCode) { throw "$round failed" }
+            if (Test-Path "$folder\_internal\old.dll") { throw "Upgrade kept a file of the older version" }
+            New-Item "$folder\_internal\old.dll" | Out-Null
+          }
           $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SubGlass"
           if (!(Test-Path "$folder\SubGlassDesktop.exe") -or !(Test-Path $reg)) { throw "Install registration failed" }
           if (!(Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'SubGlass.lnk'))) { throw "Start menu shortcut missing" }
           & "$folder\subglass.exe" doctor
           if ($LASTEXITCODE) { throw "Installed app failed" }
           $remove = Start-Process "$folder\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
-          if ($remove.ExitCode -or (Test-Path $reg) -or (Test-Path "$folder\SubGlassDesktop.exe")) { throw "Uninstall failed" }
+          if ($remove.ExitCode -or (Test-Path $reg) -or (Test-Path $folder)) { throw "Uninstall failed" }
           Copy-Item dist/SubGlass-Setup.exe SubGlass-Setup.exe
       - run: Compress-Archive dist/subglass $env:ARCHIVE
         shell: pwsh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ matrix.variant }}
           path: |
@@ -77,18 +87,27 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
           merge-multiple: true
+      - run: |
+          test -s dist/SubGlass-Setup.exe
+          (cd dist && sha256sum *.exe *.zip > SHA256SUMS.txt)
+      # Lets anyone check that a download was built here, from this code.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test -s dist/SubGlass-Setup.exe
-          (cd dist && sha256sum *.exe *.zip > SHA256SUMS.txt)
           version="${GITHUB_REF_NAME#v}"
           awk -v v="[$version]" '/^## /{on=index($0, v)} on' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" dist/* --title "SubGlass $version" --notes-file notes.md

@@ -26,6 +26,7 @@ analysis = Analysis(
     binaries=cuda_binaries,
     datas=[
         (str(ROOT / "assets"), "assets"),
+        (str(ROOT / "LICENSE"), "."),
         *collect_data_files("faster_whisper"),
         *copy_metadata("keyring"),  # keyring finds its backends through entry points
     ],
@@ -59,4 +60,13 @@ exe = EXE(
     console=True,
     hide_console="hide-early",
 )
-COLLECT(exe, analysis.binaries, analysis.datas, name="subglass")
+desktop = EXE(
+    pyz,
+    analysis.scripts,
+    exclude_binaries=True,
+    name="SubGlassDesktop",
+    icon=str(ROOT / "assets" / "icons" / "subglass_tray.ico"),
+    version=str(ROOT / "packaging" / "version_info.txt"),
+    console=False,
+)
+COLLECT(desktop, exe, analysis.binaries, analysis.datas, name="subglass")

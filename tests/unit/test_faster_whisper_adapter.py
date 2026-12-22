@@ -112,7 +112,9 @@ def test_collapsed_sentence_is_retried_without_the_prompt(retry_logprob: float, 
     prompts: list[str] = []
     full: list[bool] = []
 
-    def decode(_audio: object, _beam: int, prompt: str) -> list[SimpleNamespace]:
+    def decode(
+        _audio: object, _beam: int, prompt: str, *, partial: bool = False
+    ) -> list[SimpleNamespace]:
         prompts.append(prompt)
         full.append(getattr(loader, "full_window", False))
         return [part("The", -2.2)] if prompt else [part("whole sentence", retry_logprob)]
@@ -137,3 +139,20 @@ def test_cpu_errors_are_not_swallowed() -> None:
     loader.transcribe = lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("bad"))  # type: ignore
     with pytest.raises(RuntimeError, match="bad"):
         asr.transcribe(speech())
+
+
+def test_cpu_skips_alignment_for_drafts_only() -> None:
+    loader = FakeLoader()
+    asr = provider(loader, None)
+    asr.warmup()
+    asr.transcribe(speech(partial=True))
+    asr.transcribe(speech())
+    assert [r["word_timestamps"] for r in loader.runs] == [True, False, True]
+
+
+def test_alignment_follows_device_after_fallback() -> None:
+    loader = FakeLoader("run")
+    asr = provider(loader, GPU)
+    asr.transcribe(speech(partial=True))
+    asr.transcribe(speech())
+    assert [r["word_timestamps"] for r in loader.runs] == [True, False, True]

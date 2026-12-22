@@ -19,9 +19,9 @@ from typing import Any
 import av
 import numpy as np
 
-from subglass.app import DOMAIN_HINT
 from subglass.asr.faster_whisper import FasterWhisperProvider
 from subglass.asr.stabilizer import AsrStabilizer
+from subglass.asr.topics import DOMAIN_HINT
 from subglass.config.loader import asset_path
 from subglass.config.models_store import OPUS_EN_UK, SILERO, ModelsStore
 from subglass.config.schema import VadConfig
@@ -95,7 +95,7 @@ def align(expected: list[str], heard: list[str]) -> tuple[int, int, int]:
 def subtitle(
     audio: np.ndarray, models: dict[str, Any], cadence_ms: int
 ) -> tuple[list[dict[str, Any]], list[float]]:
-    """Finished lines, and how long after being spoken each word appeared.
+    """Finished lines and time to the first update covering each word’s audio.
 
     The clock moves with the audio, so slow models delay what comes after them, as in real use.
     """
@@ -158,17 +158,28 @@ def score(lines: list[dict[str, Any]], nearby: str, matcher: GlossaryMatcher) ->
         matches = matcher.protect(" ".join(words), "exact", "nmt_token")[1]
         return Counter(m.canonical_term for m in matches)
 
-    wanted, got = terms(expected[start:end]), terms(heard)
+    if expected and not heard:
+        errors, start, end = len(expected), 0, len(expected)
+    wanted, recognised = terms(expected[start:end]), terms(heard)
+    names = sorted(wanted.keys() | recognised.keys(), key=len, reverse=True)
+    got: Counter[str] = Counter()
+    if names:
+        pattern = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, names))})(?!\w)")
+        for line in shown:
+            got.update(pattern.findall(line["translated"]))
     return {
         "word_error_rate": round(errors / max(end - start, 1), 3),
         "terms": f"{(wanted & got).total()}/{wanted.total()}",
+        "source_terms": f"{(wanted & recognised).total()}/{wanted.total()}",
         "missed_terms": dict(wanted - got),
         "extra_terms": dict(got - wanted),
         "lines": len(shown),
         "lines_up_to_2_words": sum(len(s) <= 2 for s in sources),
         "repeated_lines": sum(a == b for a, b in pairwise(sources)),
         "russian_lines": sum(bool(_RUSSIAN.search(line["translated"])) for line in shown),
-        "asr_ms_p50": round(float(np.median([line["asr_ms"] for line in lines]))),
+        "asr_ms_p50": round(float(np.median([line["asr_ms"] for line in lines])))
+        if lines
+        else None,
     }
 
 
@@ -201,7 +212,9 @@ def main() -> None:
         lines, delays = subtitle(audio, models, args.cadence)
         nearby = reference(subtitles, start - _DRIFT_S, args.seconds + 2 * _DRIFT_S)
         summary = score(lines, nearby, GlossaryMatcher(models["glossary"].entries()))
-        summary["word_delay_ms"] = {p: round(np.percentile(delays, p)) for p in (50, 90)}
+        summary["audio_coverage_delay_ms"] = (
+            {p: round(np.percentile(delays, p)) for p in (50, 90)} if delays else None
+        )
         print(json.dumps({name: summary}, ensure_ascii=False), flush=True)
         report[name] = {**summary, "transcript": lines}
     if args.json:

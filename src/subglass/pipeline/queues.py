@@ -121,11 +121,24 @@ class VadSegmentQueue(_PolicyQueue[SpeechSegment]):
         )
 
 
-class TranscriptQueue(_PolicyQueue[TranscriptSegment]):
-    _BACKLOG = 16
+class _RevisionQueue[T: (TranscriptSegment, TranslationSegment)](_PolicyQueue[T]):
+    def _admit(self, item: T) -> bool:
+        # A newer revision supersedes drafts that have not reached this worker.
+        while self._evict(lambda t: not t.is_final and t.utterance_id == item.utterance_id):
+            pass
+        # A draft must never displace a final when the consumer stalls.
+        return (
+            item.is_final
+            or len(self._items) < self.maxsize
+            or any(t is not None and not t.is_final for t in self._items)
+        )
 
     def _make_room(self) -> None:
         self._evict(lambda t: not t.is_final) or self._evict(lambda _t: True)
+
+
+class TranscriptQueue(_RevisionQueue[TranscriptSegment]):
+    _BACKLOG = 16
 
     def _take(self) -> TranscriptSegment | None:
         while len(self._items) > self._BACKLOG and self._evict(lambda t: not t.is_final):
@@ -133,11 +146,5 @@ class TranscriptQueue(_PolicyQueue[TranscriptSegment]):
         return self._items.popleft()
 
 
-class RenderQueue(_PolicyQueue[TranslationSegment]):
-    def _admit(self, item: TranslationSegment) -> bool:
-        while self._evict(lambda t: not t.is_final and t.utterance_id == item.utterance_id):
-            pass
-        return True
-
-    def _make_room(self) -> None:
-        self._evict(lambda t: not t.is_final) or self._evict(lambda _t: True)
+class RenderQueue(_RevisionQueue[TranslationSegment]):
+    pass

@@ -31,20 +31,31 @@ class GlossaryTranslationService:
         lock_mode: LockMode = "exact",
         health_callback: HealthCallback = ignore_health,
     ) -> None:
-        self.provider = provider
-        self.target_lang = target_lang
+        self.switch(provider, target_lang)
         self.lock_mode = lock_mode
         self._repository = repository
         self._health = health_callback
         self._entries: dict[str, GlossaryEntry] = {}
         self._matcher = GlossaryMatcher({})
 
+    def switch(self, provider: TranslationProvider, language: str) -> None:
+        # Publish both values in one assignment, even if a request is in flight.
+        self._route = (provider, language)
+
+    @property
+    def provider(self) -> TranslationProvider:
+        return self._route[0]
+
+    @property
+    def target_lang(self) -> str:
+        return self._route[1]
+
     def translate(self, transcript: TranscriptSegment) -> TranslationSegment:
         started = time.perf_counter()
         entries = self._repository.entries()
         if entries is not self._entries:
             self._entries, self._matcher = entries, GlossaryMatcher(entries)
-        provider, target_lang = self.provider, self.target_lang  # the UI may swap them any time
+        provider, target_lang = self._route  # the UI may swap them any time
         if not transcript.is_final and isinstance(provider, CircuitBreakerTranslationProvider):
             provider = provider.fallback  # a cloud service would bill every unfinished version
         style = provider.sentinel_style

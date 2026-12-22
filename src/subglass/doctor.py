@@ -1,0 +1,45 @@
+"""Packaging smoke checks. No actual playback device or model downloads required."""
+
+from __future__ import annotations
+
+
+def check(models: bool) -> int:
+    import ctranslate2
+    import onnxruntime
+    import pyaudiowpatch
+    from PyQt6.QtWidgets import QApplication
+
+    from subglass.app import PipelineFactory, glossary_paths
+    from subglass.config.schema import SubGlassConfig
+    from subglass.glossary.loader import LocalJsonGlossaryRepository
+    from subglass.ui.overlay_window import OverlayWindow
+    from subglass.ui.panel import Panel, brand_icon
+
+    app = QApplication(["SubGlass"])
+    config = SubGlassConfig()
+    config.runtime.offline_mode = True
+    config.asr.profile = "cpu"
+    entries = LocalJsonGlossaryRepository(glossary_paths(config)).entries()
+    panel = Panel(config, brand_icon())
+    panel.display("setup", "SubGlass", "English → Українська", "Start")
+    overlay = OverlayWindow(config.ui, config.overlay)
+    app.processEvents()
+    if panel.grab().isNull() or overlay.grab().isNull() or not entries:
+        raise RuntimeError("The desktop could not be rendered")
+    print(
+        "Desktop OK",
+        len(entries),
+        "terms",
+        ctranslate2.__version__,
+        onnxruntime.__version__,
+        pyaudiowpatch.get_portaudio_version(),
+    )
+    if models:
+        factory = PipelineFactory(config, lambda e: None, lambda text: None)
+        pipeline = factory.pipeline()
+        pipeline._asr.warmup()
+        text = pipeline.translator.provider.translate("The server is ready.", "en", "uk")
+        if not text or text.isascii():
+            raise RuntimeError("No Ukrainian translation")
+        print("CPU models OK")
+    return 0

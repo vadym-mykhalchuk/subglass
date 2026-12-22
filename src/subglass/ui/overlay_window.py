@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer
 from PyQt6.QtGui import (
     QColor,
@@ -26,7 +28,7 @@ _BADGE_COLORS = {
     "listening": "#3ddc84",
     "paused": "#9aa4b2",
     "degraded": "#ffb020",
-    "reconnecting": "#4da3ff",
+    "reconnecting": "#b8a9ff",
     "error": "#ff5a5a",
 }
 _PADDING = 14
@@ -70,6 +72,12 @@ class OverlayWindow(QWidget):
 
     # --- content ---------------------------------------------------------------------------
 
+    def set_appearance(self, ui: UiConfig) -> None:
+        self._opacity = ui.opacity
+        self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
+        QToolTip.setFont(QFont("Segoe UI", round(ui.font_size_pt * 0.8)))
+        self.update()
+
     def show_payload(self, payload: OverlayRenderPayload, notice: str = "") -> None:
         fading = any(u.expires_ms - now_ms() < _FADE_MS for u in payload.utterances[-1:])
         if payload != self._payload or notice != self.notice or fading:
@@ -80,7 +88,7 @@ class OverlayWindow(QWidget):
         """Fill the document and return where it is painted."""
         lines = [utterance_html(u) for u in self._payload.utterances]
         if self.notice:
-            lines = [f'<p align="center" style="color:#ffd479">{self.notice}</p>']
+            lines = [f'<p align="center" style="color:#ffd479">{html.escape(self.notice)}</p>']
         available = self.height() - _BADGE_HEIGHT - _PADDING
         self._document.setTextWidth(self.width() - 2 * _PADDING)
         self._document.setHtml("".join(lines))
@@ -98,15 +106,24 @@ class OverlayWindow(QWidget):
         text_at = self._layout_text()
         # The panel hugs the text, except while the user moves or resizes the whole window.
         top = 0.0 if interactive else text_at.y() - _BADGE_HEIGHT
+        if not utterances and not self.notice and not interactive:
+            painter.end()
+            return
         if utterances or self.notice or interactive:
             if utterances and not (interactive or self.notice):
                 left = utterances[-1].expires_ms - now_ms()
                 painter.setOpacity(max(0.0, min(1.0, left / _FADE_MS)))
             painter.setBrush(QColor(12, 16, 24, round(255 * self._opacity)))
-            painter.setPen(QColor("#4da3ff") if interactive else Qt.PenStyle.NoPen)
+            painter.setPen(QColor("#b8a9ff") if interactive else Qt.PenStyle.NoPen)
             painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, top + 1, -1, -1), 12, 12)
             painter.save()
-            painter.translate(text_at)
+            painter.setClipRect(
+                QRectF(0, _BADGE_HEIGHT, self.width(), self.height() - _BADGE_HEIGHT)
+            )
+            overflow = max(
+                0.0, self._document.size().height() - self.height() + _BADGE_HEIGHT + _PADDING
+            )
+            painter.translate(text_at - QPointF(0, overflow))
             self._document.drawContents(painter)
             painter.restore()
         painter.translate(0, top)
@@ -150,7 +167,11 @@ class OverlayWindow(QWidget):
         layout = self._document.documentLayout()
         if self.interaction_mode != "interactive" or layout is None:
             return None
-        term_id = layout.anchorAt(QPointF(position) - self._layout_text())
+        origin = self._layout_text()
+        overflow = max(
+            0.0, self._document.size().height() - self.height() + _BADGE_HEIGHT + _PADDING
+        )
+        term_id = layout.anchorAt(QPointF(position) - origin + QPointF(0, overflow))
         for utterance in self._payload.utterances:
             for term in utterance.locked_terms:
                 if term.term_id == term_id:

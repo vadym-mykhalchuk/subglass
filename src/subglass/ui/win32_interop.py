@@ -37,10 +37,29 @@ user32.SetWindowDisplayAffinity.argtypes = [wintypes.HWND, wintypes.DWORD]
 user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
 
 
+_OPEN_PANEL = "SubGlass.open-controls"
+kernel32.CreateEventW.restype = wintypes.HANDLE
+kernel32.SetEvent.argtypes = [wintypes.HANDLE]
+kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+_panel_event = kernel32.CreateEventW(None, False, False, _OPEN_PANEL)
+
+
+def request_panel() -> None:
+    kernel32.SetEvent(_panel_event)
+
+
+def panel_requested() -> bool:
+    return bool(_panel_event and kernel32.WaitForSingleObject(_panel_event, 0) == 0)
+
+
 def is_first_instance(name: str = "SubGlass.single-instance") -> bool:
     """Claim `name` until this process exits. False when another program already holds it."""
     kernel32.CreateMutexW(None, False, name)
     return ctypes.get_last_error() != _ERROR_ALREADY_EXISTS
+
+
+def set_application_identity() -> None:
+    ctypes.WinDLL("shell32").SetCurrentProcessExplicitAppUserModelID("SubGlass.Desktop")
 
 
 def enable_per_monitor_dpi_v2() -> None:
@@ -92,7 +111,23 @@ class GlobalHotkeyManager(QAbstractNativeEventFilter):
         self._health = health_callback
         self._actions: dict[int, Callable[[], None]] = {}
 
-    def register(self, hotkey: str, action: Callable[[], None]) -> bool:
+    def bind(self, preferred: str, key: str, action: Callable[[], None]) -> str:
+        """Choose a free chord for this session without taking another app's keys."""
+        options = (preferred, f"Ctrl+Alt+Shift+{key}", f"Win+Alt+Shift+{key}")
+        for chord in dict.fromkeys(options):
+            if "+" in chord and self.register(chord, action, report=False):
+                return chord
+        self._health(
+            PipelineHealthEvent(
+                "overlay",
+                "warning",
+                "HOTKEY_CONFLICT",
+                f"No global shortcut available for {key}. Controls remain in the panel.",
+            )
+        )
+        return ""
+
+    def register(self, hotkey: str, action: Callable[[], None], *, report: bool = True) -> bool:
         hotkey_id = len(self._actions) + 1
         try:
             modifiers, key = parse_hotkey(hotkey)
@@ -101,7 +136,7 @@ class GlobalHotkeyManager(QAbstractNativeEventFilter):
             registered = False
         if registered:
             self._actions[hotkey_id] = action
-        else:
+        elif report:
             self._health(
                 PipelineHealthEvent(
                     "overlay",

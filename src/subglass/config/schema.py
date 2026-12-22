@@ -20,6 +20,8 @@ class GeneralConfig(_Section):
 
 class RuntimeConfig(_Section):
     offline_mode: bool = False
+    setup_complete: bool = False
+    ui_language: Literal["uk", "en"] = "uk"
 
 
 class ObservabilityConfig(_Section):
@@ -63,6 +65,7 @@ class VadConfig(_Section):
 
 
 class AsrConfig(_Section):
+    topic: Literal["general", "software", "backend", "devops", "frontend", "ai"] = "software"
     provider: Literal["faster_whisper"] = "faster_whisper"
     profile: Literal["auto", "gpu", "cpu"] = "auto"
     gpu_model: str = "large-v3-turbo"

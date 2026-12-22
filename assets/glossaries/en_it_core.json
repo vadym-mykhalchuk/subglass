@@ -1,6 +1,6 @@
 {
   "pack_id": "en_it_core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entries": [
     {
       "term_id": "term_closure",
@@ -1068,7 +1068,8 @@
       "definition_short": "Мова загального призначення, популярна в аналізі даних.",
       "uk_gloss": "Python",
       "negative_context": [
-        "\\b(?:burmese|ball|monty|pet)\\s+python\\b"
+        "\\b(?:burmese|ball|monty|pet)\\s+python\\b",
+        "\\bpython\\s+(?:swallowed|ate|coiled|slithered)\\b"
       ],
       "lock_mode": "exact"
     },
@@ -1080,7 +1081,8 @@
       "uk_gloss": "Java",
       "negative_context": [
         "\\bisland\\s+of\\s+java\\b",
-        "\\bjava\\s+(?:island|sea)\\b"
+        "\\bjava\\s+(?:island|sea)\\b",
+        "\\b(?:cup|mug|pot)\\s+of\\s+java\\b"
       ],
       "lock_mode": "exact"
     },
@@ -1339,8 +1341,188 @@
       "definition_short": "Ланцюжок етапів, через які автоматично проходять код або дані.",
       "uk_gloss": "конвеєр",
       "negative_context": [
-        "\\b(?:gas|oil|water)\\s+pipelines?\\b"
+        "\\b(?:gas|oil|water)\\s+pipelines?\\b",
+        "\\bpipelines?\\s+(?:carry|carries|transport|transports)\\s+(?:water|oil|gas)\\b"
       ]
+    },
+    {
+      "term_id": "unit_KB",
+      "canonical_term": "KB",
+      "category": "units",
+      "definition_short": "Кілобайт.",
+      "uk_gloss": "кілобайт",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!KB\\b)[kK][bB]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_MB",
+      "canonical_term": "MB",
+      "category": "units",
+      "definition_short": "Мегабайт.",
+      "uk_gloss": "мегабайт",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!MB\\b)[mM][bB]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_GB",
+      "canonical_term": "GB",
+      "category": "units",
+      "definition_short": "Гігабайт.",
+      "uk_gloss": "гігабайт",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!GB\\b)[gG][bB]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_TB",
+      "canonical_term": "TB",
+      "category": "units",
+      "definition_short": "Терабайт.",
+      "uk_gloss": "терабайт",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!TB\\b)[tT][bB]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_KiB",
+      "canonical_term": "KiB",
+      "category": "units",
+      "definition_short": "Кібібайт.",
+      "uk_gloss": "кібібайт",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!KiB\\b)[kK][iI][bB]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_MiB",
+      "canonical_term": "MiB",
+      "category": "units",
+      "definition_short": "Мебібайт.",
+      "uk_gloss": "мебібайт",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!MiB\\b)[mM][iI][bB]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_GiB",
+      "canonical_term": "GiB",
+      "category": "units",
+      "definition_short": "Гібібайт.",
+      "uk_gloss": "гібібайт",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!GiB\\b)[gG][iI][bB]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_TiB",
+      "canonical_term": "TiB",
+      "category": "units",
+      "definition_short": "Тебібайт.",
+      "uk_gloss": "тебібайт",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!TiB\\b)[tT][iI][bB]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_Mbps",
+      "canonical_term": "Mbps",
+      "category": "units",
+      "definition_short": "Мегабіт за секунду.",
+      "uk_gloss": "мегабіт за секунду",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!Mbps\\b)[mM][bB][pP][sS]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_Gbps",
+      "canonical_term": "Gbps",
+      "category": "units",
+      "definition_short": "Гігабіт за секунду.",
+      "uk_gloss": "гігабіт за секунду",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!Gbps\\b)[gG][bB][pP][sS]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_MHz",
+      "canonical_term": "MHz",
+      "category": "units",
+      "definition_short": "Мегагерц.",
+      "uk_gloss": "мегагерц",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!MHz\\b)[mM][hH][zZ]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "unit_GHz",
+      "canonical_term": "GHz",
+      "category": "units",
+      "definition_short": "Гігагерц.",
+      "uk_gloss": "гігагерц",
+      "lock_mode": "exact",
+      "negative_context": [
+        "(?-i:\\b(?!GHz\\b)[gG][hH][zZ]\\b)"
+      ],
+      "required_context": [
+        "\\d"
+      ]
+    },
+    {
+      "term_id": "term_prime_probe",
+      "canonical_term": "Prime and Probe",
+      "category": "performance",
+      "aliases": [
+        "Prime+Probe"
+      ],
+      "uk_gloss": "назва методу",
+      "definition_short": "Назва методу аналізу роботи кешу.",
+      "lock_mode": "exact"
     }
   ]
 }

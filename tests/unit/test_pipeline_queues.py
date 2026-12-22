@@ -87,13 +87,41 @@ def test_newer_revision_replaces_a_waiting_partial() -> None:
 
 def test_transcript_queue_skips_partials_under_backlog() -> None:
     transcripts = TranscriptQueue()
-    transcripts.put(transcript("early", is_final=False))
+    transcripts.put(transcript("early", utterance_id="draft", is_final=False))
     for i in range(16):
         transcripts.put(transcript(str(i)))
     assert transcripts.get().text == "0"
     transcripts.put(transcript("late", is_final=False))
     assert transcripts.qsize() == 16
     assert [t.text for t in drain(transcripts)][-1] == "late"  # no backlog, nothing skipped
+
+
+def test_transcript_queue_coalesces_drafts_before_mt() -> None:
+    transcripts = TranscriptQueue()
+    transcripts.put(transcript("a", utterance_id="a", revision=1, is_final=False))
+    transcripts.put(transcript("b", utterance_id="b", revision=1, is_final=False))
+    transcripts.put(transcript("a2", utterance_id="a", revision=2, is_final=False))
+    assert transcripts.qsize() == 2
+    transcripts.put(transcript("a3", utterance_id="a", revision=3))
+    assert [t.text for t in drain(transcripts)] == ["b", "a3"]
+
+
+@pytest.mark.parametrize("kind", ["transcript", "render"])
+def test_draft_never_displaces_a_full_queue_of_finals(kind: str) -> None:
+    target: Any = TranscriptQueue() if kind == "transcript" else RenderQueue()
+    for i in range(target.maxsize):
+        if kind == "transcript":
+            target.put(transcript(str(i), utterance_id=str(i)))
+        else:
+            target.put(translation(str(i)))
+    if kind == "transcript":
+        target.put(transcript("next", utterance_id="other", is_final=False))
+    else:
+        target.put(translation("other", final=False))
+    target.put(None)
+    items = drain(target)
+    assert items[-1] is None
+    assert [item.utterance_id for item in items[:-1]] == [str(i) for i in range(target.maxsize)]
 
 
 def test_full_transcript_queue_keeps_finals() -> None:

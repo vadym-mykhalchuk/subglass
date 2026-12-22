@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal
@@ -106,8 +108,11 @@ class ModelsStore:
             return False
         expected = f"{spec['sha256']} {path.stat().st_mtime_ns}"
         stamp = self._stamp(path)
-        if stamp.exists() and stamp.read_text(encoding="ascii") == expected:
-            return True
+        try:
+            if stamp.read_text(encoding="ascii") == expected:
+                return True
+        except (OSError, UnicodeError):
+            pass
         with path.open("rb") as handle:
             if hashlib.file_digest(handle, "sha256").hexdigest() != spec["sha256"]:
                 return False
@@ -117,26 +122,71 @@ class ModelsStore:
     def _download(
         self, model_id: str, path: Path, spec: dict[str, Any], progress: Progress
     ) -> None:
-        # shortcut: an interrupted download starts over; add HTTP Range if that ever hurts.
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_name(f"{path.name}.part")
-        digest = hashlib.sha256()
-        done = 0
-        with (
-            httpx.Client(follow_redirects=True, timeout=30, transport=self._transport) as client,
-            client.stream("GET", spec["url"]) as response,
-            part.open("wb") as handle,
-        ):
-            response.raise_for_status()
-            for chunk in response.iter_bytes(_CHUNK):
-                handle.write(chunk)
-                digest.update(chunk)
-                done += len(chunk)
-                progress(f"{model_id}/{path.name}", done, spec["size"])
-        if digest.hexdigest() != spec["sha256"]:
-            part.unlink()
-            raise ValueError(f"Checksum mismatch for {path.name}")
-        os.replace(part, path)
-        self._stamp(path).write_text(
-            f"{spec['sha256']} {path.stat().st_mtime_ns}", encoding="ascii"
-        )
+        size = int(spec["size"])
+        label = f"{model_id}/{path.name}"
+        with httpx.Client(follow_redirects=True, timeout=30, transport=self._transport) as client:
+            for attempt in range(3):
+                offset = part.stat().st_size if part.exists() else 0
+                if offset > size:
+                    part.unlink()
+                    offset = 0
+                progress(label, offset, size)
+                try:
+                    if offset < size:
+                        headers = {"Accept-Encoding": "identity"}
+                        if offset:
+                            headers["Range"] = f"bytes={offset}-"
+                        with client.stream("GET", spec["url"], headers=headers) as response:
+                            if offset and response.status_code == 416:
+                                part.unlink()
+                                continue
+                            response.raise_for_status()
+                            if response.status_code == 206:
+                                span = f"bytes {offset}-{size - 1}/{size}"
+                                if response.headers.get("Content-Range") != span:
+                                    raise ValueError("Unexpected download range")
+                            else:
+                                offset = 0
+                            free = shutil.disk_usage(path.parent).free
+                            old_size = part.stat().st_size if part.exists() else 0
+                            if free + old_size < size:
+                                raise OSError(28, "Not enough disk space")
+                            done = offset
+                            with part.open("ab" if offset else "wb") as target:
+                                for chunk in response.iter_bytes(_CHUNK):
+                                    done += len(chunk)
+                                    if done > size:
+                                        raise ValueError("Unexpected file size")
+                                    target.write(chunk)
+                                    progress(label, done, size)
+                except httpx.TransportError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(0.5 * 2**attempt)
+                    continue
+                with part.open("rb") as handle:
+                    digest = hashlib.file_digest(handle, "sha256").hexdigest()
+                if part.stat().st_size == size and digest == spec["sha256"]:
+                    os.replace(part, path)
+                    self._stamp(path).write_text(
+                        f"{digest} {path.stat().st_mtime_ns}", encoding="ascii"
+                    )
+                    return
+                part.unlink()
+                if not offset:
+                    break
+        raise ValueError(f"Size or checksum mismatch for {path.name}")
+
+    def missing_bytes(self, ids: list[str]) -> int:
+        """Fast estimate for the setup screen. ensure() verifies files before use."""
+        total = 0
+        for model in ids:
+            for name, spec in self._models[model]["files"].items():
+                path = self.root / model / name
+                if path.is_file() and path.stat().st_size == spec["size"]:
+                    continue
+                part = path.with_name(f"{name}.part")
+                total += max(0, spec["size"] - (part.stat().st_size if part.is_file() else 0))
+        return total

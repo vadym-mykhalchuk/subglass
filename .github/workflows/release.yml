@@ -40,12 +40,37 @@ jobs:
           if ($env:SUBGLASS_BUILD_VARIANT -eq "cuda12") {
             if (-not ($cublas -and $cudnn)) { throw "CUDA libraries are missing" }
           } elseif ($cublas -or $cudnn) { throw "CUDA libraries leaked into the CPU build" }
+      - name: Build and test the Windows installer
+        if: matrix.variant == 'cpu'
+        shell: pwsh
+        run: |
+          $compiler = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (!(Test-Path $compiler)) {
+            choco install nsis --yes --no-progress
+            if ($LASTEXITCODE) { throw "NSIS unavailable" }
+          }
+          uv run --no-sync python scripts/build_installer.py --compiler $compiler
+          if ($LASTEXITCODE) { throw "Installer build failed" }
+          $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
+          if ($setup.ExitCode) { throw "Installer failed" }
+          $folder = Join-Path $env:LOCALAPPDATA "Programs\SubGlass"
+          $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SubGlass"
+          if (!(Test-Path "$folder\SubGlassDesktop.exe") -or !(Test-Path $reg)) { throw "Install registration failed" }
+          if (!(Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'SubGlass.lnk'))) { throw "Start menu shortcut missing" }
+          & "$folder\subglass.exe" doctor
+          if ($LASTEXITCODE) { throw "Installed app failed" }
+          $remove = Start-Process "$folder\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
+          if ($remove.ExitCode -or (Test-Path $reg) -or (Test-Path "$folder\SubGlassDesktop.exe")) { throw "Uninstall failed" }
+          Copy-Item dist/SubGlass-Setup.exe SubGlass-Setup.exe
       - run: Compress-Archive dist/subglass $env:ARCHIVE
         shell: pwsh
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.variant }}
-          path: ${{ env.ARCHIVE }}
+          path: |
+            ${{ env.ARCHIVE }}
+            SubGlass-Setup.exe
+          compression-level: 0
           if-no-files-found: error
   publish:
     needs: build
@@ -62,7 +87,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+          test -s dist/SubGlass-Setup.exe
+          (cd dist && sha256sum *.exe *.zip > SHA256SUMS.txt)
           version="${GITHUB_REF_NAME#v}"
           awk -v v="[$version]" '/^## /{on=index($0, v)} on' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" dist/* --title "SubGlass $version" --notes-file notes.md

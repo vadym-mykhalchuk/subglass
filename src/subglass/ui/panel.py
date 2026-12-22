@@ -1,0 +1,475 @@
+"""The first-run experience and live controls share the same window."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable
+from typing import Literal
+
+from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt6.QtGui import (
+    QCloseEvent,
+    QColor,
+    QFont,
+    QIcon,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPaintEvent,
+    QPen,
+    QPixmap,
+    QRadialGradient,
+)
+from PyQt6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QProgressBar,
+    QPushButton,
+    QScrollArea,
+    QSlider,
+    QVBoxLayout,
+    QWidget,
+)
+
+from subglass.config.schema import SubGlassConfig
+
+LANGUAGES = {"uk": "Українська", "en": "English", "pl": "Polski", "ru": "Русский"}
+TOPICS = {
+    "software": ("Розробка ПЗ", "Software"),
+    "general": ("Загальна", "General"),
+    "backend": ("Backend", "Backend"),
+    "devops": ("DevOps", "DevOps"),
+    "frontend": ("Frontend", "Frontend"),
+    "ai": ("Штучний інтелект", "AI & ML"),
+}
+Phase = Literal["setup", "loading", "ready", "paused", "retry", "reconnecting", "degraded", "error"]
+STYLE = """
+QWidget#root, QScrollArea, QScrollArea > QWidget > QWidget {background:#11141e}
+QWidget {font: 14px 'Segoe UI';color:#f4f5fb}
+QLabel {background:transparent}
+QLabel#brand {font-size:23px;font-weight:700;letter-spacing:-0.5px}
+QLabel#headline {font-size:18px;font-weight:600}
+QLabel#sub {color:#acb4ca;font-size:13px}
+QLabel#legend {font-size:13px;color:#c6cde1;font-weight:600}
+QLabel#tag {color:#b5acf9;background:#282539;padding:6px 11px;
+border-radius:11px;font-weight:600;font-size:12px}
+QPushButton,QComboBox {font-weight:600;border:1px solid #383e52;border-radius:10px;
+background:#202535;padding:7px 12px;min-height:21px}
+QPushButton:hover,QComboBox:hover {background:#2e3548;border-color:#6a718b}
+QPushButton:pressed {background:#363c56}
+QPushButton:checked {color:#c9bfff;background:#312e50;border-color:#8880ef}
+QPushButton:focus,QComboBox:focus {border-color:#ada3ff}
+QPushButton:disabled,QComboBox:disabled {color:#8990a8}
+QPushButton#primary {background:#b8a9ff;border:1px solid #b8a9ff;color:#131529;
+font-size:16px;padding:11px 22px;border-radius:12px}
+QPushButton#primary:hover {background:#d1c6ff}
+QPushButton#primary:pressed {background:#a397e5}
+QPushButton#primary:disabled {background:#373451;color:#b4acce;border-color:#373451}
+QPushButton#link {border:1px solid transparent;background:transparent;
+color:#b7bfd7;font-size:13px;padding:3px 5px}
+QPushButton#link:hover,QPushButton#link:focus {color:white;background:#272c3f}
+QComboBox {padding-right:6px}
+QComboBox::drop-down {border:none;width:26px}
+QComboBox QAbstractItemView {background:#222638;selection-background-color:#484371;
+selection-color:white;border:1px solid #444761;padding:4px;outline:0}
+QFrame#divider {background:#292e3f;border:0;max-height:1px}
+QSlider::groove:horizontal {background:#34394d;height:5px;border-radius:2px}
+QSlider::sub-page:horizontal {background:#ad9bf7;border-radius:2px}
+QSlider::handle:horizontal {background:#eeeaff;width:15px;margin:-5px 0;border-radius:7px}
+QProgressBar {background:#2a3042;border:0;border-radius:3px;max-height:6px}
+QProgressBar::chunk {background:#70e3cd;border-radius:3px}
+QScrollBar:vertical {width:10px;background:#171c29}
+QScrollBar::handle:vertical {background:#464c64;border-radius:5px;min-height:25px}
+QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0px}
+"""
+
+
+def brand_icon() -> QIcon:
+    pix = QPixmap(128, 128)
+    pix.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pix)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    g = QLinearGradient(0, 0, 120, 128)
+    g.setColorAt(0, QColor("#bca5ff"))
+    g.setColorAt(1, QColor("#6ae8db"))
+    p.setBrush(g)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.drawRoundedRect(QRectF(2, 2, 124, 124), 35, 35)
+    p.setPen(QPen(QColor("#141932"), 10, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    for x, h in enumerate((14, 33, 53, 28, 14)):
+        p.drawLine(QPointF(30 + 17 * x, 56 - h / 2), QPointF(30 + 17 * x, 56 + h / 2))
+    p.drawLine(QPointF(34, 96), QPointF(71, 96))
+    p.drawLine(QPointF(87, 96), QPointF(94, 96))
+    p.end()
+    return QIcon(pix)
+
+
+class Selector(QComboBox):
+    def paintEvent(self, event: QPaintEvent | None) -> None:
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor("#c2badc"), 1.7))
+        x = self.width() - 18
+        y = self.height() / 2
+        painter.drawLine(QPointF(x - 5, y - 2), QPointF(x, y + 3))
+        painter.drawLine(QPointF(x, y + 3), QPointF(x + 5, y - 2))
+        painter.end()
+
+
+class Preview(QWidget):
+    """A painted sunset behind a sample caption. No external assets or live text."""
+
+    def __init__(self, config: SubGlassConfig) -> None:
+        super().__init__()
+        self.setFixedHeight(158)
+        self.config = config
+        self.target = config.translation.target_lang
+
+    def paintEvent(self, event: QPaintEvent | None) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        clip = QPainterPath()
+        clip.addRoundedRect(QRectF(self.rect()), 16, 16)
+        p.setClipPath(clip)
+        sky = QLinearGradient(0, 0, 0, h)
+        for stop, color in [(0, "#354177"), (0.40, "#977fc2"), (0.68, "#f2ad9c"), (1, "#faaf8f")]:
+            sky.setColorAt(stop, QColor(color))
+        p.fillRect(self.rect(), sky)
+        sun = QPointF(w * 0.72, 42)
+        glow = QRadialGradient(sun, 130)
+        glow.setColorAt(0, QColor(255, 223, 171, 215))
+        glow.setColorAt(1, QColor(255, 173, 139, 0))
+        p.fillRect(self.rect(), glow)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#ffedce"))
+        p.drawEllipse(sun, 24, 24)
+        for i in range(38):
+            p.setBrush(QColor(255, 255, 255, 90 + i % 4 * 30))
+            p.drawEllipse(QPointF(w * ((i * 47) % 101) / 101, 5 + (i * 23) % 51), 0.7, 0.7)
+        for j, col in enumerate(("#665986", "#494a78", "#30395f", "#192341")):
+            path = QPainterPath()
+            path.moveTo(0, h)
+            for x in range(w + 1):
+                u = x / w
+                height = (
+                    72
+                    + 22 * j
+                    + 18 * math.sin(6 * u + j * 2)
+                    + 10 * math.sin(15 * u + j * 8)
+                    + 5 * math.sin(37 * u + j * 3)
+                    + 1.6 * math.sin(93 * u + 1)
+                    + 0.75 * math.cos(x * 0.58)
+                )
+                path.lineTo(x, height)
+            path.lineTo(w, h)
+            p.fillPath(path, QColor(col))
+        ui = self.config.ui
+        p.setBrush(QColor(12, 16, 24, round(ui.opacity * 255)))
+        text = {
+            "uk": "Сонце сідає за горами.",
+            "en": "The sun is setting behind the mountains.",
+            "pl": "Słońce zachodzi za górami.",
+            "ru": "Солнце садится за горами.",
+        }.get(self.target, "SubGlass")
+        p.setFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
+        fm = p.fontMetrics()
+        width = min(w - 38, fm.horizontalAdvance(text) + 42)
+        height = min(h - 24, fm.height() + 20)
+        box = QRectF((w - width) / 2, h - height - 17, width, height)
+        p.drawRoundedRect(box, 11, 11)
+        p.setPen(QColor("white"))
+        p.drawText(
+            box,
+            Qt.AlignmentFlag.AlignCenter,
+            fm.elidedText(text, Qt.TextElideMode.ElideRight, width - 30),
+        )
+        p.end()
+
+
+def label(style: str) -> QLabel:
+    box = QLabel()
+    box.setObjectName(style)
+    box.setTextFormat(Qt.TextFormat.PlainText)
+    return box
+
+
+def button(style: str = "") -> QPushButton:
+    b = QPushButton()
+    b.setObjectName(style)
+    b.setCursor(Qt.CursorShape.PointingHandCursor)
+    return b
+
+
+class Panel(QWidget):
+    primary_clicked = pyqtSignal()
+    language_changed = pyqtSignal(str)
+    topic_changed = pyqtSignal(str)
+    locale_changed = pyqtSignal(str)
+    style_changed = pyqtSignal(int, int)
+    exit_requested = pyqtSignal()
+    minimized = pyqtSignal()
+
+    def __init__(self, config: SubGlassConfig, icon: QIcon) -> None:
+        super().__init__()
+        self.config = config
+        self.phase: Phase = "setup"
+        self.active = False
+        self.tray_available: Callable[[], bool] = lambda: False
+        self.setWindowTitle("SubGlass")
+        self.setWindowIcon(icon)
+        self.setObjectName("root")
+        self.setStyleSheet(STYLE)
+        body = QWidget()
+        scroll = QScrollArea()
+        scroll.setWidget(body)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(scroll)
+        layout = QVBoxLayout(body)
+        layout.setSpacing(14)
+        layout.setContentsMargins(26, 22, 26, 16)
+        top = QHBoxLayout()
+        top.setSpacing(12)
+        logo = QLabel()
+        logo.setPixmap(icon.pixmap(38, 38))
+        top.addWidget(logo)
+        brand = label("brand")
+        brand.setText("SubGlass")
+        top.addWidget(brand)
+        top.addStretch()
+        self.tag = label("tag")
+        top.addWidget(self.tag)
+        self.language_button = button("link")
+        self.language_button.clicked.connect(self._locale)
+        top.addWidget(self.language_button)
+        layout.addLayout(top)
+        self.preview = Preview(config)
+        layout.addWidget(self.preview)
+        title = QVBoxLayout()
+        title.setSpacing(3)
+        self.title = label("headline")
+        self.info = label("sub")
+        self.info.setWordWrap(True)
+        self.info.setMinimumHeight(37)
+        title.addWidget(self.title)
+        title.addWidget(self.info)
+        layout.addLayout(title)
+        self.progress = QProgressBar()
+        self.progress.setTextVisible(False)
+        self.progress.setFixedHeight(6)
+        self.progress.hide()
+        layout.addWidget(self.progress)
+        fields = QGridLayout()
+        fields.setHorizontalSpacing(20)
+        fields.setVerticalSpacing(6)
+        self.target = Selector()
+        self.topic = Selector()
+        self.font_slider = QSlider(Qt.Orientation.Horizontal)
+        self.opacity = QSlider(Qt.Orientation.Horizontal)
+        self.font_slider.setRange(10, 32)
+        self.opacity.setRange(20, 100)
+        self.font_slider.setValue(config.ui.font_size_pt)
+        self.opacity.setValue(round(config.ui.opacity * 100))
+        self.labels = []
+        for i, control in enumerate((self.target, self.topic, self.font_slider, self.opacity)):
+            caption = label("legend")
+            caption.setBuddy(control)
+            self.labels.append(caption)
+            fields.addWidget(caption, (i // 2) * 3, i % 2)
+            fields.addWidget(control, (i // 2) * 3 + 1, i % 2)
+            fields.setColumnStretch(i % 2, 1)
+            control.setCursor(Qt.CursorShape.PointingHandCursor)
+        fields.setRowMinimumHeight(2, 4)
+        layout.addLayout(fields)
+        self.target.currentIndexChanged.connect(self._target)
+        self.topic.currentIndexChanged.connect(
+            lambda: self.topic_changed.emit(self.topic.currentData())
+        )
+        self.font_slider.valueChanged.connect(self._style)
+        self.opacity.valueChanged.connect(self._style)
+        actions = QHBoxLayout()
+        self.move_button = button()
+        self.hide_subs = button()
+        self.gloss = button()
+        for action in (self.move_button, self.hide_subs, self.gloss):
+            action.setCheckable(True)
+            actions.addWidget(action, 1)
+        self.gloss.setChecked(config.glossary.lock_mode == "bilingual_gloss")
+        layout.addLayout(actions)
+        self.primary = button("primary")
+        self.primary.clicked.connect(self.primary_clicked)
+        self.primary.setDefault(True)
+        layout.addWidget(self.primary)
+        self.shortcuts = label("sub")
+        self.shortcuts.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.shortcuts.setWordWrap(True)
+        layout.addWidget(self.shortcuts)
+        foot = QHBoxLayout()
+        self.folder = button("link")
+        self.dismiss = button("link")
+        self.dismiss.clicked.connect(self.close)
+        self.exit = button("link")
+        self.exit.clicked.connect(self.exit_requested)
+        foot.addWidget(self.folder)
+        foot.addStretch()
+        foot.addWidget(self.dismiss)
+        foot.addWidget(self.exit)
+        layout.addLayout(foot)
+        layout.addStretch(1)
+        self.relabel()
+        self.move_button.setEnabled(False)
+        self.hide_subs.setEnabled(False)
+        screen = QApplication.primaryScreen()
+        self.resize(614, min(655, screen.availableGeometry().height() - 60) if screen else 668)
+        self.setMinimumSize(420, 350)
+
+    def tr2(self, uk: str, en: str) -> str:
+        return uk if self.config.runtime.ui_language == "uk" else en
+
+    def _locale(self) -> None:
+        self.locale_changed.emit(self.tr2("en", "uk"))
+        self.relabel()
+
+    def relabel(self) -> None:
+        t = self.tr2
+        self.language_button.setText(t("English", "Українська"))
+        self.labels[0].setText(t("Мова субтитрів", "Caption language"))
+        self.labels[1].setText(t("Тема розмови", "Speech topic"))
+        self._values()
+        for control, caption in zip(
+            (self.target, self.topic, self.font_slider, self.opacity), self.labels, strict=True
+        ):
+            control.setAccessibleName(caption.text())
+        current = self.target.currentData() or self.config.translation.target_lang
+        self.target.blockSignals(True)
+        self.target.clear()
+        for key, name in LANGUAGES.items():
+            self.target.addItem(
+                name
+                + (
+                    t(" · оригінал", " · original")
+                    if key == self.config.translation.source_lang
+                    else ""
+                ),
+                key,
+            )
+        if self.target.findData(current) < 0:
+            self.target.addItem(current.upper(), current)
+        self.target.setCurrentIndex(self.target.findData(current))
+        self.target.blockSignals(False)
+        self.topic.blockSignals(True)
+        self.topic.clear()
+        for key, names in TOPICS.items():
+            self.topic.addItem(t(*names), key)
+        self.topic.setCurrentIndex(self.topic.findData(self.config.asr.topic))
+        self.topic.blockSignals(False)
+        self.topic.setEnabled(self.config.translation.source_lang == "en")
+        self.gloss.setText(t("Пояснення", "Definitions"))
+        self.gloss.setToolTip(
+            t("Пояснювати терміни українською в дужках", "Add Ukrainian definitions in brackets")
+        )
+        self.move_button.setToolTip(self.config.ui.hotkey_toggle_interactive)
+        self.hide_subs.setToolTip(self.config.ui.hotkey_hide)
+        keys = self.config.ui
+        self.primary.setToolTip(keys.hotkey_pause)
+        self.shortcuts.setText(
+            "   ·   ".join(
+                (
+                    t("Рух", "Move") + "  " + (keys.hotkey_toggle_interactive or "—"),
+                    t("Пауза", "Pause") + "  " + (keys.hotkey_pause or "—"),
+                    t("Сховати", "Hide") + "  " + (keys.hotkey_hide or "—"),
+                )
+            )
+        )
+        self.folder.setText(t("Файли й журнали", "Files and logs"))
+        self.dismiss.setText(t("Згорнути в трей", "Send to tray"))
+        self.exit.setText(t("Вийти", "Quit"))
+        self.reflect(self.move_button.isChecked(), self.hide_subs.isChecked())
+
+    def _target(self) -> None:
+        chosen = self.target.currentData()
+        if chosen:
+            self.preview.target = chosen
+            self.preview.update()
+            self.language_changed.emit(chosen)
+
+    def choose(self, language: str) -> None:
+        self.target.blockSignals(True)
+        self.target.setCurrentIndex(self.target.findData(language))
+        self.target.blockSignals(False)
+        self.preview.target = language
+        self.preview.update()
+
+    def _values(self) -> None:
+        self.labels[2].setText(
+            self.tr2("Розмір тексту", "Text size") + f"   {self.font_slider.value()} pt"
+        )
+        self.labels[3].setText(
+            self.tr2("Непрозорість фону", "Background opacity") + f"   {self.opacity.value()}%"
+        )
+
+    def _style(self) -> None:
+        self._values()
+        self.style_changed.emit(self.font_slider.value(), self.opacity.value())
+        self.preview.update()
+
+    def reflect(self, moving: bool, hidden: bool) -> None:
+        self.move_button.setChecked(moving)
+        self.hide_subs.setChecked(hidden)
+        self.move_button.setText(
+            self.tr2("Зафіксувати", "Lock position") if moving else self.tr2("Перемістити", "Move")
+        )
+        self.hide_subs.setText(
+            self.tr2("Показати", "Show") if hidden else self.tr2("Сховати", "Hide")
+        )
+
+    def display(
+        self, phase: Phase, title: str, info: str, action: str, progress: int | None = None
+    ) -> None:
+        self.phase = phase
+        self.title.setText(title)
+        self.info.setText(info)
+        self.primary.setText(action)
+        self.primary.setEnabled(phase != "loading")
+        self.target.setEnabled(phase != "loading")
+        self.move_button.setEnabled(True)
+        self.hide_subs.setEnabled(True)
+        self.dismiss.setVisible(self.active and self.tray_available())
+        self.gloss.setEnabled(self.target.currentData() == "uk")
+        self.progress.setVisible(progress is not None)
+        if progress is not None:
+            self.progress.setValue(progress)
+        self.tag.setText(
+            {
+                "setup": self.tr2("Перший запуск", "Welcome"),
+                "loading": self.tr2("Підготовка", "Preparing"),
+                "ready": self.tr2("Активно", "Live"),
+                "paused": self.tr2("Пауза", "Paused"),
+                "retry": self.tr2("Помилка", "Error"),
+                "degraded": self.tr2("Локально", "Local"),
+                "reconnecting": self.tr2("Підключення", "Connecting"),
+                "error": self.tr2("Звук", "Audio"),
+            }[phase]
+        )
+
+    def reveal(self) -> None:
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def closeEvent(self, event: QCloseEvent | None) -> None:
+        if self.active and self.tray_available():
+            self.hide()
+            self.minimized.emit()
+        else:
+            self.exit_requested.emit()
+        if event:
+            event.accept()

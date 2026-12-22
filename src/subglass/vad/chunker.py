@@ -37,12 +37,18 @@ class VadChunker:
         self._rms_window = config.hard_cap_rms_window_ms // FRAME_MS
         self._overlap = config.overlap_ms // FRAME_MS
         self._gate = config.partial_speech_gate_ms // FRAME_MS
-        self._cadence = round(config.partial_cadence_ms / FRAME_MS)
+        self._configured_cadence = self._cadence = round(config.partial_cadence_ms / FRAME_MS)
         self._preroll: deque[_Scored] = deque(maxlen=config.preroll_ms // FRAME_MS)
         self._buffer: list[_Scored] = []
         self._end_ms = 0
         self.speaking = False
         self._start_utterance([], preroll=0, continuation=False)
+
+    def adjust_cadence(self, busy_ms: float) -> None:
+        """Skip redundant drafts if the previous decode took longer than the cadence."""
+        base = self._configured_cadence
+        if base:
+            self._cadence = max(base, min(38, round(busy_ms / FRAME_MS)))
 
     def push(self, frame: AudioFrame) -> list[SpeechSegment]:
         scored = _Scored(frame.pcm_f32, self._engine.score(frame.pcm_f32))

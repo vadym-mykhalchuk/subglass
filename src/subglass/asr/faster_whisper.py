@@ -117,7 +117,7 @@ class FasterWhisperProvider:
     def warmup(self) -> None:
         self._decode(np.zeros(SAMPLE_RATE_HZ, dtype=np.float32), beam=1, prompt="")
 
-    def _decode(self, audio: Pcm, beam: int, prompt: str) -> list[Any]:
+    def _decode(self, audio: Pcm, beam: int, prompt: str, *, partial: bool = False) -> list[Any]:
         segments, _info = self._model.transcribe(
             audio,
             language=self._source_lang,
@@ -125,7 +125,9 @@ class FasterWhisperProvider:
             temperature=0.0,
             initial_prompt=prompt or None,
             condition_on_previous_text=False,
-            word_timestamps=True,
+            # Only finals use word alignment to de-duplicate hard cuts.
+            # Keep the GPU path unchanged, including its warmup.
+            word_timestamps=self._device != "cpu" or not partial,
             vad_filter=False,
         )
         return list(segments)  # the generator does the work, so errors surface here
@@ -134,13 +136,17 @@ class FasterWhisperProvider:
         started = time.perf_counter()
         beam = 1 if segment.is_partial else _FINAL_BEAM[self._device]
         try:
-            parts = self._decode(segment.audio_f32, beam, initial_prompt)
+            parts = self._decode(
+                segment.audio_f32, beam, initial_prompt, partial=segment.is_partial
+            )
         except RuntimeError as error:
             if self._device == "cpu":
                 raise
             self._degrade(error)
             beam = 1 if segment.is_partial else _FINAL_BEAM[self._device]
-            parts = self._decode(segment.audio_f32, beam, initial_prompt)
+            parts = self._decode(
+                segment.audio_f32, beam, initial_prompt, partial=segment.is_partial
+            )
         if not segment.is_partial and _collapsed(parts):
             self._model.full_window = True  # the prompt and the short window can derail Whisper
             try:

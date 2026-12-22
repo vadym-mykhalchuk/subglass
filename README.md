@@ -7,6 +7,18 @@
 ![Windows 10/11](https://img.shields.io/badge/windows-10%20%7C%2011-0078d6)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+## [Завантажити для Windows · Download for Windows](https://github.com/vadym-mykhalchuk/subglass/releases/latest/download/SubGlass-Setup.exe)
+
+**Windows 10/11 x64** · CPU · Per-user installation · No Python or account needed
+
+1. Запустіть `SubGlass-Setup.exe`. Відкриється вікно налаштувань.
+2. Натисніть **Увімкнути субтитри** та ввімкніть відео англійською. Для перекладу українською потрібні близько 797 МБ моделей один раз.
+
+Open the installer, choose **English** in the top right, then **Start captions**.
+Play an English video through your usual speakers or headphones.
+The installer is unsigned, so Windows may display a publisher warning.
+[Release notes, checksums and portable builds](https://github.com/vadym-mykhalchuk/subglass/releases/latest)
+
 ![SubGlass translates a conference talk into Ukrainian while the speaker is talking. The terms "cache" and "cache hit" stay in English and are highlighted, and pointing at one shows its definition.](docs/media/demo.gif)
 
 Recorded in real time, not sped up, on a laptop without an NVIDIA card.
@@ -35,30 +47,28 @@ and without the SubGlass glossary, into Ukrainian:
 
 ## What it does
 
-- **Translates while people are still talking.** A word appears about a second after it is spoken. Grey
+- **Translates while people are still talking.** Grey
   words may still change, white ones are confirmed.
 - **Works with any sound**: a browser tab, a call, a video player. It listens to the system output,
   not the microphone.
-- **Runs on your computer.** Recognition and translation are local. Nothing is sent anywhere, and
+- **Runs on your computer.** Recognition and translation run locally by default, and
   transcripts are not saved unless you ask for it.
 - **Stays out of the way.** The mouse clicks through the subtitles.
-- **Knows 120 IT terms** and when to leave them alone. [Add your own](docs/glossary_authoring.md).
+- **Includes 136 glossary entries** and when to leave them alone. [Add your own](docs/glossary_authoring.md).
 
-Press `Win+Alt+S` to move the subtitles, or point at a term to read what it means:
+Choose **Move** or press the active move shortcut to reposition the subtitles or hover over a term for its definition.
 
 ![The term "cache hit" with a tooltip that defines it in Ukrainian](docs/media/definition.png)
 
-## Quick start
+## Using SubGlass
 
-You need Windows 10 or 11 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+<img src="docs/media/setup.png" alt="Ukrainian control panel with a live subtitle preview and a fallback shortcut" width="540">
 
-```powershell
-uv sync
-uv run subglass models prefetch --profile cpu
-uv run subglass run
-```
+Choose Ukrainian, Polish, Russian or English captions. A topic helps the recogniser with specialist vocabulary. Preview font size and background opacity before starting. The first run downloads missing models. A retry reuses completed files.
 
-The download is about 800 MB. With an NVIDIA card, use `uv sync --extra cuda` and `--profile gpu`.
+Closing the panel keeps SubGlass in the tray. Use the tray icon to reopen it. Choose **Exit** before installing an update. Settings and downloaded models stay in `%LOCALAPPDATA%\SubGlass` even after uninstalling.
+
+The panel and tray show the active shortcuts. If a default is busy, SubGlass tries `Ctrl+Alt+Shift` and then `Win+Alt+Shift` with the same letter. The buttons still work if none is free.
 
 | Hotkey | Action |
 | :--- | :--- |
@@ -66,10 +76,7 @@ The download is about 800 MB. With an NVIDIA card, use `uv sync --extra cuda` an
 | `Win+Alt+P` | Pause and resume |
 | `Win+Alt+H` | Hide and show |
 
-The tray menu does the same, and also changes the language: Ukrainian, Polish, Russian, or English
-without translation. All settings are in `%LOCALAPPDATA%\SubGlass\config.toml`.
-
-![Tray menu with the subtitle languages open](docs/media/tray.png)
+For a portable install, extract the whole CPU or CUDA 12 archive and open `SubGlassDesktop.exe`. The separate `subglass.exe` provides command-line tools.
 
 ## How it works
 
@@ -104,19 +111,18 @@ One process, five threads, bounded queues between them. More in
 
 | What was measured | Result |
 | :--- | :--- |
-| Delay from a spoken word to the screen | **0.8–1.0 s** for half of the words on four real talks |
-| IT terms kept on the same talks | **28 of 28** |
+| Simulated delay to a result covering the word’s audio | **0.8–1.0 s** for half of the words on four real talks |
+| IT terms recognised in the English transcript | **28 of 28** |
 | Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
-| Tests | 240, with 90 % coverage |
+| Tests | 269 on Windows, with 89.52 % coverage |
 
-Measured on an Intel i5-12450HX laptop without an NVIDIA card, using Whisper `small.en` and opus-mt.
+Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.2.0 Windows test run.
 
 <details>
 <summary>Delay, talk by talk</summary>
 
-From the moment a word is spoken to the moment its translation is on the screen. The last
-column is the version before live translation, which waited for whole phrases.
+The simulated clock measures the first result covering a reference word’s audio. It does not verify when the translated word first appears on screen. The last column uses whole phrases.
 
 | Talk | Half of the words | Slowest 10 % | Half of the words, before |
 | :--- | ---: | ---: | ---: |
@@ -140,7 +146,7 @@ Two-minute excerpts of four conference talks by non-native speakers, compared wi
 subtitles (`benchmarks/messy_speech.py`). The last two talks were used only to choose
 how much padding to cut off.
 
-| Talk | Wrong words | IT terms kept | Lines in Russian, before → now |
+| Talk | Wrong words | Terms recognised in English | Lines in Russian, before → now |
 | :--- | ---: | ---: | ---: |
 | [Practical Cache Attacks](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns) | 5 % | 15 of 15 | 3 → 0 |
 | [Leaving legacy behind](https://media.ccc.de/v/36c3-11172-leaving_legacy_behind) | 7 % | 5 of 5 | 2 → 0 |
@@ -155,8 +161,7 @@ how much padding to cut off.
   phrase again, so that one appears 3 to 5 seconds late.
 - A very strong accent together with loud voices around defeats `small.en`: in a synthetic check only
   3 of 16 terms survived.
-- Names and terms that are not in the glossary can come out wrong. In the talk above, the attack
-  *Prime and Probe* was once translated as a person called Pierre.
+- Names and terms outside the glossary can come out wrong, particularly on unfinished phrases.
 - The GPU profile, DeepL, and OpenAI are tested with fakes only. There was no NVIDIA card or paid key
   to run them on.
 
@@ -169,7 +174,7 @@ uv run keyring set SubGlass deepl_api_key
 
 Then set `mt_provider = "cloud_deepl"` under `[translation]`. For an OpenAI-compatible service store
 `openai_api_key`, choose `cloud_openai`, and set `OPENAI_BASE_URL` and `SUBGLASS_OPENAI_MODEL` if
-needed. When the cloud fails, SubGlass falls back to the local model.
+needed. Cloud translation sends text to the selected provider. Setting `offline_mode = true` under `[runtime]` keeps translation local and requires previously downloaded models.
 
 </details>
 
@@ -189,11 +194,14 @@ Models are downloaded separately and keep their own licences:
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md). To build the program:
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md). To run from source or build the CPU installer on Windows, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and NSIS 3 for the last step.
 
 ```powershell
+uv sync --extra dev --locked
+uv run --no-sync subglass run
 $env:SUBGLASS_BUILD_VARIANT = "cpu"
-uv run pyinstaller packaging/subglass.spec --noconfirm
+uv run --no-sync pyinstaller packaging/subglass.spec --noconfirm
+uv run --no-sync python scripts/build_installer.py --compiler "C:\Program Files (x86)\NSIS\makensis.exe"
 ```
 
 The code is under the [MIT licence](LICENSE). The demo in `docs/media` is under CC BY 4.0, like the

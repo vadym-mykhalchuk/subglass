@@ -54,6 +54,10 @@ class AsrStabilizer:
         self._previous_reason: BoundaryReason | None = None
         self._previous_tail: list[str] = []
 
+    def set_hint(self, hint: str) -> None:
+        self._hint = hint
+        self._history = ""
+
     @property
     def initial_prompt(self) -> str:
         """Recent context, or nothing after repeated hallucinations: it may be feeding them."""

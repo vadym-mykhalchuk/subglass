@@ -73,6 +73,8 @@ class Pipeline:
         self._capture = make_capture(self.audio_queue.put, self.report)
         self._drain_deadline = float("inf")
         self._flush = threading.Event()
+        self._next_hint: str | None = None
+        self._busy_ms = 0.0
         self._workers = [
             threading.Thread(target=self._vad_loop, name="VadChunkerThread", daemon=True),
             threading.Thread(target=self._asr_loop, name="AsrWorkerThread", daemon=True),
@@ -107,6 +109,9 @@ class Pipeline:
         for worker in reversed(self._workers):
             worker.start()
         self._capture.start()
+
+    def set_topic(self, hint: str) -> None:
+        self._next_hint = hint
 
     def pause(self) -> None:
         self._capture.paused.set()
@@ -161,6 +166,7 @@ class Pipeline:
                 break
             started = time.perf_counter()
             try:
+                self._chunker.adjust_cadence(self._busy_ms)
                 self._forward(self._chunker.push(frame))
             except Exception:
                 LOGGER.exception("speech detection failed", extra={"component": "vad"})
@@ -177,7 +183,14 @@ class Pipeline:
             if self._expired():
                 continue
             try:
+                if self._next_hint is not None:
+                    self._stabilizer.set_hint(self._next_hint)
+                    self._next_hint = None
                 raw = self._asr.transcribe(segment, self._stabilizer.initial_prompt)
+                if segment.is_partial:
+                    self._busy_ms = max(raw.asr_latency_ms, self._busy_ms * 0.7)
+                else:
+                    self._busy_ms *= 0.5
                 self.metrics.record("asr", raw.asr_latency_ms)
                 transcript = self._stabilizer.process(segment, raw)
             except Exception:

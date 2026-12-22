@@ -81,6 +81,12 @@ def _context_allows(entry: GlossaryEntry, text: str, start: int, end: int) -> bo
             for hit in re.finditer(pattern, text[left:right], re.IGNORECASE):
                 if left + hit.start() <= start and end <= left + hit.end():
                     return False
+    if (
+        entry.term_id == "term_pod"
+        and re.search(r"\bin\s+(?:Kubernetes|K8s),\s+(?:the\s+|a\s+)?$", text[:start], re.I)
+        and not re.match(r"\s+of\b", text[end:], re.I)
+    ):
+        return True
     if entry.required_context:
         left, right = _window(text, start, end, _REQUIRED_WORDS)
         window = text[left:right]

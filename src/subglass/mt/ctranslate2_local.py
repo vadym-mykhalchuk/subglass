@@ -10,7 +10,18 @@ from subglass.contracts.models import SentinelStyle
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # opus-mt damaged 7 of 27 `GLOSS00` tokens in a check on engineering sentences, and 0 of 27 `GL0`.
 _SENTINEL = re.compile(r"GLOSS(\d+)")
-_SHORT_SENTINEL = re.compile(r"\bGL ?(\d+)\b")
+_SHORT_SENTINEL = re.compile(r"\bGL ?(\d+)[а-яіїєґ]*\b", re.I)
+_DECIMAL = re.compile(r"(?<![\w.])(\d+)\.\s+(\d+)(?!\d)")
+
+
+def repair_numbers(source: str, translated: str) -> str:
+    """Join a split decimal only when this exact number appeared in the input."""
+    numbers = set(re.findall(r"(?<!\w)\d+\.\d+(?!\d)", source))
+    return _DECIMAL.sub(
+        lambda m: f"{m[1]}.{m[2]}" if f"{m[1]}.{m[2]}" in numbers else m[0], translated
+    )
+
+
 # opus-mt slips into Russian on short or unfinished sentences, so these cannot be generated.
 _RUSSIAN_LETTERS = re.compile("[ыэёъ]", re.IGNORECASE)
 _RUSSIAN_WORDS = [
@@ -131,6 +142,9 @@ class CTranslate2Translator:
         )
         skip = 1 if self._is_nllb else 0
         output = " ".join(self._target.decode(r.hypotheses[0][skip:]) for r in results).strip()
+        output = repair_numbers(text, output)
+        if target_lang == "uk":
+            output = re.sub(r"(?<=[а-яіїєґ])['’] +(?=[а-яіїєґ])", "’", output, flags=re.I)
         if self._is_nllb:
             return output
         return _SHORT_SENTINEL.sub(lambda m: f"GLOSS{int(m[1]):02d}", output)

@@ -210,3 +210,122 @@ def test_small_rules() -> None:
     config.glossary.packs = ["assets/glossaries/en_it_core.json", "mine.json"]
     bundled, own = glossary_paths(config)
     assert bundled.exists() and own == data_dir() / "mine.json"
+
+
+def test_first_run_panel(qtbot, monkeypatch):
+    monkeypatch.setattr(app_module, "PipelineFactory", FakeFactory)
+    config = SubGlassConfig()
+    app = SubGlassApp(config, [])
+    ALIVE.append(app)
+    qtbot.addWidget(app.window)
+    try:
+        app.open()
+        panel = app.panel
+        assert panel.phase == "setup" and app._pipeline is None
+        assert "МБ" in panel.info.text()
+        panel.language_button.click()
+        assert load_config().runtime.ui_language == "en"
+        panel.font_slider.setValue(19)
+        panel.opacity.setValue(55)
+        panel.topic.setCurrentIndex(panel.topic.findData("devops"))
+        panel.gloss.click()
+        panel.move_button.click()
+        assert app.window.isVisible() and app.window.interaction_mode == "interactive"
+        panel.move_button.click()
+        panel.primary.click()
+        qtbot.waitUntil(lambda: panel.phase == "ready", timeout=4000)
+        assert load_config().runtime.setup_complete
+        assert app._pipeline.translator.lock_mode == "bilingual_gloss"
+        panel.primary.click()
+        qtbot.waitUntil(lambda: panel.phase == "paused")
+        panel.primary.click()
+        qtbot.waitUntil(lambda: panel.phase == "ready")
+        panel.hide_subs.click()
+        assert not app.window.isVisible()
+        panel.hide_subs.click()
+        assert app.window.isVisible()
+        panel.target.setCurrentIndex(panel.target.findData("en"))
+        qtbot.waitUntil(lambda: load_config().translation.target_lang == "en")
+        panel.tray_available = lambda: True
+        panel.close()
+        assert not panel.isVisible()
+        app.tray.open_panel.trigger()
+        assert panel.isVisible()
+    finally:
+        app.shutdown()
+    saved = load_config()
+    assert saved.asr.topic == "devops"
+    assert (saved.ui.font_size_pt, saved.ui.opacity) == (19, 0.55)
+
+
+def test_retry_after_failed_start(make_app, qtbot, monkeypatch):
+    monkeypatch.setattr(FakeFactory, "error", ModelMissingError("m", data_dir()))
+    app = make_app()
+    qtbot.waitUntil(lambda: app.panel.phase == "retry")
+    monkeypatch.setattr(FakeFactory, "error", None)
+    app.panel.primary.click()
+    qtbot.waitUntil(lambda: app.panel.phase == "ready")
+    assert app._pipeline is not None
+
+
+def test_offline_never_uses_cloud(monkeypatch, tmp_path):
+    monkeypatch.setattr(app_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
+    monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"
+    config.runtime.offline_mode = True
+    config.translation.mt_provider = "cloud_openai"
+    factory = PipelineFactory(config, lambda e: None, lambda text: None)
+    assert isinstance(factory.provider("uk"), PhraseBook)
+
+
+def test_hide_shortcut_conflict_uses_visible_fallback(qapp, qtbot, monkeypatch, make_app):
+    from subglass.ui import win32_interop
+
+    original = win32_interop.user32.RegisterHotKey
+    current = []
+
+    def register(hwnd, index, flags, key):
+        if key == ord("H") and flags & 0xF == 9:
+            return False
+        return original(hwnd, index, flags, key)
+
+    monkeypatch.setattr(win32_interop.user32, "RegisterHotKey", register)
+    monkeypatch.setattr(
+        app_module.SystemTrayController, "notify", lambda _, text: current.append(text)
+    )
+    config = SubGlassConfig()
+    app = SubGlassApp(config, [])
+    ALIVE.append(app)
+    qtbot.addWidget(app.window)
+    try:
+        app.open()
+        app._tick()
+        key = config.ui.hotkey_hide
+        assert key in ("Ctrl+Alt+Shift+H", "Win+Alt+Shift+H")
+        assert key in app.panel.shortcuts.text() and key in app.tray.hidden.text()
+        assert key == app.panel.hide_subs.toolTip()
+        assert load_config().ui.hotkey_hide == "Win+Alt+H"
+        assert current == []
+        app._hotkeys._actions[3]()
+        assert app.panel.hide_subs.isChecked() and app.tray.hidden.isChecked()
+    finally:
+        app.shutdown()
+
+
+def test_no_shortcut_still_has_working_controls(make_app, qtbot, monkeypatch):
+    from subglass.ui import win32_interop
+
+    notices = []
+    monkeypatch.setattr(win32_interop.user32, "RegisterHotKey", lambda *_: False)
+    monkeypatch.setattr(
+        app_module.SystemTrayController, "notify", lambda _, msg: notices.append(msg)
+    )
+    app = make_app()
+    qtbot.waitUntil(lambda: app.panel.phase == "ready")
+    assert "—" in app.panel.shortcuts.text()
+    assert not notices
+    app.panel.hide_subs.click()
+    assert not app.window.isVisible()
+    app.tray.hidden.trigger()
+    assert app.window.isVisible()

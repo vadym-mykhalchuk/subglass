@@ -4,10 +4,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.2.0/SubGlass-Setup.exe)**
+
+Запустіть `SubGlass-Setup.exe` і натисніть **Увімкнути субтитри**. Програма завантажить лише відсутні моделі. Для першого перекладу з англійської українською на CPU потрібно близько 797 МБ.
+
+Open the installer and choose **English → Start captions**. The installer runs under your Windows account and adds desktop and Start menu shortcuts. Exit a running copy from the tray before upgrading. This release is unsigned.
+
+### Desktop
+
+- Preview the captions, adjust text size and background opacity, pick a language and select a conversation topic.
+- See model download progress and retry interruptions from the same window. Keep your settings and cached models across upgrades.
+- If Windows reserves a shortcut such as `Win+Alt+H`, SubGlass tries alternatives and displays the active binding. Panel and tray controls remain available.
+- Skip stale previews on busy CPUs, prioritise completed phrases and preserve more technical terms and numeric values.
+- Run `subglass.exe doctor` to check the desktop bundle or `subglass.exe doctor --models` to check the local English-to-Ukrainian CPU models.
+
+The installer uses the CPU build. Portable CPU and CUDA 12 archives are also available. The CUDA path has packaging checks only. See `SHA256SUMS.txt` for the download hashes.
+
 ### Added
 
-- Translation while the speaker is still talking: a word appears about 1 s after it is spoken instead of
-  5 s. Grey words may still change, white ones are confirmed
+- Provisional captions while the speaker is still talking. Grey words may still change, white ones are confirmed
 - Clean-up of live speech: "um", "uh", false starts, and repeated words are left out
 - `≈` and a grey colour on a line the recogniser itself doubts
 - Subtitles can be hidden from screenshots and screen sharing

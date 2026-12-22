@@ -52,6 +52,11 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--target-lang", metavar="LANG")
     run.add_argument("--offline", action="store_true", help="never touch the network")
 
+    doctor = commands.add_parser("doctor", help="check the desktop bundle without capturing audio")
+    doctor.add_argument(
+        "--models", action="store_true", help="also test cached English to Ukrainian models"
+    )
+
     models = commands.add_parser("models", help="manage local models")
     actions = models.add_subparsers(dest="action", required=True)
     prefetch = actions.add_parser("prefetch", help="download and verify models for offline use")
@@ -85,6 +90,10 @@ def _prefetch(profile: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     _add_dll_directories()
     args = _parser().parse_args(argv)
+    if args.command == "doctor":
+        from subglass.doctor import check
+
+        return check(args.models)
     if args.command == "models":
         return _prefetch(args.profile)
 

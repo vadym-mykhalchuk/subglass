@@ -92,11 +92,31 @@ def test_painting(window: OverlayWindow) -> None:
             for y in range(30, window.height() - 4, 2)
         )
 
+    window.show_payload(OverlayRenderPayload([], "listening", "click_through", 0.0))
     assert lit_pixels() == 0
     window.show_payload(payload())
     assert lit_pixels() > 50
     window.show_payload(OverlayRenderPayload([], "error", "click_through", 0.0), "No model")
     assert lit_pixels() > 20
+
+
+def test_panel_hugs_the_text(window: OverlayWindow) -> None:
+    def panel_top() -> int:
+        image = window.grab().toImage()
+        middle = image.width() // 2
+        return next(y for y in range(image.height()) if image.pixelColor(middle, y).alpha())
+
+    window.show_payload(payload())
+    one_line = panel_top()
+    window.show_payload(payload("слово " * 40))
+    assert 0 < panel_top() < one_line
+    window.set_interaction_mode("interactive")
+    assert panel_top() < 5  # the whole window can be grabbed
+
+
+def test_only_the_first_instance_starts() -> None:
+    assert win32_interop.is_first_instance("SubGlass.test")
+    assert not win32_interop.is_first_instance("SubGlass.test")
 
 
 def test_long_text_keeps_the_newest_line(window: OverlayWindow) -> None:

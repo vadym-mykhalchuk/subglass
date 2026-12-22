@@ -22,8 +22,10 @@ WM_HOTKEY = 0x0312
 _MODIFIERS = {"alt": 0x1, "ctrl": 0x2, "shift": 0x4, "win": 0x8}
 _MOD_NOREPEAT = 0x4000
 _DPI_PER_MONITOR_AWARE_V2 = -4
+_ERROR_ALREADY_EXISTS = 183
 WDA_NONE, WDA_EXCLUDEFROMCAPTURE = 0x00, 0x11
 
+kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
@@ -33,6 +35,12 @@ user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, *[ctypes.c_int] * 
 user32.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT]
 user32.SetWindowDisplayAffinity.argtypes = [wintypes.HWND, wintypes.DWORD]
 user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+
+
+def is_first_instance(name: str = "SubGlass.single-instance") -> bool:
+    """Claim `name` until this process exits. False when another program already holds it."""
+    kernel32.CreateMutexW(None, False, name)
+    return ctypes.get_last_error() != _ERROR_ALREADY_EXISTS
 
 
 def enable_per_monitor_dpi_v2() -> None:

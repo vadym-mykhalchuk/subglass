@@ -90,17 +90,21 @@ class OverlayWindow(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         utterances = self._payload.utterances
+        text_at = self._layout_text()
+        # The panel hugs the text, except while the user moves or resizes the whole window.
+        top = 0.0 if interactive else text_at.y() - _BADGE_HEIGHT
         if utterances or self.notice or interactive:
             if utterances and not (interactive or self.notice):
                 left = utterances[-1].expires_ms - now_ms()
                 painter.setOpacity(max(0.0, min(1.0, left / _FADE_MS)))
             painter.setBrush(QColor(12, 16, 24, round(255 * self._opacity)))
             painter.setPen(QColor("#4da3ff") if interactive else Qt.PenStyle.NoPen)
-            painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 12, 12)
+            painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, top + 1, -1, -1), 12, 12)
             painter.save()
-            painter.translate(self._layout_text())
+            painter.translate(text_at)
             self._document.drawContents(painter)
             painter.restore()
+        painter.translate(0, top)
         self._paint_badge(painter, interactive)
         painter.end()
 

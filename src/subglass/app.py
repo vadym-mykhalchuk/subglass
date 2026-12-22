@@ -52,6 +52,7 @@ from subglass.ui.win32_interop import (
     GlobalHotkeyManager,
     enable_per_monitor_dpi_v2,
     hide_from_capture,
+    is_first_instance,
 )
 
 UI_TICK_MS = 33
@@ -408,6 +409,9 @@ def run(
     target_lang: str | None = None,
     offline: bool = False,
 ) -> int:
+    if not is_first_instance():  # a second copy would run without its hotkeys
+        print("SubGlass is already running.")
+        return 0
     enable_per_monitor_dpi_v2()
     application = QApplication(sys.argv[:1])
     application.setApplicationName("SubGlass")

@@ -92,7 +92,8 @@ def utterance_html(utterance: RenderedUtterance) -> str:
             ]
             done = hit.end()
     pieces.append(plain(done, len(text)))
-    return f'<p align="center" style="margin:2px;color:{color}">{"".join(pieces)}</p>'
+    # Centred text would move with every new word.
+    return f'<p style="margin:2px;color:{color}">{"".join(pieces)}</p>'
 
 
 def clamp_geometry_to_screens(saved: Rect, screens: Sequence[Rect]) -> Rect:

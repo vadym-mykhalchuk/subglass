@@ -10,7 +10,7 @@ if sys.platform != "win32":
     pytest.skip("needs Win32", allow_module_level=True)
 
 from PyQt6.QtCore import QPoint, Qt
-from PyQt6.QtGui import QColor, QIcon
+from PyQt6.QtGui import QColor, QIcon, QImage
 from PyQt6.QtWidgets import QApplication, QMenu, QWidget
 
 from subglass.config.schema import OverlayConfig, SubGlassConfig, UiConfig
@@ -239,9 +239,37 @@ def test_main_button_keeps_the_focus_while_models_load(qtbot) -> None:
     assert panel.focusWidget() is panel.primary
 
 
+def picture(window: OverlayWindow) -> QImage:
+    window._changed_ms = 0  # the new text has replaced the old one
+    return window.grab().toImage()
+
+
+def test_new_words_blend_in_and_old_ones_do_not_blink(window: OverlayWindow, monkeypatch) -> None:
+    clock = [now_ms()]
+    monkeypatch.setattr(overlay_window, "now_ms", lambda: clock[0])
+    line = replace(payload().utterances[0], expires_ms=clock[0] + 60_000)
+    frames = []
+    for text, wait in (("слово", 1000), ("слово слово", 110), ("слово слово", 110)):
+        shown = OverlayRenderPayload([replace(line, translated_text=text)], "listening", "x", 0.0)
+        window.show_payload(shown)
+        clock[0] += wait
+        frames.append(window.grab().toImage())
+    lit = [
+        (x, y)
+        for x in range(frames[2].width())
+        for y in range(frames[2].height())
+        if frames[2].pixelColor(x, y).lightness() > 200
+    ]
+    old = [p for p in lit if frames[0].pixelColor(*p).lightness() > 200]
+    new = [p for p in lit if frames[0].pixelColor(*p).lightness() < 60]
+    assert old and new and window._before is None
+    assert all(abs(frames[1].pixelColor(*p).lightness() - 255) < 60 for p in old)
+    assert all(80 < frames[1].pixelColor(*p).lightness() < 190 for p in new)
+
+
 def test_painting(window: OverlayWindow) -> None:
     def lit_pixels() -> int:
-        image = window.grab().toImage()
+        image = picture(window)
         ratio = image.devicePixelRatio()
         return sum(
             QColor(image.pixelColor(round(x * ratio), round(y * ratio))).lightness() > 180
@@ -260,14 +288,14 @@ def test_painting(window: OverlayWindow) -> None:
 def test_letters_have_a_dark_edge_without_a_panel(window: OverlayWindow) -> None:
     window._opacity = 0.0
     window.show_payload(payload())
-    image = window.grab().toImage()
+    image = picture(window)
     pixels = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
     assert sum(p.alpha() > 180 and p.lightness() < 40 for p in pixels) > 50
 
 
 def test_panel_hugs_the_text(window: OverlayWindow) -> None:
     def panel_top() -> int:
-        image = window.grab().toImage()
+        image = picture(window)
         middle = image.width() // 2
         return next(y for y in range(image.height()) if image.pixelColor(middle, y).alpha())
 

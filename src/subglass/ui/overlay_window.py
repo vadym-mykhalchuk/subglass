@@ -15,6 +15,7 @@ from PyQt6.QtGui import (
     QPainter,
     QPaintEvent,
     QPen,
+    QPixmap,
     QScreen,
     QShowEvent,
     QTextCharFormat,
@@ -46,6 +47,7 @@ _PADDING = 14
 _BADGE_HEIGHT = 22
 _RESIZE_CORNER = 24
 _FADE_MS = 500
+_BLEND_MS = 220  # from the old text to the new one
 _TOPMOST_INTERVAL_MS = 2000
 _CARD_GAP = 6
 _CARD_WIDTH = 23  # in line heights
@@ -188,9 +190,11 @@ class OverlayWindow(QWidget):
         self.tray_menu: QMenu | None = None
         self._opacity = ui.opacity
         self._payload = OverlayRenderPayload([], "reconnecting", self.interaction_mode, 0.0)
+        self._before: QPixmap | None = None
+        self._changed_ms = 0
         self._document = QTextDocument(self)
         self._document.setDocumentMargin(0)
-        self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
+        self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.Medium))
         self._place(placement)
         self._topmost_timer = QTimer(self)
         self._topmost_timer.timeout.connect(self.keep_on_top)
@@ -203,13 +207,17 @@ class OverlayWindow(QWidget):
 
     def set_appearance(self, ui: UiConfig) -> None:
         self._opacity = ui.opacity
-        self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
+        self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.Medium))
         self.update()
 
     def show_payload(self, payload: OverlayRenderPayload, notice: str = "") -> None:
         fading = any(u.expires_ms - now_ms() < _FADE_MS for u in payload.utterances[-1:])
-        if payload != self._payload or notice != self.notice or fading:
+        if payload != self._payload or notice != self.notice:
+            self._before = self.grab() if self.isVisible() else None
+            self._changed_ms = now_ms()
             self._payload, self.notice = payload, notice
+            self.update()
+        elif fading or self._before:
             self.update()
 
     def _layout_text(self) -> QPointF:
@@ -227,8 +235,27 @@ class OverlayWindow(QWidget):
         return QPointF(_PADDING, max(_BADGE_HEIGHT, top))
 
     def paintEvent(self, a0: QPaintEvent | None) -> None:
-        interactive = self.interaction_mode == "interactive"
         painter = QPainter(self)
+        share = (now_ms() - self._changed_ms) / _BLEND_MS
+        if self._before is None or share >= 1:
+            self._before = None
+            self._paint(painter)
+        else:
+            after = QPixmap(self._before.size())
+            after.setDevicePixelRatio(self._before.devicePixelRatio())
+            after.fill(Qt.GlobalColor.transparent)
+            layer = QPainter(after)
+            self._paint(layer)
+            layer.end()
+            # The two shares add up to the whole, so words that did not change do not blink.
+            painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Plus)
+            for pixmap, opacity in ((self._before, 1 - share), (after, share)):
+                painter.setOpacity(opacity)
+                painter.drawPixmap(0, 0, pixmap)
+        painter.end()
+
+    def _paint(self, painter: QPainter) -> None:
+        interactive = self.interaction_mode == "interactive"
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         utterances = self._payload.utterances
         text_at = self._layout_text()
@@ -236,7 +263,6 @@ class OverlayWindow(QWidget):
         quiet = self._payload.status_badge == "listening" and not interactive
         top = 0.0 if interactive else text_at.y() - (_PADDING if quiet else _BADGE_HEIGHT)
         if not utterances and not self.notice and not interactive:
-            painter.end()
             return
         if utterances or self.notice or interactive:
             if utterances and not (interactive or self.notice):
@@ -264,14 +290,13 @@ class OverlayWindow(QWidget):
         if not quiet:  # subtitles are proof enough that everything works
             painter.translate(0, top)
             self._paint_badge(painter, interactive)
-        painter.end()
 
     def _draw_edge(self, painter: QPainter) -> None:
-        """Dark letters around the real ones, for an almost clear panel over a white slide."""
+        """Dark letters around the real ones: the clearer the panel, the darker they are."""
         edge = self._document.clone()
         assert edge is not None
         dark = QTextCharFormat()
-        dark.setForeground(QColor(12, 16, 24, 150))
+        dark.setForeground(QColor(12, 16, 24, round(150 * (1 - self._opacity))))
         cursor = QTextCursor(edge)
         cursor.select(QTextCursor.SelectionType.Document)
         cursor.mergeCharFormat(dark)

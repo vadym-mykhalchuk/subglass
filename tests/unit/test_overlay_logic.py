@@ -81,31 +81,24 @@ def test_shortened_plural_abbreviation_is_highlighted() -> None:
     assert '<a href="term_vm"' in utterance_html(state.visible(0)[0])
 
 
-def test_confirmed_words_are_white_and_new_ones_grey() -> None:
-    state = SubtitleState()
-    versions = ["Кеш вирішує про-", "Кеш вирішує, <проблему>", "Кеш вирішує проблему."]
-    pages = []
-    for revision, text in enumerate(versions, 1):
-        state.apply(segment("a", revision, final=revision == 3, text=text), 0)
-        pages.append(utterance_html(state.visible(0)[0]))
-    assert "#ffffff" not in pages[0]
-    assert '<span style="color:#ffffff">Кеш вирішує,</span> &lt;проблему&gt;' in pages[1]
-    assert 'color:#ffffff">Кеш вирішує проблему.</p>' in pages[2]
+def test_unfinished_line_shows_only_words_that_two_versions_agree_on() -> None:
+    state = SubtitleState(ttl_ms=1000)
+    lines = []
+    for revision, text in enumerate(
+        ["Кеш про-", "Кеш вирішує", "Кеш вирішує, це", "Кеші, це", "Кеші, це <всі>", "Кеші."], 1
+    ):
+        state.apply(segment("a", revision, final=revision == 6, text=text), revision * 500)
+        lines.append([u.translated_text for u in state.visible(revision * 500)])
+    # Version 4 disagrees, but the shown words wait for the next pair that agrees.
+    assert lines == [[], ["Кеш"], ["Кеш вирішує,"], ["Кеш вирішує,"], ["Кеші, це"], ["Кеші."]]
 
 
-def test_obscene_words_are_hidden_until_confirmed() -> None:
+def test_obscene_words_are_hidden_in_doubtful_lines() -> None:
     state = SubtitleState()
-    pages = []
-    for revision in (1, 2):
-        state.apply(segment("a", revision, final=False, text="Они трахаются, <тут>"), 0)
-        pages.append(utterance_html(state.visible(0)[0]))
-    assert "Они …, &lt;тут&gt;" in pages[0] and "трахаются" not in pages[0]
-    assert "трахаются" in pages[1]  # white: two revisions agree
-    doubtful = replace(segment("b", text="Они трахаются"), uncertain=True)
-    state.apply(doubtful, 0)
-    state.apply(segment("c", text="Они трахаются"), 0)
-    _, doubtful_page, final_page = map(utterance_html, state.visible(0))
-    assert "≈ Они …" in doubtful_page and "Они трахаются" in final_page
+    state.apply(replace(segment("a", text="Они трахаются, <тут>"), uncertain=True), 0)
+    state.apply(segment("b", text="Они трахаются"), 0)
+    doubtful, sure = map(utterance_html, state.visible(0))
+    assert "≈ Они …, &lt;тут&gt;" in doubtful and "Они трахаются" in sure
 
 
 def test_obscene_words_are_recognised() -> None:

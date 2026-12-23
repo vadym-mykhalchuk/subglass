@@ -56,8 +56,9 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
 - **On a CPU Whisper gets the phrase plus 4 s of padding, at least 10 s, instead of 30 s.** That takes
   0.4 to 0.7 s instead of 1.5 s. With 2 s, or a window of 8 s, a strong accent gave 26 % wrong words
   instead of 23 %. A phrase that still collapses is recognised again with the full window.
-- **Words are white once two versions in a row agree on them.** In a trial that showed nothing but
-  agreed words the text was twice as late, so new words are shown at once, in grey.
+- **An unfinished line shows only the words that two versions in a row agree on.** New words used to
+  appear at once, in grey. That was about a second faster, but 69 to 283 words a minute changed under
+  the reader's eyes in two talks. Now 10 to 60 do.
 - **Partials are always translated locally.** A cloud service would bill every version.
 - **Only confident lines become context for the next one.** With every line in the prompt one
   misheard phrase kept coming back. With none, Whisper lost an 11-second sentence of a real talk.

@@ -179,7 +179,7 @@ class Preview(QWidget):
             utterance_html(RenderedUtterance("", 1, "", text, [SAMPLE_TERM], True, 0, 0))
         )
         self.caption.setStyleSheet(
-            f"QLabel {{font:600 {ui.font_size_pt}pt 'Segoe UI';padding:9px 13px;border-radius:11px;"
+            f"QLabel {{font:500 {ui.font_size_pt}pt 'Segoe UI';padding:9px 13px;border-radius:11px;"
             f"background:rgba(12,16,24,{round(ui.opacity * 255)})}}"
         )
 

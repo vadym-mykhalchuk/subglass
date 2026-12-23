@@ -65,8 +65,8 @@ and without the SubGlass glossary, into Ukrainian:
 
 ## What it does
 
-- **Translates while people are still talking.** Grey
-  words may still change, white ones are confirmed.
+- **Translates while people are still talking.** Words appear once two versions in a row agree on them,
+  so the line you are reading rarely changes.
 - **Works with any sound**: a browser tab, a call, a video player. It listens to the system output,
   not the microphone.
 - **Runs on your computer.** Recognition and translation run locally by default, and
@@ -137,7 +137,7 @@ One process, five threads, bounded queues between them. More in
 
 | What was measured | Result |
 | :--- | :--- |
-| Simulated delay to a result covering the word’s audio | **0.8–1.0 s** for half of the words on four real talks |
+| Simulated delay from a spoken word to its place in the subtitles | **1.7–2.4 s** for half of the words on four real talks |
 | IT terms recognised in the English transcript | **40 of 42** |
 | Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
@@ -148,20 +148,20 @@ Talk and memory figures below come from earlier benchmarks on an Intel i5-12450H
 <details>
 <summary>Delay, talk by talk</summary>
 
-The simulated clock measures the first result covering a reference word’s audio. It does not verify when the translated word first appears on screen. The last column uses whole phrases.
+Words change places in translation, so the n-th part of the speech is matched with the n-th part of the line on screen. The last column shows whole phrases only.
 
 | Talk | Half of the words | Slowest 10 % | Half of the words, before |
 | :--- | ---: | ---: | ---: |
-| Practical Cache Attacks | 0.8 s | from 1.4 s | 4.3 s |
-| Leaving legacy behind | 1.0 s | from 1.7 s | 6.3 s |
-| SELECT code_execution | 0.9 s | from 1.8 s | 5.8 s |
-| TrustZone is not enough | 0.8 s | from 2.4 s | 4.6 s |
+| Practical Cache Attacks | 1.7 s | from 2.9 s | 4.3 s |
+| Leaving legacy behind | 2.4 s | from 4.7 s | 6.3 s |
+| SELECT code_execution | 2.1 s | from 4.1 s | 5.8 s |
+| TrustZone is not enough | 2.2 s | from 5.7 s | 4.6 s |
 
 45 seconds of each talk in `benchmarks/messy_speech.py`, which plays the audio against a simulated clock
 and the real models. While somebody speaks, SubGlass keeps about 4 of the 12 processor threads busy.
 
-Other heavy programs slow it down: with a game running, half of the words of the last talk took up to
-1.7 s. Over two minutes the delay did not grow.
+Words could appear about a second sooner, but then many of them change while you read. Other heavy
+programs slow SubGlass down: in an earlier check a running game doubled the delay.
 
 </details>
 

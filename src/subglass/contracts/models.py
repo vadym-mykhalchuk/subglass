@@ -133,7 +133,6 @@ class RenderedUtterance:
     created_ms: int
     expires_ms: int
     uncertain: bool = False
-    settled: int = 0  # leading characters of an unfinished line that the last revision confirmed
 
 
 @dataclass(slots=True, frozen=True)

@@ -31,6 +31,7 @@ from subglass.glossary.matcher import GlossaryMatcher
 from subglass.mt.ctranslate2_local import CTranslate2Translator
 from subglass.mt.service import GlossaryTranslationService
 from subglass.pipeline.queues import VadSegmentQueue
+from subglass.ui.overlay_state import SubtitleState
 from subglass.vad.chunker import VadChunker
 from subglass.vad.silero import OnnxSileroVad
 
@@ -95,15 +96,18 @@ def align(expected: list[str], heard: list[str]) -> tuple[int, int, int]:
 def subtitle(
     audio: np.ndarray, models: dict[str, Any], cadence_ms: int
 ) -> tuple[list[dict[str, Any]], list[float]]:
-    """Finished lines and time to the first update covering each word’s audio.
+    """Finished lines, and how long after each spoken word its share of the line is on screen.
 
+    Words change places in translation, so the n-th part of the speech is matched with the n-th
+    part of the line.
     The clock moves with the audio, so slow models delay what comes after them, as in real use.
     """
     translate = GlossaryTranslationService(models["glossary"], models["mt"], "uk").translate
     chunker = VadChunker(VadConfig(partial_cadence_ms=cadence_ms), models["vad"])
     stabilizer = AsrStabilizer(DOMAIN_HINT)
     waiting = VadSegmentQueue()
-    shown: dict[str, list[tuple[int, float]]] = {}  # end of the audio, when it was on screen
+    state = SubtitleState(max_visible=1)
+    shown: dict[str, list[tuple[int, float]]] = {}  # words on screen, since when
     lines, delays = [], []
     asr_free = mt_free = 0.0
     count = len(audio) // FRAME
@@ -128,12 +132,16 @@ def subtitle(
         asr_free = now + raw.asr_latency_ms
         if line:
             mt_free = max(mt_free, asr_free) + line.mt_latency_ms
-            shown.setdefault(segment.utterance_id, []).append((segment.end_ms, mt_free))
+            state.apply(line, 0)
+            now_on = {u.utterance_id: u.translated_text for u in state.visible(0)}
+            words = len(now_on.get(segment.utterance_id, "").split())
+            shown.setdefault(segment.utterance_id, []).append((words, mt_free))
         if segment.is_partial:
             continue
-        for word in raw.words:
-            seen = [at for end, at in shown.get(segment.utterance_id, []) if end >= word.end_ms]
-            delays += [min(seen) - word.end_ms] if seen else []
+        steps = shown.get(segment.utterance_id, []) if line else []
+        for i, word in enumerate(raw.words if steps else [], 1):
+            seen = (at for words, at in steps if words * len(raw.words) >= i * steps[-1][0])
+            delays.append(next(seen) - word.end_ms)
         lines.append(
             {
                 "at_s": round(segment.start_ms / 1000, 1),
@@ -212,7 +220,7 @@ def main() -> None:
         lines, delays = subtitle(audio, models, args.cadence)
         nearby = reference(subtitles, start - _DRIFT_S, args.seconds + 2 * _DRIFT_S)
         summary = score(lines, nearby, GlossaryMatcher(models["glossary"].entries()))
-        summary["audio_coverage_delay_ms"] = (
+        summary["word_delay_ms"] = (
             {p: round(np.percentile(delays, p)) for p in (50, 90)} if delays else None
         )
         print(json.dumps({name: summary}, ensure_ascii=False), flush=True)

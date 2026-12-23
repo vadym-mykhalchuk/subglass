@@ -6,6 +6,7 @@ import html
 import re
 from collections import OrderedDict
 from collections.abc import Sequence
+from dataclasses import replace
 
 from subglass.contracts.models import (
     GlossaryMatch,
@@ -16,7 +17,7 @@ from subglass.contracts.models import (
 
 Rect = tuple[int, int, int, int]  # x, y, width, height
 _REMEMBERED_UTTERANCES = 256
-# Words that a wrong guess must not put on the screen: Russian, Ukrainian, Polish and English.
+# Words that a doubtful line must not put on the screen: Russian, Ukrainian, Polish and English.
 _OBSCENE = re.compile(
     r"\b(?:"
     r"(?:от|по|за|пере|на|вы|ви)?трах(?!е[йяюиї])\w*"
@@ -84,23 +85,37 @@ def _confirmed(previous: str, current: str) -> int:
 
 
 class SubtitleState:
-    """Keeps the newest utterances and rejects updates that arrive out of order."""
+    """Keeps the newest utterances and rejects updates that arrive out of order.
+
+    Unfinished lines change with every version, so only the words that two versions in a row
+    agree on are shown, and they stay until such words really differ.
+    """
 
     def __init__(self, max_visible: int = 3, ttl_ms: int = 7000) -> None:
         self._max_visible = max_visible
         self._ttl_ms = ttl_ms
-        self._seen: OrderedDict[str, tuple[int, bool]] = OrderedDict()  # revision, is_final
+        self._seen: OrderedDict[str, tuple[int, bool, str]] = (
+            OrderedDict()
+        )  # revision, is_final, text
         self._shown: OrderedDict[str, RenderedUtterance] = OrderedDict()
 
     def apply(self, segment: TranslationSegment, now: int) -> bool:
-        revision, committed = self._seen.get(segment.utterance_id, (0, False))
+        revision, committed, previous = self._seen.get(segment.utterance_id, (0, False, ""))
         if segment.revision <= revision or (committed and not segment.is_final):
             return False
-        self._seen[segment.utterance_id] = (segment.revision, segment.is_final)
+        text = segment.translated_text
+        self._seen[segment.utterance_id] = (segment.revision, segment.is_final, text)
         self._seen.move_to_end(segment.utterance_id)
         while len(self._seen) > _REMEMBERED_UTTERANCES:
             self._seen.popitem(last=False)
-        text, shown = segment.translated_text, self._shown.get(segment.utterance_id)
+        shown, expires = self._shown.get(segment.utterance_id), now + self._ttl_ms
+        if not segment.is_final:
+            text = text[: _confirmed(previous, text)]
+            if shown and _confirmed(shown.translated_text, text) == len(text):
+                self._shown[segment.utterance_id] = replace(shown, expires_ms=expires)
+                return True
+            if not text:
+                return True
         self._shown[segment.utterance_id] = RenderedUtterance(
             utterance_id=segment.utterance_id,
             revision=segment.revision,
@@ -109,9 +124,8 @@ class SubtitleState:
             locked_terms=segment.locked_terms,
             is_final=segment.is_final,
             created_ms=now,
-            expires_ms=now + self._ttl_ms,
+            expires_ms=expires,
             uncertain=segment.uncertain,
-            settled=0 if segment.is_final or not shown else _confirmed(shown.translated_text, text),
         )
         while len(self._shown) > self._max_visible:
             self._shown.popitem(last=False)
@@ -134,29 +148,21 @@ def utterance_html(utterance: RenderedUtterance) -> str:
             term.matched_surface.removesuffix("s"),
         )
     }
-    confirmed = utterance.is_final and not utterance.uncertain
-    color = "#ffffff" if confirmed else "#b8c0cc"
-    text = utterance.translated_text
-
-    def plain(start: int, end: int) -> str:
-        cut = max(start, min(end, utterance.settled))
-        white = f'<span style="color:#ffffff">{html.escape(text[start:cut])}</span>'
-        rest = text[cut:end] if confirmed else _OBSCENE.sub("…", text[cut:end])
-        return (white if cut > start else "") + html.escape(rest)
-
-    pieces: list[str] = ["≈ "] if utterance.uncertain else []
+    color, text, pieces = "#ffffff", utterance.translated_text, []
+    if utterance.uncertain:
+        color, text, pieces = "#b8c0cc", _OBSCENE.sub("…", text), ["≈ "]
     done = 0
     if terms:
         longest_first = sorted(terms, key=len, reverse=True)
         pattern = rf"(?<!\w)(?:{'|'.join(map(re.escape, longest_first))})(?!\w)"
         for hit in re.finditer(pattern, text, re.IGNORECASE):
             pieces += [
-                plain(done, hit.start()),
+                html.escape(text[done : hit.start()]),
                 f'<a href="{html.escape(terms[hit[0].lower()])}" style="color:#7ee0ff;'
                 f'text-decoration:none">{html.escape(hit[0])}</a>',
             ]
             done = hit.end()
-    pieces.append(plain(done, len(text)))
+    pieces.append(html.escape(text[done:]))
     # Centred text would move with every new word.
     return f'<p style="margin:2px;color:{color}">{"".join(pieces)}</p>'
 

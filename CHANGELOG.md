@@ -10,7 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   clicks through the subtitles.
 - Click the card to pin it. A pinned card stays when the subtitles change, and you can drag it anywhere on the screen.
   The next click closes it. Several cards can be pinned at once.
-- Grey words are only a guess, so a swear word among them is replaced with `…`. It appears only if it is confirmed.
+- Subtitles are calmer to read. An unfinished line shows only the words that two versions in a row agree on, so 4 to 7
+  times fewer words change while you read. They appear about a second later than the grey words did.
+- Letters are thinner, their dark edge is softer on a dark panel, and new words blend in.
+- A swear word is replaced with `…` in lines that SubGlass itself doubts. These are grey and start with `≈`.
 
 ### Security
 

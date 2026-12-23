@@ -52,14 +52,14 @@ class Rig:
         self.streams.append(FakeStream(on_audio))
         return self.streams[-1]
 
-    def watch(self, on_change: Callable[[], None]) -> "Rig":
+    def watch(self, on_change: Callable[[], None]) -> Rig:
         self.change_device = on_change
         return self
 
     def close(self) -> None:
         self.monitor_closed = True
 
-    def __enter__(self) -> "Rig":
+    def __enter__(self) -> Rig:
         self.thread.start()
         return self
 

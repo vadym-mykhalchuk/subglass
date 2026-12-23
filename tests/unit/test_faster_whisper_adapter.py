@@ -21,7 +21,7 @@ class FakeLoader:
         self.loads: list[tuple[str, dict[str, Any]]] = []
         self.runs: list[dict[str, Any]] = []
 
-    def __call__(self, path: str, **options: Any) -> "FakeLoader":
+    def __call__(self, path: str, **options: Any) -> FakeLoader:
         self.loads.append((path, options))
         self.device = options["device"]
         if self.fail_on == "load" and self.device == "cuda":

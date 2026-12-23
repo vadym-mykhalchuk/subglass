@@ -2,6 +2,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Security
+
+- SubGlass runs on Python 3.14.11 instead of 3.12.10. Downloads go through OpenSSL 3.5, because OpenSSL 3.0 no longer
+  gets fixes.
+
 ## [0.3.0] - 2026-12-23
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.3.0/SubGlass-Setup.exe)**

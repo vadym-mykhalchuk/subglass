@@ -291,7 +291,7 @@ class SubGlassApp:
         try:
             size = ModelsStore().missing_bytes(required_models(self._config, profile))
             self._estimate = (size + 999999) // 1000000
-        except (KeyError, OSError):
+        except KeyError, OSError:
             self._estimate = 0
 
     def _primary(self) -> None:

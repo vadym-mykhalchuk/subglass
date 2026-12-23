@@ -111,7 +111,7 @@ class ModelsStore:
         try:
             if stamp.read_text(encoding="ascii") == expected:
                 return True
-        except (OSError, UnicodeError):
+        except OSError, UnicodeError:
             pass
         with path.open("rb") as handle:
             if hashlib.file_digest(handle, "sha256").hexdigest() != spec["sha256"]:

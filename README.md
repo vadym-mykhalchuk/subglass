@@ -3,7 +3,7 @@
 **Live translated subtitles for anything your Windows PC is playing, with IT terms left in English.**
 
 [![CI](https://github.com/vadym-mykhalchuk/subglass/actions/workflows/ci.yml/badge.svg)](https://github.com/vadym-mykhalchuk/subglass/actions/workflows/ci.yml)
-![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![Python 3.14](https://img.shields.io/badge/python-3.14-blue)
 ![Windows 10/11](https://img.shields.io/badge/windows-10%20%7C%2011-0078d6)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 

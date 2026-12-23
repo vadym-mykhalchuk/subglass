@@ -16,6 +16,25 @@ from subglass.contracts.models import (
 
 Rect = tuple[int, int, int, int]  # x, y, width, height
 _REMEMBERED_UTTERANCES = 256
+# Words that a wrong guess must not put on the screen: Russian, Ukrainian, Polish and English.
+_OBSCENE = re.compile(
+    r"\b(?:"
+    r"(?:от|по|за|пере|на|вы|ви)?трах(?!е[йяюиї])\w*"
+    r"|(?:на|по|о|ни|ні|за|до|от|а)?ху[йяеёєію]\w*"
+    r"|\w*п[иі]зд\w*"
+    r"|(?:за|на|по|вы|ви|до|отъ?|від|объ|об|подъ|під|разъ|роз|съ|в['’]|въ|у|долбо)?"
+    r"(?:[еёєї]б(?!ит)|йоб(?!і))[а-яёіїє]\w*"
+    r"|(?:вы)?бля(?:д\w*|ть)?"
+    r"|сук(?:а|и|у|е|і|ой|ою|ам|ин\w*)|сучк\w*|шлюх\w*|курв(?:а|и|ы|у|ою|ой)"
+    r"|муд(?:ак|ил|озв)\w*|г[оаі]вн\w*|дерьм\w*|жоп\w*|дуп(?:а|и|у|і|ою)|залуп\w*"
+    r"|(?:на|по|об|обо|за)?сра(?:т[ьи]|л|ла|ли|н\w*)|(?:по|на|за)?дроч\w*|г[ао]ндон\w*"
+    r"|п[иі]д[оа]р(?:ас\w*|а|и|ы|у|ом|ов)?|(?:на|по)?хер(?:а|у|ом|ня|ню|ни|ово)?"
+    r"|\w*kurw\w*|\w*pierd[oa]l\w*|(?:za|wy|po|do|od|u|roz|na)?jeb[ainou]\w*|chuj\w*"
+    r"|pizd\w*|gówn\w*|dup(?:a|y|ę)"
+    r"|\w*fuck\w*|(?:bull)?shit(?:s|ty)?|cunts?|bitch(?:es)?|assholes?|sluts?|whores?"
+    r")\b",
+    re.IGNORECASE,
+)
 _STATUS: dict[StatusBadge, tuple[str, str]] = {
     "listening": ("Активно", "Активно"),
     "paused": ("Пауза", "Пауза"),
@@ -115,14 +134,15 @@ def utterance_html(utterance: RenderedUtterance) -> str:
             term.matched_surface.removesuffix("s"),
         )
     }
-    settled = utterance.is_final and not utterance.uncertain
-    color = "#ffffff" if settled else "#b8c0cc"
+    confirmed = utterance.is_final and not utterance.uncertain
+    color = "#ffffff" if confirmed else "#b8c0cc"
     text = utterance.translated_text
 
     def plain(start: int, end: int) -> str:
         cut = max(start, min(end, utterance.settled))
         white = f'<span style="color:#ffffff">{html.escape(text[start:cut])}</span>'
-        return (white if cut > start else "") + html.escape(text[cut:end])
+        rest = text[cut:end] if confirmed else _OBSCENE.sub("…", text[cut:end])
+        return (white if cut > start else "") + html.escape(rest)
 
     pieces: list[str] = ["≈ "] if utterance.uncertain else []
     done = 0

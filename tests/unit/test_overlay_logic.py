@@ -1,10 +1,12 @@
 import sys
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from subglass.contracts.models import GlossaryMatch, TranslationSegment
 from subglass.ui.overlay_state import (
+    _OBSCENE,
     SubtitleState,
     card_language,
     clamp_geometry_to_screens,
@@ -89,6 +91,37 @@ def test_confirmed_words_are_white_and_new_ones_grey() -> None:
     assert "#ffffff" not in pages[0]
     assert '<span style="color:#ffffff">Кеш вирішує,</span> &lt;проблему&gt;' in pages[1]
     assert 'color:#ffffff">Кеш вирішує проблему.</p>' in pages[2]
+
+
+def test_obscene_words_are_hidden_until_confirmed() -> None:
+    state = SubtitleState()
+    pages = []
+    for revision in (1, 2):
+        state.apply(segment("a", revision, final=False, text="Они трахаются, <тут>"), 0)
+        pages.append(utterance_html(state.visible(0)[0]))
+    assert "Они …, &lt;тут&gt;" in pages[0] and "трахаются" not in pages[0]
+    assert "трахаются" in pages[1]  # white: two revisions agree
+    doubtful = replace(segment("b", text="Они трахаются"), uncertain=True)
+    state.apply(doubtful, 0)
+    state.apply(segment("c", text="Они трахаются"), 0)
+    _, doubtful_page, final_page = map(utterance_html, state.visible(0))
+    assert "≈ Они …" in doubtful_page and "Они трахаются" in final_page
+
+
+def test_obscene_words_are_recognised() -> None:
+    words = """трахнул Отъебись ёбаный їбати заєбав йобаний нахуй хуёвый охуенно хуйня пиздец пізда
+    блять бля сука сучка курва мудак говно гівно дерьмо жопа дупа насрать дрочить пидор підарас хер
+    kurwa spierdalaj pojebany chuj motherfucker BULLSHIT shit bitch"""
+    assert _OBSCENE.sub("", words).split() == []
+
+
+def test_ordinary_words_are_not_obscene() -> None:
+    words = """страх застрахуй трахея плохую сухую хуже худой хулиган поїзд пізно запізнився себе
+    хлеб небо учеба требует потреба ребёнок EBITDA ебитда йобібайт сукупність сукня суккулент
+    сучасний бляха бляшанка мудрый главное дублікат дуплекс сразу сравнить средний заранее
+    підорожник підорвати підозра Херсон херувим жолоб dup duplicate ruch mishap Scunthorpe"""
+    pack = Path(__file__).parents[2] / "assets/glossaries/en_it_core.json"
+    assert _OBSCENE.findall(words + pack.read_text("utf-8")) == []
 
 
 def test_doubtful_line_looks_different() -> None:

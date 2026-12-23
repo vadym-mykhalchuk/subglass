@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   clicks through the subtitles.
 - Click the card to pin it. A pinned card stays when the subtitles change, and you can drag it anywhere on the screen.
   The next click closes it. Several cards can be pinned at once.
+- Grey words are only a guess, so a swear word among them is replaced with `…`. It appears only if it is confirmed.
 
 ### Security
 

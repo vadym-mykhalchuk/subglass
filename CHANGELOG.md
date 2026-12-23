@@ -4,6 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Point at a blue term in the subtitles to open its card. **Move** mode is no longer needed for that, and the mouse still
+  clicks through the subtitles.
+- Click the card to pin it. A pinned card stays when the subtitles change, and you can drag it anywhere on the screen.
+  The next click closes it. Several cards can be pinned at once.
+
 ### Security
 
 - SubGlass runs on Python 3.14.11 instead of 3.12.10. Downloads go through OpenSSL 3.5, because OpenSSL 3.0 no longer

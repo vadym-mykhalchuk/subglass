@@ -71,5 +71,4 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
   none of 27 `GL0` tokens, so the adapter renames them on the way in and out.
 - **No packed matrices in CTranslate2.** `CT2_PACKED_GEMM=0` cut committed memory of Whisper plus
   NLLB from 4.8 GB to 1.5 GB. See `src/subglass/__init__.py`.
-- **Interactive mode takes focus.** It removes `WS_EX_NOACTIVATE`, so that tooltips and dragging
-  work.
+- **Interactive mode takes focus.** It removes `WS_EX_NOACTIVATE`, so that dragging works.

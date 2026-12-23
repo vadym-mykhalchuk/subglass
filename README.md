@@ -75,7 +75,9 @@ and without the SubGlass glossary, into Ukrainian:
 - **Explains 2,215 IT terms**, from CPU caches and compilers to AI, graphics and cryptography, and leaves the same words alone in everyday speech:
   a *cookie* in a browser is a term, one in a jar is not. [Add your own](docs/glossary_authoring.md).
 
-Choose **Move** or press the active move shortcut to reposition the subtitles or hover over a term for its definition.
+Point at a blue term to open a card with its definition. The mouse still clicks through the subtitles.
+Click the card to pin it: it stays when the subtitles change, and you can drag it anywhere. Click it again to close it.
+Choose **Move** or press the active move shortcut to reposition or resize the subtitles.
 The window and the menus are in Ukrainian, Russian or English: pick the language in the top right corner.
 The definitions are in the language of the subtitles.
 **Term translations** adds the Ukrainian or Russian name in brackets: `closure (замикання)`.
@@ -96,7 +98,7 @@ The panel and tray show the active shortcuts. If a default is busy, SubGlass tri
 
 | Hotkey | Action |
 | :--- | :--- |
-| `Win+Alt+S` | Switch between click-through and interactive mode |
+| `Win+Alt+S` | Move or resize the subtitles, and lock them again |
 | `Win+Alt+P` | Pause and resume |
 | `Win+Alt+H` | Hide and show |
 

@@ -16,7 +16,6 @@ from subglass.contracts.models import (
 
 Rect = tuple[int, int, int, int]  # x, y, width, height
 _REMEMBERED_UTTERANCES = 256
-_CARD_WIDTH = 22  # in line heights
 _STATUS: dict[StatusBadge, tuple[str, str]] = {
     "listening": ("Активно", "Активно"),
     "paused": ("Пауза", "Пауза"),
@@ -40,8 +39,8 @@ def card_language(target_lang: str, ui_language: str) -> str:
     return target_lang if target_lang in ("uk", "ru", "en") else ui_language
 
 
-def term_card(term: GlossaryMatch, line_height: int, language: str) -> str:
-    """Tooltip with the term, its translation and the definition."""
+def term_card(term: GlossaryMatch, language: str) -> str:
+    """The term, its translation and the definition."""
     gloss, text = term.uk_gloss, term.definition_short
     if language == "ru" and term.definition_ru:
         gloss, text = term.ru_gloss, term.definition_ru
@@ -52,7 +51,7 @@ def term_card(term: GlossaryMatch, line_height: int, language: str) -> str:
     title = f'<b style="color:#7ee0ff">{name}</b>'
     if gloss and gloss.lower() != name.lower():
         title += f' <span style="color:#b8c0cc">· {gloss}</span>'
-    return f'<table width="{_CARD_WIDTH * line_height}"><tr><td>{title}<br>{text}</td></tr></table>'
+    return f"{title}<br>{text}"
 
 
 def _confirmed(previous: str, current: str) -> int:

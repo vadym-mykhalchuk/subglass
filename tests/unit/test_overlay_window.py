@@ -9,9 +9,9 @@ import pytest
 if sys.platform != "win32":
     pytest.skip("needs Win32", allow_module_level=True)
 
-from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
-from PyQt6.QtGui import QColor, QIcon, QMouseEvent
-from PyQt6.QtWidgets import QApplication, QMenu, QToolTip
+from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtGui import QColor, QIcon
+from PyQt6.QtWidgets import QApplication, QMenu, QWidget
 
 from subglass.config.schema import OverlayConfig, SubGlassConfig, UiConfig
 from subglass.contracts.models import (
@@ -22,8 +22,8 @@ from subglass.contracts.models import (
     now_ms,
 )
 from subglass.glossary.loader import LocalJsonGlossaryRepository
-from subglass.ui import win32_interop
-from subglass.ui.overlay_window import OverlayWindow
+from subglass.ui import overlay_window, win32_interop
+from subglass.ui.overlay_window import Card, OverlayWindow
 from subglass.ui.panel import SAMPLE_TERM, SAMPLES, Panel
 from subglass.ui.tray import SystemTrayController
 from subglass.ui.win32_interop import GlobalHotkeyManager, parse_hotkey
@@ -55,6 +55,30 @@ def window(qtbot) -> OverlayWindow:
     return window
 
 
+def cards(owner: QWidget) -> list[Card]:
+    return [card for card in owner.findChildren(Card) if card.isVisible()]
+
+
+@pytest.fixture
+def point(window: OverlayWindow, monkeypatch) -> Callable[..., list[Card]]:
+    """Rest the mouse on a term, `up` pixels above the lower edge of the window."""
+    clock = [now_ms()]
+    monkeypatch.setattr(overlay_window, "now_ms", lambda: clock[0])
+
+    def point(term: GlossaryMatch | None = CLOSURE, up: int = 20) -> list[Card]:
+        monkeypatch.setattr(window, "term_at", lambda _position: term)
+        window.follow_mouse(QPoint(-9000, -9000))
+        at = window.mapToGlobal(QPoint(60, window.height() - up))
+        window.follow_mouse(at)
+        window.follow_mouse(at)
+        assert term is None or not cards(window) or cards(window)[0].pinned  # not in passing
+        clock[0] += 200
+        window.follow_mouse(at)
+        return cards(window)
+
+    return point
+
+
 def ex_style(window: OverlayWindow) -> int:
     return win32_interop.user32.GetWindowLongPtrW(int(window.winId()), win32_interop.GWL_EXSTYLE)
 
@@ -77,7 +101,7 @@ def test_overlay_does_not_take_the_foreground(window: OverlayWindow) -> None:
     assert ctypes.windll.user32.GetForegroundWindow() != int(window.winId())
 
 
-def test_terms_react_only_in_interactive_mode(window: OverlayWindow) -> None:
+def test_terms_are_found_in_both_modes(window: OverlayWindow) -> None:
     window.show_payload(payload())
 
     def terms() -> set[str | None]:
@@ -88,48 +112,95 @@ def test_terms_react_only_in_interactive_mode(window: OverlayWindow) -> None:
             for term in [window.term_at(QPoint(x, y))]
         }
 
-    assert terms() == {None}
+    assert terms() == {None, "term_closure"}
     window.set_interaction_mode("interactive")
     assert terms() == {None, "term_closure"}
+    window.hide()
+    assert terms() == {None}
 
 
-def test_definition_card(window: OverlayWindow, monkeypatch) -> None:
-    shown: list[tuple[int, str]] = []
-    monkeypatch.setattr(QToolTip, "showText", lambda at, text, _: shown.append((at.y(), text)))
+def test_definition_card(window: OverlayWindow, point) -> None:
+    def open_card(term: GlossaryMatch = CLOSURE, up: int = 20) -> Card:
+        overlay_window.close_cards(window)
+        (card,) = point(term, up)
+        return card
 
-    def point_at(term: GlossaryMatch, y: int = 500, from_bottom: int = 20) -> tuple[int, str]:
-        monkeypatch.setattr(window, "term_at", lambda _position: term)
-        local, at = QPointF(5, window.height() - from_bottom), QPointF(5, y)
-        move, none, keys = QEvent.Type.MouseMove, Qt.MouseButton.NoButton, Qt.KeyboardModifier
-        window.mouseMoveEvent(QMouseEvent(move, local, at, none, none, keys.NoModifier))
-        return shown[-1]
-
-    short, text = point_at(CLOSURE)
-    assert all(part in text for part in ("closure", "замикання", "Функція з пам"))
+    window.move(40, 400)
+    window.show_payload(payload())
+    text_top = window.mapToGlobal(window._layout_text().toPoint()).y()
+    short = open_card()
+    assert all(part in short.text() for part in ("closure", "замикання", "Функція з пам"))
+    assert short.geometry().bottom() < text_top
     window.card_language = "ru"
-    assert all(part in point_at(CLOSURE)[1] for part in ("замыкание", "Функция с памятью"))
+    text = open_card().text()
+    assert "замыкание" in text and "Функция с памятью" in text
     window.card_language = "en"
-    text = point_at(CLOSURE)[1]
+    text = open_card().text()
     assert "A function with memory" in text and "замикання" not in text
     own = replace(CLOSURE, definition_en="", definition_ru="")  # a user's pack in one language
-    assert "Функція з пам" in point_at(own)[1]
+    assert "Функція з пам" in open_card(own).text()
     window.card_language = "uk"
-    long, _ = point_at(replace(CLOSURE, definition_short="слово " * 60))
-    assert long < short < 500  # a taller card starts higher, so it never covers the sentence
-    below, _ = point_at(CLOSURE, y=20)
-    assert below > 20  # no room above at the top of the screen
+    long = open_card(replace(CLOSURE, definition_short="слово " * 60))
+    assert long.height() > short.height() and long.geometry().bottom() < text_top
+    window.move(40, -100)
+    assert open_card().y() > window.geometry().bottom()  # no room above at the top of the screen
+    window.move(40, 400)
     window.show_payload(payload("closure " * 60))  # a term in the last of several lines
-    upper, _ = point_at(CLOSURE, y=440, from_bottom=80)
-    lower, _ = point_at(CLOSURE, y=500, from_bottom=20)
-    assert upper == lower < short  # the card stays above the whole text
+    upper, lower = open_card(up=80).y(), open_card(up=20).y()
+    assert upper == lower < text_top  # the card stays above the whole text
     markup = '<img src="//host/x.png">'
-    _, text = point_at(replace(CLOSURE, definition_short=markup, uk_gloss=markup))
-    assert "<img" not in text
+    assert (
+        "<img" not in open_card(replace(CLOSURE, definition_short=markup, uk_gloss=markup)).text()
+    )
+
+
+def test_card_closes_after_the_mouse_unless_it_is_pinned(window, point, qtbot) -> None:
+    left = Qt.MouseButton.LeftButton
+    window.show_payload(payload())
+    point()
+    point(None)
+    assert cards(window)  # there is time to reach the card
+    qtbot.waitUntil(lambda: not cards(window), timeout=3000)
+
+    (card,) = point()
+    qtbot.mouseClick(card, left)
+    window.show_payload(payload("інше речення"))  # the subtitles went on
+    point(None)
+    qtbot.wait(overlay_window._LEAVE_MS + 100)
+    assert cards(window) == [card] == point()  # and the term does not open a second one
+    assert len(point(replace(CLOSURE, term_id="other"))) == 2
+
+    before = card.pos()
+    qtbot.mousePress(card, left, pos=QPoint(10, 10))
+    qtbot.mouseMove(card, QPoint(70, 50))
+    qtbot.mouseRelease(card, left)
+    assert card.isVisible() and card.pos() == before + QPoint(60, 40)
+
+    window.hide()
+    assert not cards(window)
+    window.show()
+    assert cards(window) == [card]  # only the pinned one comes back
+    qtbot.mouseClick(card, left)
+    assert not cards(window)
+
+
+def test_card_stays_above_the_subtitles(window: OverlayWindow, point) -> None:
+    window.set_interaction_mode("interactive")
+    window.show_payload(payload())
+    (card,) = point()
+    card.move(window.pos() + QPoint(20, 20))
+    window.keep_on_top()
+    assert QApplication.topLevelAt(card.geometry().center()) is card
+
+
+def test_card_is_hidden_from_screen_share_with_the_subtitles(window: OverlayWindow, point) -> None:
+    assert affinity(point()[0]) == win32_interop.WDA_NONE
+    overlay_window.close_cards(window)
+    assert win32_interop.hide_from_capture(int(window.winId()), True)
+    assert affinity(point()[0]) == win32_interop.WDA_EXCLUDEFROMCAPTURE
 
 
 def test_sample_term_opens_the_card_from_the_glossary(qtbot, monkeypatch) -> None:
-    shown: list[str] = []
-    monkeypatch.setattr(QToolTip, "showText", lambda _at, text, _owner: shown.append(text))
     entry = LocalJsonGlossaryRepository([PACK]).entries()[SAMPLE_TERM.term_id]
     shared = ("canonical_term", "uk_gloss", "definition_short")
     for name in (*shared, "ru_gloss", "definition_ru", "definition_en"):
@@ -138,15 +209,23 @@ def test_sample_term_opens_the_card_from_the_glossary(qtbot, monkeypatch) -> Non
     qtbot.addWidget(panel)
     panel.show()
     caption = panel.preview.caption
+    monkeypatch.setattr(caption, "underMouse", lambda: True)
     for language in SAMPLES:
-        shown.clear()
         panel.choose(language)
+        assert not cards(caption)  # the old card was in the old language
         QApplication.processEvents()
         for x in range(0, caption.width(), 8):
             at = QPoint(x, caption.height() // 2)
             qtbot.mouseClick(caption, Qt.MouseButton.LeftButton, pos=at)
         own = {"ru": entry.definition_ru, "en": entry.definition_en}
-        assert shown and own.get(language, entry.definition_short) in shown[0]
+        (card,) = cards(caption)
+        assert own.get(language, entry.definition_short) in card.text()
+    monkeypatch.setattr(caption, "underMouse", lambda: False)  # Enter on the keyboard
+    for visible in (0, 1, 0, 1):
+        panel.preview.show_term(SAMPLE_TERM.term_id)
+        assert len(cards(caption)) == visible
+    panel.hide()
+    assert not cards(caption)
 
 
 def test_main_button_keeps_the_focus_while_models_load(qtbot) -> None:
@@ -217,9 +296,7 @@ def test_long_text_keeps_the_newest_line(window: OverlayWindow) -> None:
     assert "line2" in text and "line0" not in text
 
 
-def test_watchdog_waits_for_menus_and_tooltips(
-    window: OverlayWindow, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_watchdog_waits_for_menus(window: OverlayWindow, monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[int] = []
     monkeypatch.setattr(win32_interop, "reassert_topmost", calls.append)
     window.tray_menu = QMenu()
@@ -231,10 +308,6 @@ def test_watchdog_waits_for_menus_and_tooltips(
     monkeypatch.setattr(QApplication, "activePopupWidget", lambda: window.tray_menu)
     window.keep_on_top()
     assert len(calls) == 1
-    monkeypatch.setattr(QApplication, "activePopupWidget", lambda: None)
-    monkeypatch.setattr(QToolTip, "isVisible", lambda: True)
-    window.keep_on_top()
-    assert len(calls) == 1  # a definition must not slip behind the subtitles
 
 
 def test_placement_round_trip(qtbot) -> None:
@@ -249,7 +322,7 @@ def test_placement_round_trip(qtbot) -> None:
     assert window.x() >= -100 and window.y() >= -100
 
 
-def affinity(window: OverlayWindow) -> int:
+def affinity(window: QWidget) -> int:
     value = ctypes.c_ulong()
     assert ctypes.windll.user32.GetWindowDisplayAffinity(int(window.winId()), ctypes.byref(value))
     return value.value

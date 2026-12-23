@@ -10,6 +10,7 @@ from PyQt6.QtCore import QPoint, QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import (
     QCloseEvent,
     QColor,
+    QHideEvent,
     QIcon,
     QLinearGradient,
     QPainter,
@@ -30,7 +31,6 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSlider,
-    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -38,7 +38,7 @@ from PyQt6.QtWidgets import (
 from subglass.config.schema import SubGlassConfig
 from subglass.contracts.models import GlossaryMatch, RenderedUtterance
 from subglass.ui.overlay_state import card_language, localized, utterance_html
-from subglass.ui.overlay_window import CARD_STYLE, show_card
+from subglass.ui.overlay_window import close_cards, leave_card, show_card
 
 LANGUAGES = {"uk": "Українська", "en": "English", "pl": "Polski", "ru": "Русский"}
 TOPICS = {
@@ -167,7 +167,12 @@ class Preview(QWidget):
         layout.addWidget(self.caption)
         self.refresh()
 
+    def hideEvent(self, a0: QHideEvent | None) -> None:
+        super().hideEvent(a0)
+        close_cards(self.caption)
+
     def refresh(self) -> None:
+        close_cards(self.caption)
         ui = self.config.ui
         text = SAMPLES.get(self.target, SAMPLE_TERM.canonical_term)
         self.caption.setText(
@@ -176,20 +181,22 @@ class Preview(QWidget):
         self.caption.setStyleSheet(
             f"QLabel {{font:600 {ui.font_size_pt}pt 'Segoe UI';padding:9px 13px;border-radius:11px;"
             f"background:rgba(12,16,24,{round(ui.opacity * 255)})}}"
-            f"{CARD_STYLE} QToolTip {{font:{QToolTip.font().pointSize()}pt 'Segoe UI'}}"
         )
 
     def show_term(self, link: str) -> None:
         if link:
             if self.caption.underMouse():
                 self.caption.setSelection(0, 0)  # the dotted focus frame is for the keyboard
+            elif close_cards(self.caption):  # Enter opens the card, and Enter closes it
+                return
             box = self.caption.geometry()
-            at = self.mapToGlobal(QPoint(box.x(), box.center().y()))
+            at = self.mapToGlobal(QPoint(box.x() + 24, box.center().y()))
             language = card_language(self.target, self.config.runtime.ui_language)
             gap = box.height() // 2
-            show_card(self.caption, SAMPLE_TERM, at, gap, gap, language)
+            points = self.config.ui.font_size_pt
+            show_card(self.caption, SAMPLE_TERM, at, gap, gap, points, language)
         else:
-            QToolTip.hideText()
+            leave_card(self.caption)
 
     def paintEvent(self, event: QPaintEvent | None) -> None:
         p = QPainter(self)
@@ -442,7 +449,7 @@ class Panel(QWidget):
         self.shortcuts.setText(
             "   ·   ".join(
                 (
-                    t("Рух і підказки", "Move and definitions", "Перемещение и подсказки")
+                    t("Перемістити", "Move", "Переместить")
                     + "  "
                     + (keys.hotkey_toggle_interactive or "—"),
                     t("Пауза", "Pause", "Пауза") + "  " + (keys.hotkey_pause or "—"),

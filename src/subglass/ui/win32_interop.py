@@ -34,6 +34,7 @@ user32.SetWindowLongPtrW.restype = ctypes.c_ssize_t
 user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, *[ctypes.c_int] * 4, wintypes.UINT]
 user32.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT]
 user32.SetWindowDisplayAffinity.argtypes = [wintypes.HWND, wintypes.DWORD]
+user32.GetWindowDisplayAffinity.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
 user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
 
 
@@ -80,6 +81,12 @@ def hide_from_capture(hwnd: int, hidden: bool) -> bool:
     """Leave the window out of screenshots and screen sharing. False when Windows refuses."""
     affinity = WDA_EXCLUDEFROMCAPTURE if hidden else WDA_NONE
     return bool(user32.SetWindowDisplayAffinity(hwnd, affinity))
+
+
+def is_hidden_from_capture(hwnd: int) -> bool:
+    affinity = wintypes.DWORD()
+    user32.GetWindowDisplayAffinity(hwnd, ctypes.byref(affinity))
+    return affinity.value != WDA_NONE
 
 
 def reassert_topmost(hwnd: int) -> None:

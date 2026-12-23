@@ -13,6 +13,7 @@ from pathlib import Path
 from types import TracebackType
 
 from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import QApplication, QSystemTrayIcon
 
 from subglass.asr.faster_whisper import FasterWhisperProvider
@@ -49,7 +50,7 @@ from subglass.observability.logging import LOGGER, log_health, setup_logging
 from subglass.observability.metrics import MetricsRegistry
 from subglass.pipeline.orchestrator import Pipeline
 from subglass.ui.overlay_state import SubtitleState, card_language
-from subglass.ui.overlay_window import OverlayWindow
+from subglass.ui.overlay_window import Card, OverlayWindow
 from subglass.ui.panel import Panel, Phase, brand_icon
 from subglass.ui.tray import SystemTrayController
 from subglass.ui.win32_interop import (
@@ -472,9 +473,12 @@ class SubGlassApp:
             local = c.runtime.offline_mode or not c.translation.mt_provider.startswith("cloud")
             info = (
                 t(
-                    "Відтворіть відео чи дзвінок. Обробка відбувається на цьому комп’ютері.",
-                    "Play a video or call. Processing stays on this computer.",
-                    "Включите видео или звонок. Обработка идёт на этом компьютере.",
+                    "Відтворіть відео чи дзвінок. Наведіть мишу на блакитне слово, щоб відкрити "
+                    "картку. Натисніть на картку, щоб закріпити її.",
+                    "Play a video or call. Point at a blue word to open its card. "
+                    "Click the card to pin it.",
+                    "Включите видео или звонок. Наведите мышь на голубое слово, чтобы открыть "
+                    "карточку. Нажмите на карточку, чтобы закрепить её.",
                 )
                 if local
                 else t(
@@ -515,11 +519,11 @@ class SubGlassApp:
                 ) + (c.ui.hotkey_hide or t("меню в треї", "the tray menu", "меню в трее"))
             elif self.window.interaction_mode == "interactive":
                 info = t(
-                    "Наведіть мишу на виділений термін, щоб прочитати пояснення. "
+                    "Перетягніть субтитри, куди зручно. "
                     "Щоб змінити розмір, тягніть правий нижній кут.",
-                    "Point at a highlighted term to read its definition. "
-                    "Drag the lower right corner to resize the captions.",
-                    "Наведите мышь на выделенный термин, чтобы прочитать пояснение. "
+                    "Drag the captions where you want them. "
+                    "Drag the lower right corner to resize them.",
+                    "Перетащите субтитры, куда удобно. "
                     "Чтобы изменить размер, тяните правый нижний угол.",
                 )
         self.panel.display(phase, title, info, action, progress)
@@ -625,6 +629,7 @@ class SubGlassApp:
                 "Перетягніть субтитри сюди", "Drag captions here", "Перетащите субтитры сюда"
             )
         self.window.show_payload(payload, notice)
+        self.window.follow_mouse(QCursor.pos())
 
     def _current_status(self) -> StatusBadge:
         if self._failed:
@@ -682,6 +687,8 @@ class SubGlassApp:
     def _hide_from_share(self, hidden: bool) -> bool:
         """Never leave the box ticked when the subtitles are in fact visible to others."""
         done = hide_from_capture(int(self.window.winId()), hidden)
+        for card in self.window.findChildren(Card):
+            hide_from_capture(int(card.winId()), hidden)
         if not done:
             self.tray.hide_from_share.setChecked(not hidden)
             text = "Windows refused to change this. Others see the subtitles when you share."

@@ -7,9 +7,10 @@ import html
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer
 from PyQt6.QtGui import (
     QColor,
+    QEnterEvent,
     QFont,
-    QFontMetrics,
     QGuiApplication,
+    QHideEvent,
     QMouseEvent,
     QPainter,
     QPaintEvent,
@@ -20,7 +21,7 @@ from PyQt6.QtGui import (
     QTextCursor,
     QTextDocument,
 )
-from PyQt6.QtWidgets import QApplication, QMenu, QToolTip, QWidget
+from PyQt6.QtWidgets import QApplication, QLabel, QMenu, QWidget
 
 from subglass.config.schema import OverlayConfig, UiConfig
 from subglass.contracts.models import GlossaryMatch, InteractionMode, OverlayRenderPayload, now_ms
@@ -46,28 +47,125 @@ _BADGE_HEIGHT = 22
 _RESIZE_CORNER = 24
 _FADE_MS = 500
 _TOPMOST_INTERVAL_MS = 2000
-_CARD_PADDING = 8
-_CARD_GAP = 14  # Qt moves a tooltip about 11 px down
-CARD_STYLE = f"""QToolTip {{background:#161b28;color:#f4f5fb;border:1px solid #4a5170;
-padding:{_CARD_PADDING}px}}"""
+_CARD_GAP = 6
+_CARD_WIDTH = 23  # in line heights
+_HOVER_MS = 150  # the mouse rests on a term, it does not just pass
+_LEAVE_MS = 600  # enough to move from the term to its card
+_STILL_PX = 3
+
+
+class Card(QLabel):
+    """The definition of a term. A click pins it to the screen, the next click closes it."""
+
+    def __init__(self, owner: QWidget, term: GlossaryMatch, points: int, language: str) -> None:
+        super().__init__(
+            owner,  # Windows keeps an owned window above its owner
+            Qt.WindowType.Tool
+            | Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.WindowDoesNotAcceptFocus,
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.term_id = term.term_id
+        self.pinned = self._closes = self._dragged = False
+        self._grab = QPoint()
+        self._leaving = QTimer(self)
+        self._leaving.setSingleShot(True)
+        self._leaving.setInterval(_LEAVE_MS)
+        self._leaving.timeout.connect(self.close)
+        self._points = round(points * 0.8)
+        self._style("#4a5170")
+        self.setTextFormat(Qt.TextFormat.RichText)
+        self.setWordWrap(True)
+        self.setText(term_card(term, language))
+        self.ensurePolished()  # the height depends on the font of the style sheet
+        width = _CARD_WIDTH * self.fontMetrics().height()
+        self.setFixedSize(width, self.heightForWidth(width))
+        window = owner.window()
+        assert window is not None
+        hidden = win32_interop.is_hidden_from_capture(int(window.winId()))
+        win32_interop.hide_from_capture(int(self.winId()), hidden)
+
+    def _style(self, border: str) -> None:
+        self.setStyleSheet(
+            f"QLabel {{background:#161b28;color:#f4f5fb;border:1px solid {border};padding:8px;"
+            f"border-radius:0;font:400 {self._points}pt 'Segoe UI'}}"
+        )
+
+    def leave(self) -> None:
+        if not self.pinned and not self._leaving.isActive():
+            self._leaving.start()
+
+    def stay(self) -> None:
+        self._leaving.stop()
+
+    def enterEvent(self, event: QEnterEvent | None) -> None:
+        self.stay()
+
+    def leaveEvent(self, a0: QEvent | None) -> None:
+        self.leave()
+
+    def mousePressEvent(self, ev: QMouseEvent | None) -> None:
+        if ev is None or ev.button() != Qt.MouseButton.LeftButton:
+            return
+        self._grab = ev.globalPosition().toPoint() - self.pos()
+        self._closes, self._dragged = self.pinned, False
+        self.pinned = True
+        self.stay()
+        self._style("#b8a9ff")
+
+    def mouseMoveEvent(self, ev: QMouseEvent | None) -> None:
+        if ev is None or not ev.buttons() & Qt.MouseButton.LeftButton:
+            return
+        to = ev.globalPosition().toPoint() - self._grab
+        far = (to - self.pos()).manhattanLength() >= QApplication.startDragDistance()
+        if self._dragged or far:
+            self._dragged = True
+            self.move(to)
+
+    def mouseReleaseEvent(self, ev: QMouseEvent | None) -> None:
+        if ev and ev.button() == Qt.MouseButton.LeftButton and self._closes and not self._dragged:
+            self.close()
 
 
 def show_card(
-    owner: QWidget, term: GlossaryMatch, at: QPoint, above: int, below: int, language: str
+    owner: QWidget,
+    term: GlossaryMatch,
+    at: QPoint,
+    above: int,
+    below: int,
+    points: int,
+    language: str,
 ) -> None:
-    """Qt puts a tooltip under the cursor, where it would hide the subtitles.
+    """`above` and `below` say how far from `at` the text ends: the card must not cover it."""
+    for card in owner.findChildren(Card):
+        if card.term_id == term.term_id and card.isVisible():
+            card.stay()
+            return
+        if not card.pinned:
+            card.close()
+    card = Card(owner, term, points, language)
+    screen = QGuiApplication.screenAt(at) or owner.screen()
+    assert screen is not None
+    area = screen.geometry()
+    x = max(area.left(), min(at.x() - 4 * _CARD_GAP, area.right() - card.width()))
+    y = at.y() - above - _CARD_GAP - card.height()
+    card.move(x, y if y >= area.top() else at.y() + below + _CARD_GAP)
+    card.show()
 
-    `above` and `below` say how far from `at` the text ends.
-    """
-    font = QToolTip.font()
-    card = QTextDocument()
-    card.setDefaultFont(font)
-    card.setHtml(text := term_card(term, QFontMetrics(font).height(), language))
-    card.adjustSize()
-    above += round(card.size().height()) + 2 * _CARD_PADDING + _CARD_GAP
-    screen = owner.screen()
-    fits = screen is None or at.y() - above >= screen.geometry().top()
-    QToolTip.showText(at + QPoint(0, -above if fits else below), text, owner)
+
+def leave_card(owner: QWidget) -> None:
+    for card in owner.findChildren(Card):
+        card.leave()
+
+
+def close_cards(owner: QWidget) -> bool:
+    cards = [card for card in owner.findChildren(Card) if card.isVisible()]
+    for card in cards:
+        card.close()
+    return bool(cards)
 
 
 class OverlayWindow(QWidget):
@@ -85,14 +183,14 @@ class OverlayWindow(QWidget):
         self.interaction_mode: InteractionMode = ui.interaction_mode
         self.notice = ""
         self.ui_language = self.card_language = "uk"
-        self.setStyleSheet(CARD_STYLE)
+        self._mouse, self._rested_ms = QPoint(), 0
+        self._aim: GlossaryMatch | None = None
         self.tray_menu: QMenu | None = None
         self._opacity = ui.opacity
         self._payload = OverlayRenderPayload([], "reconnecting", self.interaction_mode, 0.0)
         self._document = QTextDocument(self)
         self._document.setDocumentMargin(0)
         self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
-        QToolTip.setFont(QFont("Segoe UI", round(ui.font_size_pt * 0.8)))
         self._place(placement)
         self._topmost_timer = QTimer(self)
         self._topmost_timer.timeout.connect(self.keep_on_top)
@@ -100,16 +198,12 @@ class OverlayWindow(QWidget):
         app = QGuiApplication.instance()
         assert isinstance(app, QGuiApplication)
         app.screenRemoved.connect(self._return_to_visible_screen)
-        # A mouse move during the animation made Qt drop the definition instead of showing it.
-        for effect in (Qt.UIEffect.UI_AnimateTooltip, Qt.UIEffect.UI_FadeTooltip):
-            QApplication.setEffectEnabled(effect, False)
 
     # --- content ---------------------------------------------------------------------------
 
     def set_appearance(self, ui: UiConfig) -> None:
         self._opacity = ui.opacity
         self._document.setDefaultFont(QFont("Segoe UI", ui.font_size_pt, QFont.Weight.DemiBold))
-        QToolTip.setFont(QFont("Segoe UI", round(ui.font_size_pt * 0.8)))
         self.update()
 
     def show_payload(self, payload: OverlayRenderPayload, notice: str = "") -> None:
@@ -204,23 +298,27 @@ class OverlayWindow(QWidget):
     def set_interaction_mode(self, mode: InteractionMode) -> None:
         self.interaction_mode = mode
         win32_interop.apply_overlay_styles(int(self.winId()), mode == "click_through")
-        QToolTip.hideText()
         self.update()
 
     def showEvent(self, a0: QShowEvent | None) -> None:
         super().showEvent(a0)
         self.set_interaction_mode(self.interaction_mode)  # Qt resets the styles on show
+        for card in self.findChildren(Card):
+            card.setVisible(card.pinned)
+
+    def hideEvent(self, a0: QHideEvent | None) -> None:
+        super().hideEvent(a0)
+        for card in self.findChildren(Card):
+            card.hide() if card.pinned else card.close()
 
     def keep_on_top(self) -> None:
         menu_open = self.tray_menu is not None and self.tray_menu.isVisible()
-        covers = menu_open or QToolTip.isVisible() or QApplication.activePopupWidget() is not None
-        if self.isVisible() and not covers:
+        if self.isVisible() and not menu_open and QApplication.activePopupWidget() is None:
             win32_interop.reassert_topmost(int(self.winId()))
 
     def term_at(self, position: QPoint) -> GlossaryMatch | None:
-        """The locked term under the cursor, in interactive mode only."""
         layout = self._document.documentLayout()
-        if self.interaction_mode != "interactive" or layout is None:
+        if layout is None or not self.isVisible() or not self.rect().contains(position):
             return None
         origin = self._layout_text()
         overflow = max(
@@ -233,16 +331,28 @@ class OverlayWindow(QWidget):
                     return term
         return None
 
+    def follow_mouse(self, at: QPoint) -> None:
+        """Open the card of the term where the mouse rests. Call it all the time.
+
+        Windows tells a click-through window nothing about the mouse. A still mouse opens and
+        closes nothing, whatever new subtitles bring under it.
+        """
+        if (at - self._mouse).manhattanLength() > _STILL_PX:
+            self._mouse, self._rested_ms = at, now_ms() + _HOVER_MS
+            covered = isinstance(QApplication.topLevelAt(at), Card)
+            self._aim = None if covered else self.term_at(self.mapFromGlobal(at))
+            if self._aim is None and not covered:
+                leave_card(self)
+        elif self._aim and self._rested_ms and now_ms() >= self._rested_ms:
+            self._rested_ms = 0
+            y = self.mapFromGlobal(at).y()
+            above, below = y - round(self._layout_text().y()), self.height() - y
+            points = self._document.defaultFont().pointSize()
+            show_card(self, self._aim, at, above, below, points, self.card_language)
+
     def mouseMoveEvent(self, a0: QMouseEvent | None) -> None:
         if a0 is None:
             return
-        if term := self.term_at(a0.pos()):
-            y, at = a0.pos().y(), a0.globalPosition().toPoint()
-            above, below = y - round(self._layout_text().y()), self.height() - y
-            show_card(self, term, at, above, below, self.card_language)
-            self.setCursor(Qt.CursorShape.WhatsThisCursor)
-            return
-        QToolTip.hideText()
         corner = self._in_resize_corner(a0.pos())
         self.setCursor(Qt.CursorShape.SizeFDiagCursor if corner else Qt.CursorShape.SizeAllCursor)
 
@@ -254,9 +364,6 @@ class OverlayWindow(QWidget):
             handle.startSystemResize(Qt.Edge.RightEdge | Qt.Edge.BottomEdge)
         else:
             handle.startSystemMove()
-
-    def leaveEvent(self, a0: QEvent | None) -> None:
-        QToolTip.hideText()
 
     def _in_resize_corner(self, position: QPoint) -> bool:
         return (

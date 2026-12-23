@@ -2,7 +2,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-23
+
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.3.0/SubGlass-Setup.exe)**
+
+Три мови й новий вигляд: українська, російська та англійська у вікні, меню й поясненнях термінів. Закрийте SubGlass у треї та запустіть новий інсталятор: налаштування й моделі залишаться.
+
+Three languages and a new look: Ukrainian, Russian and English in the window, the menus and the definitions. Exit SubGlass from the tray and run the new installer. Your settings and models stay.
 
 ### Added
 

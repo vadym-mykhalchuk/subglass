@@ -21,6 +21,7 @@ Progress = Callable[[str, int, int], None]
 
 SILERO = "silero-vad-v5"
 OPUS_EN_UK = "opus-mt-en-uk-ct2-int8"
+QUICKMT_EN_RU = "quickmt-en-ru-ct2"
 NLLB = "nllb-200-distilled-600M-ct2-int8"
 _CHUNK = 1 << 20
 
@@ -50,8 +51,9 @@ def mt_model_id(source_lang: str, target_lang: str) -> str | None:
     """The local translation model for a language pair, or None when nothing is translated."""
     if source_lang == target_lang:
         return None
-    # On real conference speech opus-mt was both more fluent and 5x faster than NLLB (see README).
-    return OPUS_EN_UK if (source_lang, target_lang) == ("en", "uk") else NLLB
+    # On real conference speech these are 5 to 6 times faster than NLLB and read no worse.
+    small = {("en", "uk"): OPUS_EN_UK, ("en", "ru"): QUICKMT_EN_RU}
+    return small.get((source_lang, target_lang), NLLB)
 
 
 def required_models(config: SubGlassConfig, profile: Profile) -> list[str]:

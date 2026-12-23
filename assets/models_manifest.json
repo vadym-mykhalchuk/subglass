@@ -111,6 +111,41 @@
         }
       }
     },
+    "quickmt-en-ru-ct2": {
+      "license": "CC-BY-4.0",
+      "files": {
+        "config.json": {
+          "url": "https://huggingface.co/quickmt/quickmt-en-ru/resolve/c1d88c45631270d507ec1a5bf6da1a0813f85cc1/config.json",
+          "size": 223,
+          "sha256": "66edc5d58ceb812a41b4b784497001f815c35400884f40984b19de29e1bc3d69"
+        },
+        "model.bin": {
+          "url": "https://huggingface.co/quickmt/quickmt-en-ru/resolve/c1d88c45631270d507ec1a5bf6da1a0813f85cc1/model.bin",
+          "size": 401699775,
+          "sha256": "50494f42dc8bfde6d5ac722c9a39421d12a0e25c30b993c6377d626759674935"
+        },
+        "source.spm": {
+          "url": "https://huggingface.co/quickmt/quickmt-en-ru/resolve/c1d88c45631270d507ec1a5bf6da1a0813f85cc1/src.spm.model",
+          "size": 592273,
+          "sha256": "a02eda49b9085bb516903b522f5123f22a730b2be29337202ff8280b786a680e"
+        },
+        "source_vocabulary.json": {
+          "url": "https://huggingface.co/quickmt/quickmt-en-ru/resolve/c1d88c45631270d507ec1a5bf6da1a0813f85cc1/source_vocabulary.json",
+          "size": 340412,
+          "sha256": "31879e77b23566883bd5bf97578debf459db708e92765d021d3e594d7de285cc"
+        },
+        "target.spm": {
+          "url": "https://huggingface.co/quickmt/quickmt-en-ru/resolve/c1d88c45631270d507ec1a5bf6da1a0813f85cc1/tgt.spm.model",
+          "size": 730304,
+          "sha256": "b428315194a0eebf6e69c4424ea2e78a1c03e20982eccd4e6eb446ca128124ec"
+        },
+        "target_vocabulary.json": {
+          "url": "https://huggingface.co/quickmt/quickmt-en-ru/resolve/c1d88c45631270d507ec1a5bf6da1a0813f85cc1/target_vocabulary.json",
+          "size": 994826,
+          "sha256": "3e909e7f2fbc25aed300a9b1b7e1bf4801e0e008ca9b6c927bc77685e5e681f7"
+        }
+      }
+    },
     "nllb-200-distilled-600M-ct2-int8": {
       "license": "CC-BY-NC-4.0",
       "files": {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from itertools import groupby
 from pathlib import Path
 
 from subglass.contracts.models import SentinelStyle
@@ -21,6 +22,9 @@ def repair_numbers(source: str, translated: str) -> str:
         lambda m: f"{m[1]}.{m[2]}" if f"{m[1]}.{m[2]}" in numbers else m[0], translated
     )
 
+
+# quickmt repeats itself on a few words ("the cache." -> "cache, cache."), but not on longer lines.
+_SHORT_PIECES = 12
 
 # opus-mt slips into Russian on short or unfinished sentences, so these cannot be generated.
 _RUSSIAN_LETTERS = re.compile("[ыэёъ]", re.IGNORECASE)
@@ -93,7 +97,7 @@ _NLLB_CODES = {
 
 
 class CTranslate2Translator:
-    """Handles both MarianMT (`source.spm` + `target.spm`) and NLLB (`sentencepiece.bpe.model`)."""
+    """Handles opus-mt and quickmt (`source.spm` + `target.spm`) and NLLB."""
 
     sentinel_style: SentinelStyle = "nmt_token"
 
@@ -128,18 +132,23 @@ class CTranslate2Translator:
         if not sentences:
             return ""
         pieces = self._source.encode(sentences, out_type=str)
-        prefix: list[list[str]] | None = None
+        prefix: list[str] = []
         if self._is_nllb:
             source, target = _nllb_code(source_lang), _nllb_code(target_lang)
             pieces = [[source, *p] for p in pieces]
-            prefix = [[target]] * len(pieces)
-        results = self._translator.translate_batch(
-            [[*p, "</s>"] for p in pieces],
-            target_prefix=prefix,
-            beam_size=self._beam_size,
-            max_decoding_length=256,
-            suppress_sequences=self._not_ukrainian if target_lang == "uk" else None,
-        )
+            prefix = [target]
+        is_quickmt = target_lang == "ru" and not self._is_nllb
+        results = []
+        for short, group in groupby(pieces, lambda p: is_quickmt and len(p) <= _SHORT_PIECES):
+            batch = [[*p, "</s>"] for p in group]
+            results += self._translator.translate_batch(
+                batch,
+                target_prefix=[prefix] * len(batch) if prefix else None,
+                beam_size=self._beam_size,
+                max_decoding_length=256,
+                no_repeat_ngram_size=3 if short else 0,
+                suppress_sequences=self._not_ukrainian if target_lang == "uk" else None,
+            )
         skip = 1 if self._is_nllb else 0
         output = " ".join(self._target.decode(r.hypotheses[0][skip:]) for r in results).strip()
         output = repair_numbers(text, output)

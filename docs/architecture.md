@@ -66,10 +66,15 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
   sentences: 19 of 112 collected lines. Suppressing the words costs no measurable time.
 - **No matching of terms by sound.** It recovered *Kubernetes* from "Cuba or Nets", and also found
   *deadlock* in "the talk".
-- **opus-mt for English to Ukrainian, NLLB for the rest.** On twelve lines recognised from a real
-  conference talk, opus-mt read more naturally and took 115 ms (median) against 659 ms.
-- **Short sentinels inside the opus-mt adapter.** That model damaged 7 of 27 `GLOSS00` tokens and
-  none of 27 `GL0` tokens, so the adapter renames them on the way in and out.
+- **opus-mt for English to Ukrainian, quickmt for English to Russian, NLLB for the rest.** On twelve
+  lines recognised from a real conference talk, opus-mt read more naturally than NLLB and took 115 ms
+  (median) against 659 ms. On 100 versions of lines from two talks quickmt took about 90 ms against
+  530 ms, and half of the words were on screen after 1.5 s instead of 2.2 s. In one blind pass over
+  60 sentences it read better in 24, worse in 17.
+- **quickmt may not repeat itself on a few words.** It turned "the cache." into "cache, cache.". In
+  sentences of up to 12 tokens the same three tokens may not come twice. Longer ones do not need it.
+- **Short sentinels for opus-mt and quickmt.** opus-mt damaged 7 of 27 `GLOSS00` tokens and none of
+  27 `GL0` tokens, quickmt 4 of 82 and none of 82, so the adapter renames them on the way in and out.
 - **No packed matrices in CTranslate2.** `CT2_PACKED_GEMM=0` cut committed memory of Whisper plus
   NLLB from 4.8 GB to 1.5 GB. See `src/subglass/__init__.py`.
 - **Interactive mode takes focus.** It removes `WS_EX_NOACTIVATE`, so that dragging works.

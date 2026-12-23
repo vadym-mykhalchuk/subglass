@@ -8,6 +8,7 @@ import pytest
 from subglass.config.models_store import (
     NLLB,
     OPUS_EN_UK,
+    QUICKMT_EN_RU,
     SILERO,
     ModelMissingError,
     ModelsStore,
@@ -93,6 +94,11 @@ def test_required_models_exist_in_the_shipped_manifest() -> None:
     assert "faster-whisper-large-v3-turbo" in required_models(config, "gpu")
     assert "faster-whisper-small.en" in required_models(config, "gpu")  # after a GPU failure
     assert OPUS_EN_UK in required_models(config, "cpu")
+    config.translation.target_lang = "ru"
+    assert QUICKMT_EN_RU in required_models(config, "cpu")
+    config.translation.source_lang = "de"
+    assert NLLB in required_models(config, "cpu")
+    config.translation.source_lang = "en"
     config.translation.target_lang = "pl"
     assert NLLB in required_models(config, "cpu")
     config.translation.target_lang = "en"

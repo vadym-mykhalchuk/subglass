@@ -7,7 +7,13 @@ import httpx
 import pytest
 
 from subglass.config.loader import asset_path
-from subglass.config.models_store import OPUS_EN_UK, ModelMissingError, ModelsStore, mt_model_id
+from subglass.config.models_store import (
+    OPUS_EN_UK,
+    QUICKMT_EN_RU,
+    ModelMissingError,
+    ModelsStore,
+    mt_model_id,
+)
 from subglass.contracts.models import PipelineHealthEvent
 from subglass.glossary.loader import LocalJsonGlossaryRepository
 from subglass.mt import cloud_api
@@ -137,3 +143,16 @@ def test_unfinished_sentences_stay_ukrainian(monkeypatch: pytest.MonkeyPatch) ->
         translated = translator.translate(text, "en", "uk")
         russian = r"[ыэёъ]|\b(?:что|как|потому|хорошо|много)\b"
         assert not re.search(russian, translated, re.IGNORECASE), translated
+
+
+@pytest.mark.slow_model
+def test_a_few_words_are_not_repeated(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("SUBGLASS_CONFIG_DIR")
+    try:
+        translator = CTranslate2Translator(ModelsStore(offline=True).ensure(QUICKMT_EN_RU))
+    except ModelMissingError:
+        pytest.skip("quickmt is not downloaded")
+    long = "This tool is written in a safe language and it was maintained for many years."
+    for text in ("the GLOSS00.", "GLOSS00 and GLOSS01.", f"{long} And the GLOSS00."):
+        translated = translator.translate(text, "en", "ru")
+        assert re.findall(r"GLOSS\d+", translated) == re.findall(r"GLOSS\d+", text), translated

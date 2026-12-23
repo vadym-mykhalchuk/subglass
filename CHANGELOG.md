@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   clicks through the subtitles.
 - Click the card to pin it. A pinned card stays when the subtitles change, and you can drag it anywhere on the screen.
   The next click closes it. Several cards can be pinned at once.
+- Russian subtitles from English are faster: half of the words appear within 1.5 s instead of 2.2 s in a check on two
+  talks. A smaller model, quickmt-en-ru, translates a line in about 0.1 s instead of 0.5 s and needs less memory.
+  SubGlass downloads it once (404 MB). With `offline_mode = true`, run `subglass models prefetch --profile cpu` with a
+  connection first.
 - Subtitles are calmer to read. An unfinished line shows only the words that two versions in a row agree on, so 4 to 7
   times fewer words change while you read. They appear about a second later than the grey words did.
 - Letters are thinner, their dark edge is softer on a dark panel, and new words blend in.

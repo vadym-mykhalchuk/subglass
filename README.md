@@ -214,6 +214,7 @@ Models are downloaded separately and keep their own licences:
 | Whisper `small.en`, `small`, `large-v3-turbo` | Speech recognition | MIT |
 | Silero VAD v5 | Speech detection | MIT |
 | opus-mt-en-uk | English to Ukrainian | CC-BY-4.0 |
+| [quickmt-en-ru](https://huggingface.co/quickmt/quickmt-en-ru) | English to Russian | CC-BY-4.0 |
 | NLLB-200 distilled 600M | All other languages | **CC-BY-NC-4.0, non-commercial use only** |
 
 </details>

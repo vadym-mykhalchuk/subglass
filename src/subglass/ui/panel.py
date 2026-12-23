@@ -186,7 +186,8 @@ class Preview(QWidget):
             box = self.caption.geometry()
             at = self.mapToGlobal(QPoint(box.x(), box.center().y()))
             language = self.config.runtime.ui_language
-            show_card(self.caption, SAMPLE_TERM, at, box.height() // 2 + 14, language)
+            gap = box.height() // 2 + 14
+            show_card(self.caption, SAMPLE_TERM, at, gap, gap, language)
         else:
             QToolTip.hideText()
 

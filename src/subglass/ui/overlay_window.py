@@ -51,17 +51,22 @@ CARD_STYLE = f"""QToolTip {{background:#161b28;color:#f4f5fb;border:1px solid #4
 padding:{_CARD_PADDING}px}}"""
 
 
-def show_card(owner: QWidget, term: GlossaryMatch, at: QPoint, line: int, language: str) -> None:
-    """Qt puts a tooltip under the cursor, where it would hide the rest of the sentence."""
+def show_card(
+    owner: QWidget, term: GlossaryMatch, at: QPoint, above: int, below: int, language: str
+) -> None:
+    """Qt puts a tooltip under the cursor, where it would hide the subtitles.
+
+    `above` and `below` say how far from `at` the text ends.
+    """
     font = QToolTip.font()
     card = QTextDocument()
     card.setDefaultFont(font)
     card.setHtml(text := term_card(term, QFontMetrics(font).height(), language))
     card.adjustSize()
-    above = round(card.size().height()) + 2 * _CARD_PADDING + line
+    above += round(card.size().height()) + 2 * _CARD_PADDING
     screen = owner.screen()
     fits = screen is None or at.y() - above >= screen.geometry().top()
-    QToolTip.showText(at + QPoint(0, -above if fits else line), text, owner)
+    QToolTip.showText(at + QPoint(0, -above if fits else below), text, owner)
 
 
 class OverlayWindow(QWidget):
@@ -232,7 +237,11 @@ class OverlayWindow(QWidget):
             return
         if term := self.term_at(a0.pos()):
             line = QFontMetrics(self._document.defaultFont()).height()
-            show_card(self, term, a0.globalPosition().toPoint(), line, self.ui_language)
+            y = a0.pos().y()
+            above, below = max(line, y - round(self._layout_text().y())), self.height() - y
+            show_card(
+                self, term, a0.globalPosition().toPoint(), above, max(line, below), self.ui_language
+            )
             self.setCursor(Qt.CursorShape.WhatsThisCursor)
             return
         QToolTip.hideText()

@@ -97,11 +97,11 @@ def test_definition_card(window: OverlayWindow, monkeypatch) -> None:
     shown: list[tuple[int, str]] = []
     monkeypatch.setattr(QToolTip, "showText", lambda at, text, _: shown.append((at.y(), text)))
 
-    def point_at(term: GlossaryMatch, y: int = 500) -> tuple[int, str]:
+    def point_at(term: GlossaryMatch, y: int = 500, from_bottom: int = 20) -> tuple[int, str]:
         monkeypatch.setattr(window, "term_at", lambda _position: term)
-        at, none = QPointF(5, y), Qt.MouseButton.NoButton
-        move = QEvent.Type.MouseMove
-        window.mouseMoveEvent(QMouseEvent(move, at, at, none, none, Qt.KeyboardModifier.NoModifier))
+        local, at = QPointF(5, window.height() - from_bottom), QPointF(5, y)
+        move, none, keys = QEvent.Type.MouseMove, Qt.MouseButton.NoButton, Qt.KeyboardModifier
+        window.mouseMoveEvent(QMouseEvent(move, local, at, none, none, keys.NoModifier))
         return shown[-1]
 
     short, text = point_at(CLOSURE)
@@ -118,6 +118,10 @@ def test_definition_card(window: OverlayWindow, monkeypatch) -> None:
     assert long < short < 500  # a taller card starts higher, so it never covers the sentence
     below, _ = point_at(CLOSURE, y=20)
     assert below > 20  # no room above at the top of the screen
+    window.show_payload(payload("closure " * 60))  # a term in the last of several lines
+    upper, _ = point_at(CLOSURE, y=440, from_bottom=80)
+    lower, _ = point_at(CLOSURE, y=500, from_bottom=20)
+    assert upper == lower < short  # the card stays above the whole text
     markup = '<img src="//host/x.png">'
     _, text = point_at(replace(CLOSURE, definition_short=markup, uk_gloss=markup))
     assert "<img" not in text

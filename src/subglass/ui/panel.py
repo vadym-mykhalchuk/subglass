@@ -181,6 +181,8 @@ class Preview(QWidget):
 
     def show_term(self, link: str) -> None:
         if link:
+            if self.caption.underMouse():
+                self.caption.setSelection(0, 0)  # the dotted focus frame is for the keyboard
             box = self.caption.geometry()
             at = self.mapToGlobal(QPoint(box.x(), box.center().y()))
             language = self.config.runtime.ui_language
@@ -502,7 +504,12 @@ class Panel(QWidget):
         self.title.setText(title)
         self.info.setText(info)
         self.primary.setText(action)
+        # A disabled button passes the focus on, and Enter would then open the logs folder.
+        if phase == "loading" and self.focusWidget() is self.primary:
+            self.setFocus()
         self.primary.setEnabled(phase != "loading")
+        if phase != "loading" and self.focusWidget() is self:
+            self.primary.setFocus()
         # Bright only when it starts something, quiet when it would stop the captions.
         self.primary.setProperty("running", phase in ("ready", "degraded", "reconnecting"))
         self.primary.setStyleSheet("")  # Qt does not restyle after a property change

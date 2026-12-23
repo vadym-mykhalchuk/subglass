@@ -26,6 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - After the computer slept, SubGlass went through every hour of the sleep as silence. The captions stopped for that
   time, and the log grew by tens of megabytes.
 - A narrow control panel showed a bright horizontal scroll bar.
+- While the models loaded, the keyboard focus jumped to **Files and logs**, so Enter opened a folder. A mouse click on
+  the sample term left a dotted frame around it.
 
 ## [0.2.2] - 2026-12-23
 

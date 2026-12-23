@@ -144,6 +144,17 @@ def test_sample_term_opens_the_card_from_the_glossary(qtbot, monkeypatch) -> Non
         assert shown and entry.definition_short in shown[0]
 
 
+def test_main_button_keeps_the_focus_while_models_load(qtbot) -> None:
+    panel = Panel(SubGlassConfig(), QIcon())
+    qtbot.addWidget(panel)
+    panel.show()
+    panel.primary.setFocus()
+    panel.display("loading", "", "", "")
+    assert panel.focusWidget() is panel  # not the button that opens the logs folder
+    panel.display("ready", "", "", "")
+    assert panel.focusWidget() is panel.primary
+
+
 def test_painting(window: OverlayWindow) -> None:
     def lit_pixels() -> int:
         image = window.grab().toImage()

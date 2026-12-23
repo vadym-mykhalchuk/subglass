@@ -37,7 +37,7 @@ from PyQt6.QtWidgets import (
 
 from subglass.config.schema import SubGlassConfig
 from subglass.contracts.models import GlossaryMatch, RenderedUtterance
-from subglass.ui.overlay_state import localized, utterance_html
+from subglass.ui.overlay_state import card_language, localized, utterance_html
 from subglass.ui.overlay_window import CARD_STYLE, show_card
 
 LANGUAGES = {"uk": "Українська", "en": "English", "pl": "Polski", "ru": "Русский"}
@@ -185,8 +185,8 @@ class Preview(QWidget):
                 self.caption.setSelection(0, 0)  # the dotted focus frame is for the keyboard
             box = self.caption.geometry()
             at = self.mapToGlobal(QPoint(box.x(), box.center().y()))
-            language = self.config.runtime.ui_language
-            gap = box.height() // 2 + 14
+            language = card_language(self.target, self.config.runtime.ui_language)
+            gap = box.height() // 2
             show_card(self.caption, SAMPLE_TERM, at, gap, gap, language)
         else:
             QToolTip.hideText()

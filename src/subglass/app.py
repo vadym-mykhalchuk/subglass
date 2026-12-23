@@ -48,7 +48,7 @@ from subglass.mt.service import GlossaryTranslationService
 from subglass.observability.logging import LOGGER, log_health, setup_logging
 from subglass.observability.metrics import MetricsRegistry
 from subglass.pipeline.orchestrator import Pipeline
-from subglass.ui.overlay_state import SubtitleState
+from subglass.ui.overlay_state import SubtitleState, card_language
 from subglass.ui.overlay_window import OverlayWindow
 from subglass.ui.panel import Panel, Phase, brand_icon
 from subglass.ui.tray import SystemTrayController
@@ -611,6 +611,9 @@ class SubGlassApp:
             self._state.visible(now_ms()), status, self.window.interaction_mode, self._latency_ms
         )
         self._render_panel()
+        self.window.card_language = card_language(
+            self._config.translation.target_lang, self._config.runtime.ui_language
+        )
         waiting = not self._pipeline or self._pending
         notice = (
             f"{self.panel.title.text()}. {self.panel.info.text()}"

@@ -111,6 +111,10 @@ def test_controls(make_app, qtbot) -> None:
         app.panel.locale_box.setCurrentIndex(app.panel.locale_box.findData(language))
         assert app.tray.icon.toolTip() == f"SubGlass · {tip}"
         assert app.window.ui_language == language
+    for language in ("uk", "ru"):  # cards follow the subtitles, not the interface
+        app.panel.target.setCurrentIndex(app.panel.target.findData(language))
+        qtbot.waitUntil(lambda own=language: app.window.card_language == own, timeout=1000)
+    qtbot.waitUntil(lambda: not app._pending, timeout=1000)
     app.toggle_pause()
     qtbot.waitUntil(lambda: app._status == "listening", timeout=1000)
     app.toggle_interactive()

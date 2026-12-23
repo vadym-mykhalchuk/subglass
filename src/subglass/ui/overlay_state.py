@@ -35,6 +35,11 @@ def status_text(status: StatusBadge, ui_language: str) -> str:
     return localized(ui_language, uk, status.capitalize(), ru)
 
 
+def card_language(target_lang: str, ui_language: str) -> str:
+    """A definition reads best in the language of the subtitles, if the glossary has it."""
+    return target_lang if target_lang in ("uk", "ru", "en") else ui_language
+
+
 def term_card(term: GlossaryMatch, line_height: int, language: str) -> str:
     """Tooltip with the term, its translation and the definition."""
     gloss, text = term.uk_gloss, term.definition_short

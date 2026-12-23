@@ -6,6 +6,7 @@ import pytest
 from subglass.contracts.models import GlossaryMatch, TranslationSegment
 from subglass.ui.overlay_state import (
     SubtitleState,
+    card_language,
     clamp_geometry_to_screens,
     utterance_html,
 )
@@ -26,6 +27,10 @@ def test_module_does_not_need_qt() -> None:
 
     code = "import sys; sys.modules['PyQt6'] = None; import subglass.ui.overlay_state"
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_card_language_without_polish_definitions() -> None:
+    assert (card_language("ru", "uk"), card_language("pl", "en")) == ("ru", "en")
 
 
 def test_stale_updates_are_ignored() -> None:

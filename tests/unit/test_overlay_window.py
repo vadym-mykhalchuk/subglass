@@ -106,14 +106,14 @@ def test_definition_card(window: OverlayWindow, monkeypatch) -> None:
 
     short, text = point_at(CLOSURE)
     assert all(part in text for part in ("closure", "замикання", "Функція з пам"))
-    window.ui_language = "ru"
+    window.card_language = "ru"
     assert all(part in point_at(CLOSURE)[1] for part in ("замыкание", "Функция с памятью"))
-    window.ui_language = "en"
+    window.card_language = "en"
     text = point_at(CLOSURE)[1]
     assert "A function with memory" in text and "замикання" not in text
     own = replace(CLOSURE, definition_en="", definition_ru="")  # a user's pack in one language
     assert "Функція з пам" in point_at(own)[1]
-    window.ui_language = "uk"
+    window.card_language = "uk"
     long, _ = point_at(replace(CLOSURE, definition_short="слово " * 60))
     assert long < short < 500  # a taller card starts higher, so it never covers the sentence
     below, _ = point_at(CLOSURE, y=20)
@@ -145,7 +145,8 @@ def test_sample_term_opens_the_card_from_the_glossary(qtbot, monkeypatch) -> Non
         for x in range(0, caption.width(), 8):
             at = QPoint(x, caption.height() // 2)
             qtbot.mouseClick(caption, Qt.MouseButton.LeftButton, pos=at)
-        assert shown and entry.definition_short in shown[0]
+        own = {"ru": entry.definition_ru, "en": entry.definition_en}
+        assert shown and own.get(language, entry.definition_short) in shown[0]
 
 
 def test_main_button_keeps_the_focus_while_models_load(qtbot) -> None:

@@ -47,6 +47,7 @@ _RESIZE_CORNER = 24
 _FADE_MS = 500
 _TOPMOST_INTERVAL_MS = 2000
 _CARD_PADDING = 8
+_CARD_GAP = 14  # Qt moves a tooltip about 11 px down
 CARD_STYLE = f"""QToolTip {{background:#161b28;color:#f4f5fb;border:1px solid #4a5170;
 padding:{_CARD_PADDING}px}}"""
 
@@ -63,7 +64,7 @@ def show_card(
     card.setDefaultFont(font)
     card.setHtml(text := term_card(term, QFontMetrics(font).height(), language))
     card.adjustSize()
-    above += round(card.size().height()) + 2 * _CARD_PADDING
+    above += round(card.size().height()) + 2 * _CARD_PADDING + _CARD_GAP
     screen = owner.screen()
     fits = screen is None or at.y() - above >= screen.geometry().top()
     QToolTip.showText(at + QPoint(0, -above if fits else below), text, owner)
@@ -83,7 +84,7 @@ class OverlayWindow(QWidget):
         self.setMinimumSize(200, 60)
         self.interaction_mode: InteractionMode = ui.interaction_mode
         self.notice = ""
-        self.ui_language = "uk"
+        self.ui_language = self.card_language = "uk"
         self.setStyleSheet(CARD_STYLE)
         self.tray_menu: QMenu | None = None
         self._opacity = ui.opacity
@@ -236,12 +237,9 @@ class OverlayWindow(QWidget):
         if a0 is None:
             return
         if term := self.term_at(a0.pos()):
-            line = QFontMetrics(self._document.defaultFont()).height()
-            y = a0.pos().y()
-            above, below = max(line, y - round(self._layout_text().y())), self.height() - y
-            show_card(
-                self, term, a0.globalPosition().toPoint(), above, max(line, below), self.ui_language
-            )
+            y, at = a0.pos().y(), a0.globalPosition().toPoint()
+            above, below = y - round(self._layout_text().y()), self.height() - y
+            show_card(self, term, at, above, below, self.card_language)
             self.setCursor(Qt.CursorShape.WhatsThisCursor)
             return
         QToolTip.hideText()

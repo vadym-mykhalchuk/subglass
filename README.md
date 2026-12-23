@@ -76,7 +76,8 @@ and without the SubGlass glossary, into Ukrainian:
   a *cookie* in a browser is a term, one in a jar is not. [Add your own](docs/glossary_authoring.md).
 
 Choose **Move** or press the active move shortcut to reposition the subtitles or hover over a term for its definition.
-The window, the menus and the definitions are in Ukrainian, Russian or English: pick the language in the top right corner.
+The window and the menus are in Ukrainian, Russian or English: pick the language in the top right corner.
+The definitions are in the language of the subtitles.
 **Term translations** adds the Ukrainian or Russian name in brackets: `closure (замикання)`.
 
 ![Pointing at the term "cache hit" opens a card with its Ukrainian name and definition](docs/media/definition.png)

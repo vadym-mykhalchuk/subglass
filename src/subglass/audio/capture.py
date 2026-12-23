@@ -30,6 +30,7 @@ COINIT_MULTITHREADED = 0x0
 _EXCLUSIVE_CODES = (-2004287478, -9985)
 _EXCLUSIVE_RETRY_S = 5.0
 _ALIVE_CHECK_S = 0.5
+_MAX_CATCH_UP_S = 1.0
 
 
 class LoopbackStream(Protocol):
@@ -181,6 +182,8 @@ class CaptureThread(threading.Thread):
                 frames = resampler.process(np.frombuffer(data, dtype=np.float32))
                 self._emit(frames, stream.device_id)
                 next_silence = now + self._watchdog_s
+            if now - next_silence > _MAX_CATCH_UP_S:  # the computer was asleep
+                next_silence = now
             while now >= next_silence:  # catches up when the OS timer wakes us late
                 self._emit([silence], "synthetic_silence")
                 next_silence += FRAME_MS / 1000

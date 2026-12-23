@@ -23,6 +23,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- After the computer slept, SubGlass went through every hour of the sleep as silence. The captions stopped for that
+  time, and the log grew by tens of megabytes.
 - A narrow control panel showed a bright horizontal scroll bar.
 
 ## [0.2.2] - 2026-12-23

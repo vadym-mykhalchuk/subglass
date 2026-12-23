@@ -3,6 +3,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -91,6 +92,18 @@ def test_silence_watchdog_keeps_the_frame_clock_running() -> None:
     sequence = [f.seq_id for _, f in rig.frames]
     assert sequence == list(range(len(sequence)))
     assert rig.streams[0].closed and rig.monitor_closed
+
+
+def test_hours_of_sleep_are_not_filled_with_silence(monkeypatch: pytest.MonkeyPatch) -> None:
+    slept_s = [0.0]
+    clock = SimpleNamespace(monotonic=lambda: time.monotonic() + slept_s[0])
+    monkeypatch.setattr("subglass.audio.capture.time", clock)
+    with Rig() as rig:
+        rig.wait(lambda: len(rig.frames) > 2)
+        before = len(rig.frames)
+        slept_s[0] = 9 * 3600
+        time.sleep(0.3)
+        assert 5 <= len(rig.frames) - before <= 15
 
 
 def test_device_change_reopens_the_stream() -> None:

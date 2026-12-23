@@ -42,9 +42,9 @@ telemetry. Windows may warn about an unknown publisher, because the installer ha
 Recorded in real time, not sped up, on a laptop without an NVIDIA card.
 
 <details>
-<summary><b>Watch 20 seconds with sound</b></summary>
+<summary><b>Watch 45 seconds with sound: setup, then a live talk</b></summary>
 
-https://github.com/user-attachments/assets/407e0a64-bac7-4e56-9215-e3f96e5dbb17
+https://github.com/user-attachments/assets/1d8d187f-fe3a-433a-8f8b-9a6e3eadc994
 
 </details>
 
@@ -81,6 +81,8 @@ The definitions are in the language of the subtitles.
 **Term translations** adds the Ukrainian or Russian name in brackets: `closure (замикання)`.
 
 ![Pointing at the term "cache hit" opens a card with its Ukrainian name and definition](docs/media/definition.png)
+
+![The control panel in Ukrainian, Russian and English, each with the card of the term "cache" in that language](docs/media/languages.png)
 
 ## Using SubGlass
 
@@ -137,9 +139,9 @@ One process, five threads, bounded queues between them. More in
 | IT terms recognised in the English transcript | **40 of 42** |
 | Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
-| Tests | 365 on Windows, with 89 % coverage |
+| Tests | 370 on Windows, with 89 % coverage |
 
-Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.2.2 Windows test run.
+Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.3.0 Windows test run.
 
 <details>
 <summary>Delay, talk by talk</summary>

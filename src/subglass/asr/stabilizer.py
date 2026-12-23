@@ -27,7 +27,12 @@ _RESTART = re.compile(
 )
 _STUTTER = re.compile(r"\b(the|a|an|and|of|to|in|we|i|they|it|is)\s+(?=\1\b)", re.IGNORECASE)
 # Whisper learned these from video credits and adds them over music and silence.
-_CREDITS = re.compile(r"\s*\bThank(?:s| you)(?: so much| very much)? for watching[.!]*$", re.I)
+_CREDITS = re.compile(
+    r"\s*\b(?:Thank(?:s| you)(?: so much| very much)? for watching|Спасибо за просмотр"
+    r"|Дяку(?:ю|ємо) за перегляд|Продолжение следует|Редактор субтитров.*"
+    r"|Субтитр[иы] (?:сделал|делал|создавал|подготовил|зробив|створив).*)[.!…]*$",
+    re.I,
+)
 
 
 def clean_speech(text: str) -> str:
@@ -49,6 +54,7 @@ class AsrStabilizer:
     def __init__(self, domain_hint: str = "") -> None:
         self._hint = domain_hint
         self._history = ""
+        self._language = ""
         self._strikes = 0
         self._last_text = ""
         self._previous_reason: BoundaryReason | None = None
@@ -69,6 +75,8 @@ class AsrStabilizer:
         self, segment: SpeechSegment, transcript: TranscriptSegment
     ) -> TranscriptSegment | None:
         """The cleaned transcript, or None when there is nothing worth showing."""
+        if transcript.source_lang != self._language:  # a prompt in another language misleads
+            self._language, self._history = transcript.source_lang, ""
         hallucinated = bool(transcript.text) and (
             transcript.no_speech_prob > 0.65
             or transcript.avg_logprob < -1.0

@@ -156,3 +156,27 @@ def test_alignment_follows_device_after_fallback() -> None:
     asr.transcribe(speech(partial=True))
     asr.transcribe(speech())
     assert [r["word_timestamps"] for r in loader.runs] == [True, False, True]
+
+
+def test_language_follows_the_speech() -> None:
+    loader = FakeLoader()
+    asr = provider(loader, None, source_lang="auto")
+
+    def hear(partial: bool = False, **heard: float) -> str:
+        loader.heard = heard
+        loader.runs.clear()
+        return asr.transcribe(speech(partial), "prompt").source_lang
+
+    assert hear(en=0.9) == "en" and len(loader.runs) == 1
+    assert hear(ru=0.7, en=0.2) == "en"  # not sure enough
+    assert hear(de=0.9, en=0.05) == "en"  # not one of the three
+    assert hear(partial=True, ru=0.95) == "ru"
+    # Decoded once more in the right language, without the text in the old one.
+    assert [run["language"] for run in loader.runs] == ["en", "ru"]
+    assert [run["initial_prompt"] for run in loader.runs] == ["prompt", None]
+    assert hear(partial=True, uk=0.9) == "ru"  # the start of a phrase sounds the same in both
+    assert hear(uk=0.9) == "uk"
+
+    fixed = provider(loader, None, source_lang="ru")
+    loader.heard = {"en": 1.0}
+    assert fixed.transcribe(speech()).source_lang == "ru"

@@ -1,6 +1,6 @@
-"""Short prompts for English speech. Never load the full glossary into Whisper."""
+"""Short prompts for speech about IT. Never load the full glossary into Whisper."""
 
-from subglass.config.schema import SubGlassConfig
+from subglass.config.schema import SPOKEN, SubGlassConfig
 
 # Steers Whisper towards the right spelling of terms it rarely hears.
 TOPIC_HINTS = {
@@ -33,6 +33,6 @@ DOMAIN_HINT = TOPIC_HINTS["software"]
 
 
 def topic_hint(config: SubGlassConfig) -> str:
-    if config.translation.source_lang != "en":
-        return ""
-    return TOPIC_HINTS[config.asr.topic]
+    """The English hint also makes Whisper write "Redis" in Russian and Ukrainian speech."""
+    known = config.translation.source_lang in ("auto", *SPOKEN)
+    return TOPIC_HINTS[config.asr.topic] if known else ""

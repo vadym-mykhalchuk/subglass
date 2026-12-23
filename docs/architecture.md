@@ -56,6 +56,15 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
 - **On a CPU Whisper gets the phrase plus 4 s of padding, at least 10 s, instead of 30 s.** That takes
   0.4 to 0.7 s instead of 1.5 s. With 2 s, or a window of 8 s, a strong accent gave 26 % wrong words
   instead of 23 %. A phrase that still collapses is recognised again with the full window.
+- **The language comes from the sound that Whisper has already encoded**, so it costs 13 to 33 ms and no second pass.
+  It changes when the best of English, Russian and Ukrainian reaches 0.8: every wrong guess in a check on three languages
+  stayed below that. The start of a Ukrainian phrase often passes for Russian, so only a finished phrase switches between
+  these two. The phrase is then recognised again without the old prompt.
+- **Russian and Ukrainian speech is not translated unless asked.** The terms are found by `ru_gloss` and `uk_gloss` in any
+  case ending, with *э* and *е* as one letter. Names that people also say outside IT (*задержка*, *откат*) wait for an IT
+  talk, like English words with a `required_context`.
+- **A new model is downloaded before the old one stops**, then the old one is freed before the new one loads: two at once
+  do not fit in the memory of a laptop. Settings reach `config.toml` only after the new pipeline runs.
 - **An unfinished line shows only the words that two versions in a row agree on.** New words used to
   appear at once, in grey. That was about a second faster, but 69 to 283 words a minute changed under
   the reader's eyes in two talks. Now 10 to 60 do.

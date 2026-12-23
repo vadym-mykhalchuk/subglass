@@ -312,3 +312,32 @@ def test_bad_regex_in_a_pack_is_reported(tmp_path: Path) -> None:
 
 def test_empty_glossary_matches_nothing() -> None:
     assert GlossaryMatcher({}).protect("closure", "exact", "nmt_token") == ("closure", [])
+
+
+@pytest.mark.parametrize(
+    ("spoken", "text", "expected"),
+    [
+        ("ru", "Ответ лежит в кэше, а не в оперативной памяти.", {"cache", "RAM"}),
+        ("ru", "Запрос сначала идёт к балансировщикам нагрузки.", {"load balancer"}),
+        ("ru", "Здесь Redis хранит ответы, и сервер их кеширует.", {"Redis"}),
+        ("uk", "Відповідь лежить у кеші, а запис у черзі повідомлень.", {"cache", "message queue"}),
+        ("uk", "Запит іде до балансувальника навантаження.", {"load balancer"}),
+        ("ru", "Замыкание проводки, задержка рейса и откат цен.", set()),
+        ("uk", "Затримка рейсу під час дощу, і загублений ключ.", set()),
+        ("ru", "Мы стоим под мостом без зонта.", set()),
+    ],
+)
+def test_terms_in_russian_and_ukrainian(
+    matcher: GlossaryMatcher, spoken: str, text: str, expected: set[str]
+) -> None:
+    _, matches = matcher.protect(text, "exact", "nmt_token", spoken=spoken)
+    assert {m.canonical_term for m in matches} == expected
+    assert all(text[m.start_char : m.end_char] == m.matched_surface for m in matches)
+
+
+def test_everyday_russian_word_is_a_term_in_an_it_talk(matcher: GlossaryMatcher) -> None:
+    text = "Измеряем задержку полезной нагрузки."
+    assert not matcher.protect(text, "exact", "nmt_token", spoken="ru")[1]
+    matches = matcher.protect(text, "exact", "nmt_token", it_talk=True, spoken="ru")[1]
+    found = [(m.canonical_term, m.matched_surface) for m in matches]
+    assert found == [("latency", "задержку"), ("payload", "полезной нагрузки")]

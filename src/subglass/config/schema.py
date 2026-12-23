@@ -8,6 +8,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from subglass.contracts.models import FRAME_MS, InteractionMode, LockMode
 
+# The languages that `source_lang = "auto"` tells apart.
+SPOKEN = ("en", "ru", "uk")
+
 
 class _Section(BaseModel):
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
@@ -77,8 +80,10 @@ class AsrConfig(_Section):
 
 class TranslationConfig(_Section):
     mt_provider: Literal["ctranslate2", "cloud_deepl", "cloud_openai", "identity"] = "ctranslate2"
-    source_lang: str = Field("en", pattern=r"^[a-z]{2}$")
+    source_lang: str = Field("en", pattern=r"^([a-z]{2}|auto)$")
     target_lang: str = Field("uk", pattern=r"^[a-z]{2}$")
+    # Off: Ukrainian and Russian speech keeps its language and only gets the term cards.
+    translate_uk_ru: bool = False
     cloud_timeout_ms: int = Field(2500, ge=100, le=2500)
 
 

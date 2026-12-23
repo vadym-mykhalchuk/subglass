@@ -40,6 +40,13 @@ class FakeFactory:
     def __init__(self, config: SubGlassConfig, health, _notice) -> None:
         self.config, self.health = config, health
 
+    def download(self) -> None:
+        if self.config.asr.cpu_model_en == "base.en":
+            raise ModelMissingError("base.en", data_dir())
+
+    def others(self, language: str) -> dict[str, IdentityTranslationProvider]:
+        return {}
+
     def provider(self, language: str):
         if language == "pl":
             raise ModelMissingError("nllb", data_dir())
@@ -155,6 +162,43 @@ def test_language_switch(make_app, qtbot) -> None:
     assert load_config().translation.target_lang == "en"
 
 
+def test_speech_settings_change_while_running(make_app, qtbot) -> None:
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"
+    app = make_app(config)
+    panel = app.panel
+    qtbot.waitUntil(lambda: panel.phase == "ready", timeout=3000)
+    first = app._pipeline
+    assert not panel.only_cards.isEnabled()  # English is always translated
+
+    app.toggle_pause()
+    panel.spoken.setCurrentIndex(panel.spoken.findData("auto"))
+    assert not panel.spoken.isEnabled() and not panel.model.isEnabled()
+    qtbot.waitUntil(lambda: app._pipeline not in (None, first), timeout=5000)
+    qtbot.waitUntil(lambda: panel.phase == "paused", timeout=2000)  # still paused
+    assert not first._workers[0].is_alive() and not hasattr(first, "_asr")  # its model is freed
+    assert load_config().translation.source_lang == "auto"
+    assert panel.only_cards.isChecked() and panel.only_cards.isEnabled()
+
+    second = app._pipeline
+    panel.only_cards.click()
+    qtbot.waitUntil(lambda: app._pipeline not in (None, second), timeout=5000)
+    qtbot.waitUntil(lambda: load_config().translation.translate_uk_ru, timeout=2000)
+
+
+def test_failed_model_download_keeps_the_old_one(make_app, qtbot) -> None:
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"
+    app = make_app(config)
+    box = app.panel.model
+    qtbot.waitUntil(lambda: app.panel.phase == "ready", timeout=3000)
+    pipeline = app._pipeline
+    box.setCurrentIndex(box.findData("base"))
+    qtbot.waitUntil(lambda: app.panel.phase == "ready" and box.currentData() == "small")
+    assert app._pipeline is pipeline and app._status == "listening"
+    assert load_config().asr.cpu_model_en == config.asr.cpu_model_en == "small.en"
+
+
 def test_language_picked_while_loading(make_app, qtbot) -> None:
     config = SubGlassConfig()
     config.translation.target_lang = "en"  # the fake pipeline always starts with "uk"
@@ -204,6 +248,25 @@ def test_factory_chooses_providers(monkeypatch: pytest.MonkeyPatch, tmp_path) ->
     assert factory.provider("uk") is factory.provider("uk")  # one copy of the model in memory
     config.translation.mt_provider = "cloud_deepl"
     assert isinstance(factory.provider("uk"), CircuitBreakerTranslationProvider)
+
+
+def test_factory_translates_russian_only_when_asked(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(app_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
+    monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"
+    factory = PipelineFactory(config, lambda e: None, lambda text: None)
+    assert factory.others("uk") == {}
+    config.translation.source_lang = "auto"
+    assert isinstance(factory.provider("uk"), PhraseBook)
+    kinds = {k: type(v) for k, v in factory.others("uk").items()}
+    assert kinds == {"ru": IdentityTranslationProvider, "uk": IdentityTranslationProvider}
+    config.translation.translate_uk_ru = True
+    kinds = {k: type(v) for k, v in factory.others("uk").items()}
+    assert kinds == {"ru": PhraseBook, "uk": IdentityTranslationProvider}
+    config.translation.translate_uk_ru = False
+    factory.download()
+    assert len(factory._local) == 1  # the Russian model does not stay in memory
 
 
 def test_unhandled_error_is_logged() -> None:

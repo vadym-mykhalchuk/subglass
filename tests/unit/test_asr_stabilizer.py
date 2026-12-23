@@ -105,6 +105,8 @@ def test_misheard_phrase_does_not_spread() -> None:
          "There's, there was a race condition in the goroutine."),
         ("Uh, still sends the the traffic there.", "Still sends the traffic there."),
         ("On mutexes. Thanks for watching!", "On mutexes."),
+        ("Это кеш. Субтитры сделал DimaTorzok", "Это кеш."),
+        ("Це кеш. Дякую за перегляд!", "Це кеш."),
     ],
 )  # fmt: skip
 def test_spoken_noise_is_removed(heard: str, meant: str) -> None:
@@ -121,6 +123,7 @@ def test_spoken_noise_is_removed(heard: str, meant: str) -> None:
         "It returns 1, 1, 2, 3.",
         "I know that that works.",
         "Thanks for watching the logs.",
+        "Спасибо за просмотр логов.",
         "I was in quarantine for two weeks and it was so boring.",
     ],
 )
@@ -150,3 +153,11 @@ def test_history_is_limited() -> None:
     for _ in range(20):
         stabilizer.process(segment(), spoken("a fairly long sentence about databases"))
     assert len(stabilizer.initial_prompt) <= 200
+
+
+def test_new_language_starts_with_a_clean_prompt() -> None:
+    stabilizer = AsrStabilizer("hint")
+    stabilizer.process(segment(), spoken("This is a cache."))
+    assert "cache" in stabilizer.initial_prompt
+    stabilizer.process(segment(), spoken("Это кеш.", source_lang="ru"))
+    assert stabilizer.initial_prompt == "hint Это кеш."

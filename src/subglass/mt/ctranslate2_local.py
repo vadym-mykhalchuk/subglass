@@ -12,6 +12,8 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # opus-mt damaged 7 of 27 `GLOSS00` tokens in a check on engineering sentences, and 0 of 27 `GL0`.
 _SENTINEL = re.compile(r"GLOSS(\d+)")
 _SHORT_SENTINEL = re.compile(r"\bGL ?(\d+)[а-яіїєґ]*\b", re.I)
+# NLLB does not know these and writes "⁇" instead.
+_NLLB_PUNCTUATION = str.maketrans("—–«»„“”’", '--"""""\'')
 _DECIMAL = re.compile(r"(?<![\w.])(\d+)\.\s+(\d+)(?!\d)")
 
 
@@ -126,7 +128,9 @@ class CTranslate2Translator:
 
     def translate(self, text: str, source_lang: str, target_lang: str) -> str:
         # Both models were trained on single sentences and tend to drop the second one.
-        if not self._is_nllb:
+        if self._is_nllb:
+            text = text.translate(_NLLB_PUNCTUATION)
+        else:
             text = _SENTINEL.sub(lambda m: f"GL{int(m[1])}", text)
         sentences = [s for s in _SENTENCE_END.split(text) if s.strip()]
         if not sentences:

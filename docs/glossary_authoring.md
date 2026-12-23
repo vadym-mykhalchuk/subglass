@@ -39,6 +39,7 @@ An entry with the same `term_id` as an earlier pack replaces that entry.
 | `definition_short` | Explanation in the card that opens when you point at the term. One or two sentences, up to about 125 characters, so that it can be read while the video goes on |
 | `uk_gloss` | Ukrainian name: the title of the card, and the text in brackets in `bilingual_gloss` mode |
 | `definition_ru`, `ru_gloss`, `definition_en` | The same for Russian and English subtitles. All optional: without them the card shows `definition_short`, and Russian subtitles have no brackets |
+| `uk_gloss`, `ru_gloss` | Also the names by which the term is found in Ukrainian and Russian speech, in any case ending. A name with a comma or a slash is not searched for. A term with `required_context` counts there only while the talk is about IT |
 | `lock_mode` | Overrides the global mode for this term |
 | `target_aliases` | Translations to replace when the translator loses the term |
 | `negative_context` | Regular expressions around the term that forbid locking (`road closure`) |

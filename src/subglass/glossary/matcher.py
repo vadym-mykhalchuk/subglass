@@ -1,4 +1,7 @@
-"""Stage A: find IT terms and replace them with tokens that survive translation."""
+"""Stage A: find IT terms and replace them with tokens that survive translation.
+
+In Russian and Ukrainian speech the terms are also found by their translations in the glossary.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +16,19 @@ _REQUIRED_WORDS = 5
 # A dot ends a clause only before a space, so "Node.js" and "3.12" stay whole.
 _CLAUSE_END = re.compile(r"[,;!?:—]|\.(?=\s|$)|\b(?:and|but|or|while|then)\b", re.IGNORECASE)
 _WORD = re.compile(r"\S+")
+# Translations that people also say outside IT, so they count only in a talk about it.
+_EVERYDAY = re.compile(
+    "term_(?:anti_aliasing|arena_allocator|chain_of_trust|circuit_breaker|closure|concurrency"
+    "|daemon|early_stopping|edge_case|endpoint|enum|honeypot|immutable|knowledge_base|latency"
+    "|leader_election|mixin|pipeline|proof_of_concept|public_cloud|qa|quality_of_service"
+    "|random_forest|rollback|shared_secret|singleton|sso|state_management|struct_type|ttl"
+    "|ubiquitous_language)"
+)
+_CYRILLIC = re.compile(r"[а-яіїєґ]", re.IGNORECASE)
+# Whisper writes both "кэш" and "кеш". Each pair is one letter long, so positions stay the same.
+_ONE_SPELLING = str.maketrans("эёЭЁ’", "ееЕЕ'")
+_LITTLE_WORDS = {"без", "для", "или", "как", "под", "при", "про"}
+_ENDING = re.compile(r"(?:[ыиоі][ймх]|[аяое][яею]|[ыи]е|[аеиоуыюяйьіїє])$")
 _KEEP_TAG = re.compile(r'<keep id="(\d+)">.*?</keep>', re.DOTALL)
 
 
@@ -23,6 +39,22 @@ def nmt_token(index: int) -> str:
 def keep_tags_to_nmt_tokens(text: str) -> str:
     """Re-protect an XML-style string for a local model (cloud -> local fallback)."""
     return html.unescape(_KEEP_TAG.sub(lambda m: nmt_token(int(m[1])), text))
+
+
+def _any_form(word: str) -> str:
+    """A pattern for a Russian or Ukrainian word in any case and number.
+
+    shortcut: rules instead of a dictionary, so rare changes inside a word ("время", "времени")
+    are missed; take a morphology library if people notice.
+    """
+    if len(word) < 3 or word in _LITTLE_WORDS or not _CYRILLIC.search(word):
+        return re.escape(word)
+    stem = re.escape(_ENDING.sub("", word))
+    stem = re.sub(r"і([бвгґджзклмнпрстфхцчшщ]|ст)$", r"[іоеї]\1", stem)  # потік, потоку
+    stem = re.sub(r"(?<=..)([оеє])([клнц])$", r"\1?\2", stem)  # список, списка
+    for letter, other in ("гз", "кц", "хс"):  # черга, черзі
+        stem = re.sub(f"{letter}$", f"[{letter}{other}]", stem)
+    return stem + "[аеиіїоуыюяєйьвгмх]{0,3}"
 
 
 class GlossaryMatcher:
@@ -36,22 +68,60 @@ class GlossaryMatcher:
         self._pattern = re.compile(
             rf"(?<!\w)(?:{'|'.join(map(re.escape, longest_first)) or '(?!)'})(?!\w)", re.IGNORECASE
         )
+        self._entries = entries
+        self._native: dict[str, tuple[re.Pattern[str], list[GlossaryEntry]]] = {}
+
+    def _translated(self, spoken: str) -> tuple[re.Pattern[str], list[GlossaryEntry]]:
+        """Finds English terms too. Group N is the translation of the N-th entry."""
+        if spoken not in self._native:
+            names: dict[str, GlossaryEntry] = {}
+            for entry in self._entries.values():
+                gloss = entry.ru_gloss if spoken == "ru" else entry.uk_gloss
+                name = re.sub(r"\s*\(.*?\)", "", gloss).translate(_ONE_SPELLING).lower()
+                usable = _CYRILLIC.search(name) and not re.search(r"[,;/]", name)
+                if usable and name not in _LITTLE_WORDS:
+                    names.setdefault(name, entry)
+            longest_first = sorted(names, key=len, reverse=True)
+            forms = [
+                "(" + r"[\s-]+".join(map(_any_form, re.split(r"[\s-]+", name))) + ")"
+                for name in longest_first
+            ]
+            pattern = rf"(?<!\w)(?:{'|'.join(forms)})(?!\w)|{self._pattern.pattern}"
+            entries = [names[name] for name in longest_first]
+            self._native[spoken] = (re.compile(pattern, re.IGNORECASE), entries)
+        return self._native[spoken]
 
     def protect(
-        self, text: str, default_mode: LockMode, style: SentinelStyle, it_talk: bool = False
+        self,
+        text: str,
+        default_mode: LockMode,
+        style: SentinelStyle,
+        it_talk: bool = False,
+        spoken: str = "en",
     ) -> tuple[str, list[GlossaryMatch]]:
+        native = spoken in ("ru", "uk")
+        pattern, translated = self._translated(spoken) if native else (self._pattern, [])
+        searched = text.translate(_ONE_SPELLING) if native else text
         matches: list[GlossaryMatch] = []
         pieces: list[str] = []
         as_xml = style == "xml_keep"
         done = position = 0
-        while found := self._pattern.search(text, position):
+        while found := pattern.search(searched, position):
             start, end = found.span()
-            entry = self._by_surface[found[0].lower()]
-            if not _context_allows(entry, text, start, end, it_talk):
+            heard = text[start:end]
+            group = found.lastindex
+            entry = translated[group - 1] if group else self._by_surface[found[0].lower()]
+            if native:  # the context rules of the glossary are written for English
+                everyday = entry.required_context or _EVERYDAY.fullmatch(entry.term_id)
+                # "ram" is an everyday word in English, "оперативная память" is not.
+                allowed = it_talk or not everyday or entry.term_id == "term_ram"
+            else:
+                allowed = _context_allows(entry, text, start, end, it_talk)
+            if not allowed:
                 position = start + 1  # a shorter term may still start inside the rejected one
                 continue
             index = len(matches)
-            surface = html.escape(found[0], quote=False)
+            surface = html.escape(heard, quote=False)
             token = f'<keep id="{index}">{surface}</keep>' if as_xml else nmt_token(index)
             between = text[done:start]
             pieces += [html.escape(between, quote=False) if as_xml else between, token]
@@ -59,7 +129,7 @@ class GlossaryMatcher:
                 GlossaryMatch(
                     term_id=entry.term_id,
                     canonical_term=entry.canonical_term,
-                    matched_surface=found[0],
+                    matched_surface=heard,
                     category=entry.category,
                     start_char=start,
                     end_char=end,

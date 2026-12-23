@@ -123,3 +123,12 @@ def test_unfinished_phrases_do_not_set_the_topic() -> None:
     glossary = service(IdentityTranslationProvider())
     terms(glossary, "Docker, Kubernetes and the compiler.", 10, is_final=False)
     assert terms(glossary, KERNEL, 20) == []
+
+
+def test_each_phrase_goes_to_the_translator_of_its_language() -> None:
+    english = "A closure captures variables from its lexical scope."
+    glossary = service(PhraseBook(), others={"ru": IdentityTranslationProvider()})
+    assert glossary.translate(transcript(english)).provider_id == "mock"
+    russian = glossary.translate(transcript("Ответ уже в кэше.", source_lang="ru"))
+    assert russian.translated_text == "Ответ уже в кэше."  # as it was said
+    assert [t.canonical_term for t in russian.locked_terms] == ["cache"]

@@ -35,7 +35,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from subglass.config.schema import SubGlassConfig
+from subglass.config.models_store import Profile, chosen_model
+from subglass.config.schema import SPOKEN, SubGlassConfig
 from subglass.contracts.models import GlossaryMatch, RenderedUtterance
 from subglass.ui.overlay_state import card_language, localized, utterance_html
 from subglass.ui.overlay_window import close_cards, leave_card, show_card
@@ -48,6 +49,11 @@ TOPICS = {
     "devops": ("DevOps", "DevOps", "DevOps"),
     "frontend": ("Frontend", "Frontend", "Frontend"),
     "ai": ("Штучний інтелект", "AI & ML", "Искусственный интеллект"),
+}
+MODELS = {  # name, then the download in MB
+    "base": (("Легке", "Light", "Лёгкое"), 150),
+    "small": (("Звичайне", "Standard", "Обычное"), 490),
+    "large-v3-turbo": (("Потужне", "Powerful", "Мощное"), 1620),
 }
 SAMPLES = {
     "uk": "Ми вже очистили cache, але нічого не змінилося.",
@@ -254,18 +260,31 @@ def button(style: str = "") -> QPushButton:
     return b
 
 
+def _fill(box: QComboBox, items: dict[str, str], current: str) -> None:
+    """Without signals. A value that only the settings file has gets a line of its own."""
+    box.blockSignals(True)
+    box.clear()
+    for key, name in (items if current in items else items | {current: current.upper()}).items():
+        box.addItem(name, key)
+    box.setCurrentIndex(box.findData(current))
+    box.blockSignals(False)
+
+
 class Panel(QWidget):
     primary_clicked = pyqtSignal()
     language_changed = pyqtSignal(str)
     topic_changed = pyqtSignal(str)
+    spoken_changed = pyqtSignal(str)
+    model_changed = pyqtSignal(str)
     locale_changed = pyqtSignal(str)
     style_changed = pyqtSignal(int, int)
     exit_requested = pyqtSignal()
     minimized = pyqtSignal()
 
-    def __init__(self, config: SubGlassConfig, icon: QIcon) -> None:
+    def __init__(self, config: SubGlassConfig, icon: QIcon, profile: Profile = "cpu") -> None:
         super().__init__()
         self.config = config
+        self._profile = profile
         self.phase: Phase = "setup"
         self.active = False
         self.tray_available: Callable[[], bool] = lambda: False
@@ -324,13 +343,15 @@ class Panel(QWidget):
         card = QFrame()
         card.setObjectName("card")
         settings = QVBoxLayout(card)
-        settings.setSpacing(16)
+        settings.setSpacing(12)
         settings.setContentsMargins(16, 14, 16, 16)
         layout.addWidget(card)
         fields = QGridLayout()
         fields.setHorizontalSpacing(20)
         fields.setVerticalSpacing(6)
+        self.spoken = Selector()
         self.target = Selector()
+        self.model = Selector()
         self.topic = Selector()
         self.font_slider = QSlider(Qt.Orientation.Horizontal)
         self.opacity = QSlider(Qt.Orientation.Horizontal)
@@ -339,7 +360,11 @@ class Panel(QWidget):
         self.font_slider.setValue(config.ui.font_size_pt)
         self.opacity.setValue(round(config.ui.opacity * 100))
         self.labels = []
-        for i, control in enumerate((self.target, self.topic, self.font_slider, self.opacity)):
+        self._controls = (
+            *(self.spoken, self.target, self.model, self.topic),
+            *(self.font_slider, self.opacity),
+        )
+        for i, control in enumerate(self._controls):
             caption = label("legend")
             caption.setBuddy(control)
             self.labels.append(caption)
@@ -348,20 +373,28 @@ class Panel(QWidget):
             fields.setColumnStretch(i % 2, 1)
             control.setCursor(Qt.CursorShape.PointingHandCursor)
         fields.setRowMinimumHeight(2, 4)
+        fields.setRowMinimumHeight(5, 4)
+        self.model.setMinimumWidth(1)  # its long lines must not push the columns apart
         settings.addLayout(fields)
         self.target.currentIndexChanged.connect(self._target)
-        self.topic.currentIndexChanged.connect(
-            lambda: self.topic_changed.emit(self.topic.currentData())
-        )
+        for box, signal in (
+            (self.topic, self.topic_changed),
+            (self.spoken, self.spoken_changed),
+            (self.model, self.model_changed),
+        ):
+            box.currentIndexChanged.connect(lambda _, b=box, s=signal: s.emit(b.currentData()))
         self.font_slider.valueChanged.connect(self._style)
         self.opacity.valueChanged.connect(self._style)
-        actions = QHBoxLayout()
+        actions = QGridLayout()
+        actions.setHorizontalSpacing(20)
+        actions.setVerticalSpacing(8)
         self.move_button = button()
         self.hide_subs = button()
         self.gloss = button()
-        for action in (self.move_button, self.hide_subs, self.gloss):
+        self.only_cards = button()
+        for i, action in enumerate((self.move_button, self.hide_subs, self.gloss, self.only_cards)):
             action.setCheckable(True)
-            actions.addWidget(action, 1)
+            actions.addWidget(action, i // 2, i % 2)
         self.gloss.setChecked(config.glossary.lock_mode == "bilingual_gloss")
         settings.addLayout(actions)
         self.primary = button("primary")
@@ -388,7 +421,7 @@ class Panel(QWidget):
         self.move_button.setEnabled(False)
         self.hide_subs.setEnabled(False)
         screen = QApplication.primaryScreen()
-        self.resize(614, min(684, screen.availableGeometry().height() - 60) if screen else 684)
+        self.resize(614, min(760, screen.availableGeometry().height() - 60) if screen else 760)
         self.setMinimumSize(500, 350)
 
     def tr2(self, uk: str, en: str, ru: str) -> str:
@@ -403,37 +436,52 @@ class Panel(QWidget):
         self.locale_box.setAccessibleName(
             t("Мова інтерфейсу", "Interface language", "Язык интерфейса")
         )
-        self.labels[0].setText(t("Мова субтитрів", "Caption language", "Язык субтитров"))
-        self.labels[1].setText(t("Тема розмови", "Speech topic", "Тема разговора"))
+        self.labels[0].setText(t("Мова відео", "Video language", "Язык видео"))
+        self.labels[1].setText(t("Мова субтитрів", "Caption language", "Язык субтитров"))
+        self.labels[2].setText(t("Розпізнавання", "Speech recognition", "Распознавание"))
+        self.labels[3].setText(t("Тема розмови", "Speech topic", "Тема разговора"))
         self._values()
-        for control, caption in zip(
-            (self.target, self.topic, self.font_slider, self.opacity), self.labels, strict=True
-        ):
+        for control, caption in zip(self._controls, self.labels, strict=True):
             control.setAccessibleName(caption.text())
-        current = self.target.currentData() or self.config.translation.target_lang
-        self.target.blockSignals(True)
-        self.target.clear()
-        for key, name in LANGUAGES.items():
-            self.target.addItem(
-                name
-                + (
-                    t(" · оригінал", " · original", " · оригинал")
-                    if key == self.config.translation.source_lang
-                    else ""
-                ),
-                key,
+        source = self.config.translation.source_lang
+        spoken = {
+            "en": t("Англійська", "English", "Английский"),
+            "auto": t("Автоматично", "Automatic", "Автоматически"),
+            "uk": t("Українська", "Ukrainian", "Украинский"),
+            "ru": t("Російська", "Russian", "Русский"),
+        }
+        _fill(self.spoken, spoken, source)
+        models = {}
+        for name, (names, size) in MODELS.items():
+            models[name] = t(*names) + t(f" · {size} МБ", f" · {size} MB", f" · {size} МБ")
+            if name.startswith("large") and self._profile == "cpu":
+                models[name] += t(" · для NVIDIA", " · for NVIDIA", " · для NVIDIA")
+        _fill(self.model, models, chosen_model(self.config, self._profile))
+        self.only_cards.setChecked(not self.config.translation.translate_uk_ru)
+        self.only_cards.setText(
+            t(
+                "Без перекладу (укр., рос.)",
+                "No translation (UKR, RUS)",
+                "Без перевода (рус., укр.)",
             )
-        if self.target.findData(current) < 0:
-            self.target.addItem(current.upper(), current)
-        self.target.setCurrentIndex(self.target.findData(current))
-        self.target.blockSignals(False)
-        self.topic.blockSignals(True)
-        self.topic.clear()
-        for key, names in TOPICS.items():
-            self.topic.addItem(t(*names), key)
-        self.topic.setCurrentIndex(self.topic.findData(self.config.asr.topic))
-        self.topic.blockSignals(False)
-        self.topic.setEnabled(self.config.translation.source_lang == "en")
+        )
+        self.only_cards.setToolTip(
+            t(
+                "Українське й російське мовлення лишається своєю мовою. "
+                "Терміни мають картки мовою субтитрів.",
+                "Ukrainian and Russian speech stays in its own language. "
+                "Terms get cards in the caption language.",
+                "Русская и украинская речь остаётся на своём языке. "
+                "У терминов есть карточки на языке субтитров.",
+            )
+        )
+        self.only_cards.setEnabled(source in ("auto", "uk", "ru"))
+        current = self.target.currentData() or self.config.translation.target_lang
+        original = t(" · оригінал", " · original", " · оригинал")
+        targets = {k: name + original * (k == source) for k, name in LANGUAGES.items()}
+        _fill(self.target, targets, current)
+        _fill(self.topic, {k: t(*names) for k, names in TOPICS.items()}, self.config.asr.topic)
+        self.topic.setEnabled(source in ("auto", *SPOKEN))
         self.gloss.setText(t("Переклад термінів", "Term translations", "Перевод терминов"))
         self.gloss.setToolTip(
             t(
@@ -477,11 +525,11 @@ class Panel(QWidget):
         self.preview.refresh()
 
     def _values(self) -> None:
-        self.labels[2].setText(
+        self.labels[4].setText(
             self.tr2("Розмір тексту", "Text size", "Размер текста")
             + f"   {self.font_slider.value()} pt"
         )
-        self.labels[3].setText(
+        self.labels[5].setText(
             self.tr2("Непрозорість фону", "Background opacity", "Непрозрачность фона")
             + f"   {self.opacity.value()}%"
         )
@@ -521,7 +569,10 @@ class Panel(QWidget):
         # Bright only when it starts something, quiet when it would stop the captions.
         self.primary.setProperty("running", phase in ("ready", "degraded", "reconnecting"))
         self.primary.setStyleSheet("")  # Qt does not restyle after a property change
-        self.target.setEnabled(phase != "loading")
+        spoken = self.config.translation.source_lang
+        self.only_cards.setEnabled(phase != "loading" and spoken in ("auto", "uk", "ru"))
+        for box in (self.target, self.spoken, self.model):
+            box.setEnabled(phase != "loading")
         self.move_button.setEnabled(True)
         self.hide_subs.setEnabled(True)
         self.dismiss.setVisible(self.active and self.tray_available())

@@ -48,7 +48,9 @@ def _parser() -> argparse.ArgumentParser:
 
     run = commands.add_parser("run", help="start the overlay (default)")
     run.add_argument("--profile", choices=["auto", "gpu", "cpu"])
-    run.add_argument("--source-lang", metavar="LANG")
+    run.add_argument(
+        "--source-lang", metavar="LANG", help="like en, or auto for English, Russian and Ukrainian"
+    )
     run.add_argument("--target-lang", metavar="LANG")
     run.add_argument("--offline", action="store_true", help="never touch the network")
 

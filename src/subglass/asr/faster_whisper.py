@@ -10,6 +10,7 @@ from typing import Any
 import numpy as np
 import psutil
 
+from subglass.config.schema import SPOKEN
 from subglass.contracts.models import (
     SAMPLE_RATE_HZ,
     HealthCallback,
@@ -24,6 +25,8 @@ from subglass.contracts.models import (
 ModelLoader = Callable[..., Any]
 # Beam search costs a CPU more latency than it buys accuracy on short utterances.
 _FINAL_BEAM = {"cuda": 5, "cpu": 1}
+# Wrong guesses about the language stayed below this, right ones soon rise above it.
+_SURE = 0.8
 
 
 def without_padding(features: Any) -> Any:
@@ -38,15 +41,22 @@ def without_padding(features: Any) -> Any:
 def _load_whisper_model(path: str, **options: Any) -> Any:
     from faster_whisper import WhisperModel
 
-    class ShortWindowModel(WhisperModel):  # type: ignore[misc]
+    class ListeningModel(WhisperModel):  # type: ignore[misc]
+        # A GPU is fast enough with the full window, and nobody has checked it with a short one.
+        on_gpu = options["device"] != "cpu"
         full_window = False
+        detect = False
+        heard: dict[str, float] = {}  # noqa: RUF012  # replaced, never changed
 
         def encode(self, features: Any) -> Any:
-            return super().encode(features if self.full_window else without_padding(features))
+            full = self.on_gpu or self.full_window
+            output = super().encode(features if full else without_padding(features))
+            if self.detect:  # on the output that is needed anyway, so it costs about 20 ms
+                found = self.model.detect_language(output)[0]
+                self.heard = {token[2:-2]: probability for token, probability in found}
+            return output
 
-    # A GPU is fast enough with the full window, and nobody has checked it with a short one.
-    model = ShortWindowModel if options["device"] == "cpu" else WhisperModel
-    return model(path, **options)
+    return ListeningModel(path, **options)
 
 
 def _collapsed(parts: list[Any]) -> bool:
@@ -71,7 +81,8 @@ class FasterWhisperProvider:
         load_model: ModelLoader = _load_whisper_model,
     ) -> None:
         self._cpu_model = cpu_model  # lazy: a GPU user needs these weights only after an OOM
-        self._source_lang = source_lang
+        self._detect = source_lang == "auto"
+        self._source_lang = "en" if self._detect else source_lang
         self._compute_cpu = compute_type_cpu
         self._health = health_callback
         self._load = load_model
@@ -118,6 +129,7 @@ class FasterWhisperProvider:
         self._decode(np.zeros(SAMPLE_RATE_HZ, dtype=np.float32), beam=1, prompt="")
 
     def _decode(self, audio: Pcm, beam: int, prompt: str, *, partial: bool = False) -> list[Any]:
+        self._model.detect = self._detect
         segments, _info = self._model.transcribe(
             audio,
             language=self._source_lang,
@@ -131,6 +143,18 @@ class FasterWhisperProvider:
             vad_filter=False,
         )
         return list(segments)  # the generator does the work, so errors surface here
+
+    def _language_changed(self, draft: bool) -> bool:
+        if not self._detect:
+            return False
+        heard = self._model.heard
+        best = max(SPOKEN, key=lambda language: heard.get(language, 0.0))
+        # The first seconds of a Ukrainian phrase often pass for Russian.
+        too_early = draft and {best, self._source_lang} == {"ru", "uk"}
+        if best == self._source_lang or heard.get(best, 0.0) < _SURE or too_early:
+            return False
+        self._source_lang = best
+        return True
 
     def transcribe(self, segment: SpeechSegment, initial_prompt: str = "") -> TranscriptSegment:
         started = time.perf_counter()
@@ -147,6 +171,8 @@ class FasterWhisperProvider:
             parts = self._decode(
                 segment.audio_f32, beam, initial_prompt, partial=segment.is_partial
             )
+        if self._language_changed(segment.is_partial):
+            parts = self._decode(segment.audio_f32, beam, "", partial=segment.is_partial)
         if not segment.is_partial and _collapsed(parts):
             self._model.full_window = True  # the prompt and the short window can derail Whisper
             try:

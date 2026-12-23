@@ -14,7 +14,7 @@ from typing import Any, Literal
 import httpx
 
 from subglass.config.loader import asset_path, data_dir
-from subglass.config.schema import SubGlassConfig
+from subglass.config.schema import SPOKEN, SubGlassConfig
 
 Profile = Literal["gpu", "cpu"]
 Progress = Callable[[str, int, int], None]
@@ -56,16 +56,38 @@ def mt_model_id(source_lang: str, target_lang: str) -> str | None:
     return small.get((source_lang, target_lang), NLLB)
 
 
+def choose_model(config: SubGlassConfig, name: str, profile: Profile) -> None:
+    """`name` is multilingual. The small ones also have a version that knows only English."""
+    if profile == "gpu":
+        config.asr.gpu_model = name
+        return
+    config.asr.cpu_model_multilingual = name
+    config.asr.cpu_model_en = name if name.startswith("large") else f"{name}.en"
+
+
+def chosen_model(config: SubGlassConfig, profile: Profile) -> str:
+    """The model in use, named as `choose_model` takes it."""
+    gpu, cpu = asr_model_ids(config, profile)
+    return (gpu or cpu).removeprefix(whisper_model_id("")).removesuffix(".en")
+
+
+def translation_model(config: SubGlassConfig, spoken: str, target_lang: str) -> str | None:
+    """The local model that this session needs for speech in `spoken`, if any."""
+    translation = config.translation
+    only_cards = spoken in ("ru", "uk") and not translation.translate_uk_ru
+    if translation.mt_provider == "identity" or only_cards:
+        return None
+    return mt_model_id(spoken, target_lang)
+
+
 def required_models(config: SubGlassConfig, profile: Profile) -> list[str]:
     """Everything a session can need offline, including the CPU model used after a GPU failure."""
-    gpu, cpu = asr_model_ids(config, profile)
-    translation = config.translation
-    local_mt = (
-        None
-        if translation.mt_provider == "identity"
-        else mt_model_id(translation.source_lang, translation.target_lang)
-    )
-    return [model for model in (SILERO, gpu, cpu, local_mt) if model]
+    source, target = config.translation.source_lang, config.translation.target_lang
+    local = [
+        translation_model(config, s, target) for s in (SPOKEN if source == "auto" else [source])
+    ]
+    models = (SILERO, *asr_model_ids(config, profile), *local)
+    return list(dict.fromkeys(model for model in models if model))
 
 
 class ModelsStore:

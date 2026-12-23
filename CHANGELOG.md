@@ -4,6 +4,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Video language**: English, Russian, Ukrainian or Automatic. Automatic notices when the language changes and follows it.
+- Russian and Ukrainian speech is shown as it was said, and its IT terms have the same cards: *кэш* and *кеш* open the card
+  of *cache*. Turn **No translation (UKR, RUS)** off to have this speech translated.
+- **Speech recognition**: a Light, Standard or Powerful model (150 MB, 490 MB or 1.6 GB). The captions go on while the new
+  one downloads, and the old one stays if that fails. Standard is what SubGlass has used so far. Powerful is for computers
+  with an NVIDIA card.
+
 ### Changed
 
 - Point at a blue term in the subtitles to open its card. **Move** mode is no longer needed for that, and the mouse still
@@ -18,6 +27,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   times fewer words change while you read. They appear about a second later than the grey words did.
 - Letters are thinner, their dark edge is softer on a dark panel, and new words blend in.
 - A swear word is replaced with `…` in lines that SubGlass itself doubts. These are grey and start with `≈`.
+
+### Fixed
+
+- Polish subtitles no longer show `⁇` in place of a dash or a quotation mark.
 
 ### Security
 

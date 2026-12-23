@@ -97,12 +97,14 @@ class Pipeline:
             return "paused"
         if self._capture.state == "reconnecting":
             return "reconnecting"
-        provider = self.translator.provider
-        cloud_down = isinstance(provider, CircuitBreakerTranslationProvider) and provider.is_open
+        cloud_down = any(
+            isinstance(provider, CircuitBreakerTranslationProvider) and provider.is_open
+            for provider in self.translator.providers
+        )
         return "degraded" if cloud_down or self._degraded_asr() else "listening"
 
     def _degraded_asr(self) -> bool:
-        return bool(getattr(self._asr, "degraded", False))
+        return bool(getattr(getattr(self, "_asr", None), "degraded", False))
 
     def start(self) -> None:
         self._asr.warmup()
@@ -199,6 +201,9 @@ class Pipeline:
             if transcript is not None:
                 self.transcript_queue.put(transcript)
         self.transcript_queue.put(None)
+        # The parts of a pipeline refer to each other, so without this a stopped one would keep
+        # its model in memory while the next pipeline loads another.
+        del self._asr
 
     def _mt_loop(self) -> None:
         while (transcript := self.transcript_queue.get()) is not None:

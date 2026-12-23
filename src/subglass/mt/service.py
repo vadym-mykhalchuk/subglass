@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Mapping
 
 from subglass.contracts.models import (
     GlossaryMatch,
@@ -34,8 +35,9 @@ class GlossaryTranslationService:
         target_lang: str,
         lock_mode: LockMode = "exact",
         health_callback: HealthCallback = ignore_health,
+        others: Mapping[str, TranslationProvider] | None = None,
     ) -> None:
-        self.switch(provider, target_lang)
+        self.switch(provider, target_lang, others)
         self.lock_mode = lock_mode
         self._repository = repository
         self._health = health_callback
@@ -43,13 +45,23 @@ class GlossaryTranslationService:
         self._matcher = GlossaryMatcher({})
         self._heard: dict[str, int] = {}
 
-    def switch(self, provider: TranslationProvider, language: str) -> None:
-        # Publish both values in one assignment, even if a request is in flight.
-        self._route = (provider, language)
+    def switch(
+        self,
+        provider: TranslationProvider,
+        language: str,
+        others: Mapping[str, TranslationProvider] | None = None,
+    ) -> None:
+        """`others` holds the providers for spoken languages that `provider` does not serve."""
+        # Publish all values in one assignment, even if a request is in flight.
+        self._route = (provider, language, others or {})
 
     @property
     def provider(self) -> TranslationProvider:
         return self._route[0]
+
+    @property
+    def providers(self) -> list[TranslationProvider]:
+        return [self._route[0], *self._route[2].values()]
 
     @property
     def target_lang(self) -> str:
@@ -60,19 +72,23 @@ class GlossaryTranslationService:
         entries = self._repository.entries()
         if entries is not self._entries:
             self._entries, self._matcher = entries, GlossaryMatcher(entries)
-        provider, target_lang = self._route  # the UI may swap them any time
+        provider, target_lang, others = self._route  # the UI may swap them any time
+        spoken = transcript.source_lang
+        provider = others.get(spoken, provider)
         if not transcript.is_final and isinstance(provider, CircuitBreakerTranslationProvider):
             provider = provider.fallback  # a cloud service would bill every unfinished version
         style = provider.sentinel_style
-        protected, matches = self._matcher.protect(transcript.text, self.lock_mode, style)
+        protected, matches = self._matcher.protect(
+            transcript.text, self.lock_mode, style, spoken=spoken
+        )
         if self._is_it_talk(transcript, matches):
             protected, matches = self._matcher.protect(
-                transcript.text, self.lock_mode, style, it_talk=True
+                transcript.text, self.lock_mode, style, it_talk=True, spoken=spoken
             )
         if isinstance(provider, IdentityTranslationProvider):
             text, mt_latency_ms = transcript.text, 0.0
         else:
-            raw = provider.translate(protected, transcript.source_lang, target_lang)
+            raw = provider.translate(protected, spoken, target_lang)
             text = restore(raw, matches, entries, style, target_lang, self._health)
             mt_latency_ms = (time.perf_counter() - started) * 1000
         return TranslationSegment(
@@ -81,7 +97,7 @@ class GlossaryTranslationService:
             revision=transcript.revision,
             segment_end_ms=transcript.segment_end_ms,
             is_final=transcript.is_final,
-            source_lang=transcript.source_lang,
+            source_lang=spoken,
             target_lang=target_lang,
             source_text=transcript.text,
             translated_text=text,

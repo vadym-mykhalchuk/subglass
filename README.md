@@ -13,9 +13,10 @@
 
 1. Запустіть `SubGlass-Setup.exe`. Відкриється вікно налаштувань.
 2. Натисніть **Увімкнути субтитри** та ввімкніть відео англійською. Для перекладу українською потрібні близько 797 МБ моделей один раз.
+3. Відео російською чи українською? Виберіть **Мова відео → Автоматично**: побачите весь текст із картками термінів.
 
 Open the installer, choose **English** in the top right, then **Start captions**.
-Play an English video through your usual speakers or headphones.
+Play an English video through your usual speakers or headphones. For Russian or Ukrainian videos set **Video language**.
 [Release notes, checksums and portable builds](https://github.com/vadym-mykhalchuk/subglass/releases/latest)
 
 ### Чи це безпечно? · Is it safe?
@@ -72,6 +73,8 @@ and without the SubGlass glossary, into Ukrainian:
 - **Runs on your computer.** Recognition and translation run locally by default, and
   transcripts are not saved unless you ask for it.
 - **Stays out of the way.** The mouse clicks through the subtitles.
+- **Understands English, Russian and Ukrainian speech.** It can tell them apart by itself. Russian and Ukrainian
+  speech stays in its own language with a card for every IT term, or gets translated: you choose.
 - **Explains 2,215 IT terms**, from CPU caches and compilers to AI, graphics and cryptography, and leaves the same words alone in everyday speech:
   a *cookie* in a browser is a term, one in a jar is not. [Add your own](docs/glossary_authoring.md).
 
@@ -89,6 +92,17 @@ The definitions are in the language of the subtitles.
 ## Using SubGlass
 
 <img src="docs/media/setup.png" alt="Ukrainian control panel with a live subtitle preview and a fallback shortcut" width="540">
+
+**Video language** is English at first. **Automatic** switches between English, Russian and Ukrainian by itself, up to one phrase late.
+With **No translation (UKR, RUS)** on, Russian and Ukrainian speech is shown as it was said, and *кэш* opens the card of *cache*. Turn it off to have it translated: the model for that is another 630 MB.
+
+**Speech recognition** sets how strong a model to download. The old one keeps working until the new one is ready.
+
+| Choice | Whisper model | Download | A Russian or Ukrainian phrase on an i5-12450HX |
+| :--- | :--- | ---: | :--- |
+| Light | `base` | 150 MB | 0.4 s, and clearly more mistakes, above all in Ukrainian |
+| Standard | `small` | 490 MB | 1 s |
+| Powerful | `large-v3-turbo` | 1.6 GB | 3.3 s and the fewest mistakes. Too slow for live captions without an NVIDIA card |
 
 Choose Ukrainian, Polish, Russian or English captions. A topic helps the recogniser with specialist vocabulary. Preview font size and background opacity before starting. The first run downloads missing models. A retry reuses completed files.
 
@@ -187,6 +201,9 @@ how much padding to cut off.
   phrase again, so that one appears 3 to 5 seconds late.
 - A very strong accent together with loud voices around defeats `small.en`: in a synthetic check only
   3 of 16 terms survived.
+- Russian and Ukrainian terms are found by the names in the glossary. In 270 machine-translated sentences from talks that
+  was 119 of 164 terms in Russian and 81 in Ukrainian. The rest had another name there.
+- One phrase is recognised in one language, so an English quote inside a Russian sentence can come out wrong.
 - Names and terms outside the glossary can come out wrong, particularly on unfinished phrases.
 - The GPU profile, DeepL, and OpenAI are tested with fakes only. There was no NVIDIA card or paid key
   to run them on.
@@ -211,7 +228,7 @@ Models are downloaded separately and keep their own licences:
 
 | Model | Used for | Licence |
 | :--- | :--- | :--- |
-| Whisper `small.en`, `small`, `large-v3-turbo` | Speech recognition | MIT |
+| Whisper `base.en`, `base`, `small.en`, `small`, `large-v3-turbo` | Speech recognition | MIT |
 | Silero VAD v5 | Speech detection | MIT |
 | opus-mt-en-uk | English to Ukrainian | CC-BY-4.0 |
 | [quickmt-en-ru](https://huggingface.co/quickmt/quickmt-en-ru) | English to Russian | CC-BY-4.0 |

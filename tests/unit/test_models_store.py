@@ -12,9 +12,14 @@ from subglass.config.models_store import (
     SILERO,
     ModelMissingError,
     ModelsStore,
+    Profile,
+    asr_model_ids,
+    choose_model,
+    chosen_model,
     required_models,
 )
 from subglass.config.schema import SubGlassConfig
+from subglass.ui.panel import MODELS
 
 CONTENT = b"weights" * 1000
 MANIFEST = {
@@ -106,3 +111,27 @@ def test_required_models_exist_in_the_shipped_manifest() -> None:
     for model in known.values():
         for spec in model["files"].values():
             assert len(spec["sha256"]) == 64 and spec["url"].startswith("https://")
+
+
+def test_models_for_russian_and_ukrainian_speech() -> None:
+    config = SubGlassConfig()
+    config.translation.source_lang = "ru"
+    assert required_models(config, "cpu") == [SILERO, "faster-whisper-small"]  # only the cards
+    config.translation.translate_uk_ru = True
+    assert required_models(config, "cpu") == [SILERO, "faster-whisper-small", NLLB]
+    config.translation.source_lang = "auto"  # Ukrainian subtitles
+    assert required_models(config, "cpu") == [SILERO, "faster-whisper-small", OPUS_EN_UK, NLLB]
+
+
+@pytest.mark.parametrize("profile", ["cpu", "gpu"])
+@pytest.mark.parametrize("spoken", ["en", "auto"])
+def test_models_on_offer(profile: Profile, spoken: str) -> None:
+    config = SubGlassConfig()
+    config.translation.source_lang = spoken
+    known = ModelsStore()._models
+    for name, (_, megabytes) in MODELS.items():
+        choose_model(config, name, profile)
+        assert chosen_model(config, profile) == name
+        gpu, cpu = asr_model_ids(config, profile)
+        size = sum(spec["size"] for spec in known[gpu or cpu]["files"].values())
+        assert abs(size / 1e6 - megabytes) < 10

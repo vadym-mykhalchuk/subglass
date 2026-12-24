@@ -55,6 +55,8 @@ if VARIANT == "cpu":
 analysis.binaries = [e for e in analysis.binaries if not e[0].replace("\\", "/").startswith("nvidia/")]
 
 # Python's own signed programs start SubGlass: antiviruses distrust unsigned launchers built for it.
+# shortcut: Task Manager therefore calls it "Python"; ship our own signed SubGlass.exe once the
+# project has a signature, for example the free one from SignPath Foundation (signpath.org).
 bundle = Path(DISTPATH, "subglass")
 internal = bundle / "_internal"
 shutil.rmtree(bundle, ignore_errors=True)

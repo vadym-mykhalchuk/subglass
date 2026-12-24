@@ -16,6 +16,7 @@ from subglass.contracts.models import (
     PipelineHealthEvent,
     SpeechSegment,
     StatusBadge,
+    TranscriptSegment,
     TranslationSegment,
     ignore_health,
     now_ms,
@@ -185,16 +186,7 @@ class Pipeline:
             if self._expired():
                 continue
             try:
-                if self._next_hint is not None:
-                    self._stabilizer.set_hint(self._next_hint)
-                    self._next_hint = None
-                raw = self._asr.transcribe(segment, self._stabilizer.initial_prompt)
-                if segment.is_partial:
-                    self._busy_ms = max(raw.asr_latency_ms, self._busy_ms * 0.7)
-                else:
-                    self._busy_ms *= 0.5
-                self.metrics.record("asr", raw.asr_latency_ms)
-                transcript = self._stabilizer.process(segment, raw)
+                transcript = self._recognise(segment)
             except Exception:
                 LOGGER.exception("speech recognition failed", extra={"component": "asr"})
                 continue
@@ -205,6 +197,21 @@ class Pipeline:
         # its model in memory while the next pipeline loads another.
         del self._asr
 
+    def _recognise(self, segment: SpeechSegment) -> TranscriptSegment | None:
+        """The cleaned text of a phrase, or None when it holds nothing worth showing."""
+        if self._next_hint is not None:  # the user has picked another topic
+            self._stabilizer.set_hint(self._next_hint)
+            self._next_hint = None
+        raw = self._asr.transcribe(segment, self._stabilizer.initial_prompt)
+        # How busy the recogniser is decides how often the VAD thread sends drafts. The value
+        # rises at once and falls slowly, so one quick phrase does not start a flood.
+        if segment.is_partial:
+            self._busy_ms = max(raw.asr_latency_ms, self._busy_ms * 0.7)
+        else:
+            self._busy_ms *= 0.5
+        self.metrics.record("asr", raw.asr_latency_ms)
+        return self._stabilizer.process(segment, raw)
+
     def _mt_loop(self) -> None:
         while (transcript := self.transcript_queue.get()) is not None:
             if self._expired():
@@ -213,38 +220,47 @@ class Pipeline:
                 translated = self.translator.translate(transcript)
             except Exception:
                 LOGGER.exception("translation failed", extra={"component": "translator"})
-                # The original sentence is still more useful than an empty overlay.
-                translated = TranslationSegment(
-                    segment_id=transcript.segment_id,
-                    utterance_id=transcript.utterance_id,
-                    revision=transcript.revision,
-                    segment_end_ms=transcript.segment_end_ms,
-                    is_final=transcript.is_final,
-                    source_lang=transcript.source_lang,
-                    target_lang=transcript.source_lang,
-                    source_text=transcript.text,
-                    translated_text=transcript.text,
-                    locked_terms=[],
-                    mt_latency_ms=0.0,
-                    end_to_end_latency_ms=float(now_ms() - transcript.segment_end_ms),
-                    provider_id="none:translation_failed",
-                )
+                translated = _untranslated(transcript)
             self.metrics.record("glossary_mt", translated.mt_latency_ms)
             if translated.is_final:
                 self.metrics.record("end_to_end", translated.end_to_end_latency_ms)
-                LOGGER.info(
-                    "subtitle",
-                    extra={
-                        "component": "translator",
-                        "utterance_id": translated.utterance_id,
-                        "source_text": translated.source_text,
-                        "translated_text": translated.translated_text,
-                        "metrics": {
-                            "asr_ms": round(transcript.asr_latency_ms, 1),
-                            "mt_ms": round(translated.mt_latency_ms, 1),
-                            "end_to_end_ms": translated.end_to_end_latency_ms,
-                            "provider": translated.provider_id,
-                        },
-                    },
-                )
+                _log_subtitle(transcript, translated)
             self.render_queue.put(translated)
+
+
+def _untranslated(transcript: TranscriptSegment) -> TranslationSegment:
+    """The original sentence is still more useful than an empty overlay."""
+    return TranslationSegment(
+        segment_id=transcript.segment_id,
+        utterance_id=transcript.utterance_id,
+        revision=transcript.revision,
+        segment_end_ms=transcript.segment_end_ms,
+        is_final=transcript.is_final,
+        source_lang=transcript.source_lang,
+        target_lang=transcript.source_lang,
+        source_text=transcript.text,
+        translated_text=transcript.text,
+        locked_terms=[],
+        mt_latency_ms=0.0,
+        end_to_end_latency_ms=float(now_ms() - transcript.segment_end_ms),
+        provider_id="none:translation_failed",
+    )
+
+
+def _log_subtitle(transcript: TranscriptSegment, translated: TranslationSegment) -> None:
+    """The log keeps the two texts only when the user has allowed it in `config.toml`."""
+    LOGGER.info(
+        "subtitle",
+        extra={
+            "component": "translator",
+            "utterance_id": translated.utterance_id,
+            "source_text": translated.source_text,
+            "translated_text": translated.translated_text,
+            "metrics": {
+                "asr_ms": round(transcript.asr_latency_ms, 1),
+                "mt_ms": round(translated.mt_latency_ms, 1),
+                "end_to_end_ms": translated.end_to_end_latency_ms,
+                "provider": translated.provider_id,
+            },
+        },
+    )

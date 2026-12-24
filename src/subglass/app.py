@@ -423,9 +423,7 @@ class SubGlassApp:
         mode: LockMode = "bilingual_gloss" if enabled else "exact"
         self._config.glossary.lock_mode = mode
         self.panel.gloss.setChecked(enabled)
-        self.tray.bilingual.blockSignals(True)
         self.tray.bilingual.setChecked(enabled)
-        self.tray.bilingual.blockSignals(False)
         if pipeline := self._pipeline:
             pipeline.translator.lock_mode = mode
         with saved_settings() as saved:

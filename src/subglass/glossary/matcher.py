@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import html
 import re
+from collections.abc import Callable, Iterator
+from functools import partial
 
 from subglass.contracts.models import GlossaryMatch, LockMode, SentinelStyle
 from subglass.glossary.loader import GlossaryEntry
@@ -99,32 +101,16 @@ class GlossaryMatcher:
         it_talk: bool = False,
         spoken: str = "en",
     ) -> tuple[str, list[GlossaryMatch]]:
-        native = spoken in ("ru", "uk")
-        pattern, translated = self._translated(spoken) if native else (self._pattern, [])
-        searched = text.translate(_ONE_SPELLING) if native else text
+        """`text` with a token instead of every term, and the terms in the order of the tokens."""
+        as_xml = style == "xml_keep"
+        plain: Callable[[str], str] = partial(html.escape, quote=False) if as_xml else str
         matches: list[GlossaryMatch] = []
         pieces: list[str] = []
-        as_xml = style == "xml_keep"
-        done = position = 0
-        while found := pattern.search(searched, position):
-            start, end = found.span()
-            heard = text[start:end]
-            group = found.lastindex
-            entry = translated[group - 1] if group else self._by_surface[found[0].lower()]
-            if native:  # the context rules of the glossary are written for English
-                everyday = entry.required_context or _EVERYDAY.fullmatch(entry.term_id)
-                # "ram" is an everyday word in English, "оперативная память" is not.
-                allowed = it_talk or not everyday or entry.term_id == "term_ram"
-            else:
-                allowed = _context_allows(entry, text, start, end, it_talk)
-            if not allowed:
-                position = start + 1  # a shorter term may still start inside the rejected one
-                continue
-            index = len(matches)
-            surface = html.escape(heard, quote=False)
-            token = f'<keep id="{index}">{surface}</keep>' if as_xml else nmt_token(index)
-            between = text[done:start]
-            pieces += [html.escape(between, quote=False) if as_xml else between, token]
+        done = 0
+        for start, end, entry in self._find(text, it_talk, spoken):
+            index, heard = len(matches), text[start:end]
+            token = f'<keep id="{index}">{plain(heard)}</keep>' if as_xml else nmt_token(index)
+            pieces += [plain(text[done:start]), token]
             matches.append(
                 GlossaryMatch(
                     term_id=entry.term_id,
@@ -142,10 +128,41 @@ class GlossaryMatcher:
                     definition_en=entry.definition_en,
                 )
             )
-            done = position = end
-        rest = text[done:]
-        pieces.append(html.escape(rest, quote=False) if as_xml else rest)
+            done = end
+        pieces.append(plain(text[done:]))
         return "".join(pieces), matches
+
+    def _find(
+        self, text: str, it_talk: bool, spoken: str
+    ) -> Iterator[tuple[int, int, GlossaryEntry]]:
+        """`(start, end, entry)` from left to right, only where the context means the IT term."""
+        native = spoken in ("ru", "uk")
+        pattern, translated = self._translated(spoken) if native else (self._pattern, [])
+        searched = text.translate(_ONE_SPELLING) if native else text
+        position = 0
+        while found := pattern.search(searched, position):
+            start, end = found.span()
+            group = found.lastindex
+            entry = translated[group - 1] if group else self._by_surface[found[0].lower()]
+            if native:
+                allowed = it_talk or not _is_everyday(entry)
+            else:
+                allowed = _context_allows(entry, text, start, end, it_talk)
+            if allowed:
+                yield start, end, entry
+            # A shorter term may still start inside a rejected one.
+            position = end if allowed else start + 1
+
+
+def _is_everyday(entry: GlossaryEntry) -> bool:
+    """People say this Russian or Ukrainian translation outside IT too.
+
+    The context rules of the glossary are written for English, so here a rule only means that the
+    English word is an everyday one. "Ram" is, but "оперативная память" is not.
+    """
+    if entry.term_id == "term_ram":
+        return False
+    return bool(entry.required_context or _EVERYDAY.fullmatch(entry.term_id))
 
 
 def _context_allows(entry: GlossaryEntry, text: str, start: int, end: int, it_talk: bool) -> bool:

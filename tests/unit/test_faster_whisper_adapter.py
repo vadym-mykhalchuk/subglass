@@ -119,9 +119,7 @@ def test_collapsed_sentence_is_retried_without_the_prompt(retry_logprob: float, 
     prompts: list[str] = []
     full: list[bool] = []
 
-    def decode(
-        _audio: object, _beam: int, prompt: str, *, partial: bool = False
-    ) -> list[SimpleNamespace]:
+    def decode(_audio: object, prompt: str, *, partial: bool = False) -> list[SimpleNamespace]:
         prompts.append(prompt)
         full.append(getattr(loader, "full_window", False))
         return [part("The", -2.2)] if prompt else [part("whole sentence", retry_logprob)]

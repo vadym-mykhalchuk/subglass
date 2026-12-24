@@ -10,6 +10,7 @@ from subglass.contracts.models import (
     GlossaryMatch,
     HealthCallback,
     LockMode,
+    SentinelStyle,
     TranscriptSegment,
     TranslationSegment,
     ignore_health,
@@ -95,6 +96,7 @@ class GlossaryTranslationService:
         return entries
 
     def translate(self, transcript: TranscriptSegment) -> TranslationSegment:
+        """Lock the terms, translate the rest and put the terms back."""
         started = time.perf_counter()
         entries = self._load_glossary()
         provider, target_lang, others = self._route  # the UI may swap them any time
@@ -103,15 +105,7 @@ class GlossaryTranslationService:
         if not transcript.is_final and isinstance(provider, CircuitBreakerTranslationProvider):
             provider = provider.fallback  # a cloud service would bill every unfinished version
         style = provider.sentinel_style
-        heard = transcript.text
-        protected, matches = self._matcher.protect(heard, self.lock_mode, style, spoken=spoken)
-        recent = self._recent_terms(transcript, matches)
-        it_talk = len(recent) >= _TOPIC_TERMS
-        if it_talk or any("cache" in term_id for term_id in recent):
-            heard = _cash_to_cache(heard)
-            protected, matches = self._matcher.protect(
-                heard, self.lock_mode, style, it_talk=it_talk, spoken=spoken
-            )
+        heard, protected, matches = self._lock_terms(transcript, style)
         if isinstance(provider, IdentityTranslationProvider):
             text, mt_latency_ms = heard, 0.0
         else:
@@ -134,6 +128,22 @@ class GlossaryTranslationService:
             provider_id=provider.provider_id,
             uncertain=transcript.is_final and transcript.avg_logprob < _UNCERTAIN_LOGPROB,
         )
+
+    def _lock_terms(
+        self, transcript: TranscriptSegment, style: SentinelStyle
+    ) -> tuple[str, str, list[GlossaryMatch]]:
+        """The text with "cash" corrected, the same text with tokens, and the terms behind them."""
+        heard, spoken = transcript.text, transcript.source_lang
+        protected, matches = self._matcher.protect(heard, self.lock_mode, style, spoken=spoken)
+        recent = self._recent_terms(transcript, matches)
+        it_talk = len(recent) >= _TOPIC_TERMS
+        if it_talk or any("cache" in term_id for term_id in recent):
+            # Now everyday words such as "pod" or "commit" are terms too, so search again.
+            heard = _cash_to_cache(heard)
+            protected, matches = self._matcher.protect(
+                heard, self.lock_mode, style, it_talk=it_talk, spoken=spoken
+            )
+        return heard, protected, matches
 
     def _recent_terms(
         self, transcript: TranscriptSegment, matches: list[GlossaryMatch]

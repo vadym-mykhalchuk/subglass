@@ -125,21 +125,29 @@ class FasterWhisperProvider:
             )
         )
 
-    def warmup(self) -> None:
+    def _or_on_cpu[T](self, work: Callable[[], T]) -> T:
+        """Do `work`, and once more on the CPU if the graphics card fails."""
         try:
-            self._decode(np.zeros(SAMPLE_RATE_HZ, dtype=np.float32), beam=1, prompt="")
-        except RuntimeError as error:  # missing CUDA libraries show up only here, not on loading
+            return work()
+        except RuntimeError as error:
             if self._device == "cpu":
                 raise
             self._degrade(error)
-            self.warmup()
+            return work()
 
-    def _decode(self, audio: Pcm, beam: int, prompt: str, *, partial: bool = False) -> list[Any]:
+    def warmup(self) -> None:
+        """Decode a second of silence. Missing CUDA libraries show up only here, not on loading."""
+        silence = np.zeros(SAMPLE_RATE_HZ, dtype=np.float32)
+        self._or_on_cpu(lambda: self._decode(silence, "", beam=1))
+
+    def _decode(
+        self, audio: Pcm, prompt: str, *, partial: bool = False, beam: int | None = None
+    ) -> list[Any]:
         self._model.detect = self._detect
         segments, _info = self._model.transcribe(
             audio,
             language=self._source_lang,
-            beam_size=beam,
+            beam_size=beam or (1 if partial else _FINAL_BEAM[self._device]),
             temperature=0.0,
             initial_prompt=prompt or None,
             condition_on_previous_text=False,
@@ -162,51 +170,48 @@ class FasterWhisperProvider:
         self._source_lang = best
         return True
 
+    def _second_try(self, audio: Pcm, parts: list[Any]) -> list[Any]:
+        """The prompt and the short window can derail Whisper, so listen again without them."""
+        self._model.full_window = True
+        try:
+            retry = self._decode(audio, "")
+        finally:
+            self._model.full_window = False
+        return parts if _collapsed(retry) else retry
+
     def transcribe(self, segment: SpeechSegment, initial_prompt: str = "") -> TranscriptSegment:
         started = time.perf_counter()
-        beam = 1 if segment.is_partial else _FINAL_BEAM[self._device]
-        try:
-            parts = self._decode(
-                segment.audio_f32, beam, initial_prompt, partial=segment.is_partial
-            )
-        except RuntimeError as error:
-            if self._device == "cpu":
-                raise
-            self._degrade(error)
-            beam = 1 if segment.is_partial else _FINAL_BEAM[self._device]
-            parts = self._decode(
-                segment.audio_f32, beam, initial_prompt, partial=segment.is_partial
-            )
-        if self._language_changed(segment.is_partial):
-            parts = self._decode(segment.audio_f32, beam, "", partial=segment.is_partial)
-        if not segment.is_partial and _collapsed(parts):
-            self._model.full_window = True  # the prompt and the short window can derail Whisper
-            try:
-                retry = self._decode(segment.audio_f32, beam, "")
-            finally:
-                self._model.full_window = False
-            parts = parts if _collapsed(retry) else retry
-        words = [
-            WordTiming(
-                word.word,
-                segment.start_ms + round(word.start * 1000),
-                segment.start_ms + round(word.end * 1000),
-                word.probability,
-            )
-            for part in parts
-            for word in part.words or []
-        ]
+        audio, partial = segment.audio_f32, segment.is_partial
+        parts = self._or_on_cpu(lambda: self._decode(audio, initial_prompt, partial=partial))
+        if self._language_changed(partial):  # the prompt was in the old language
+            parts = self._decode(audio, "", partial=partial)
+        if not partial and _collapsed(parts):
+            parts = self._second_try(audio, parts)
         return TranscriptSegment(
             segment_id=segment.segment_id,
             utterance_id=segment.utterance_id,
             revision=segment.revision,
             segment_end_ms=segment.end_ms,
-            is_final=not segment.is_partial,
+            is_final=not partial,
             source_lang=self._source_lang,
             text="".join(part.text for part in parts).strip(),
-            words=words,
+            words=_word_timings(parts, segment.start_ms),
             asr_latency_ms=(time.perf_counter() - started) * 1000,
             avg_logprob=float(np.mean([p.avg_logprob for p in parts])) if parts else 0.0,
             no_speech_prob=float(np.mean([p.no_speech_prob for p in parts])) if parts else 1.0,
             compression_ratio=max((float(p.compression_ratio) for p in parts), default=0.0),
         )
+
+
+def _word_timings(parts: list[Any], start_ms: int) -> list[WordTiming]:
+    """Whisper counts seconds from the start of the phrase, SubGlass milliseconds of the clock."""
+    return [
+        WordTiming(
+            word.word,
+            start_ms + round(word.start * 1000),
+            start_ms + round(word.end * 1000),
+            word.probability,
+        )
+        for part in parts
+        for word in part.words or []
+    ]

@@ -465,6 +465,7 @@ def test_tray_controls_work_without_hotkeys(qtbot) -> None:
         on_language=log.append,
         on_open_folder=note("folder"),
         on_quit=note("quit"),
+        on_open=note("open"),
     )
     try:
         for action in tray.menu.actions():
@@ -473,6 +474,7 @@ def test_tray_controls_work_without_hotkeys(qtbot) -> None:
             else:
                 action.trigger()
         assert log == [
+            "open",
             "interactive",
             "pause",
             "hide",
@@ -482,7 +484,8 @@ def test_tray_controls_work_without_hotkeys(qtbot) -> None:
             "folder",
             "quit",
         ]
-        tray.interactive.setChecked(False)  # reflecting state must not call back
-        assert len(log) == 8
+        for toggle in (tray.interactive, tray.bilingual, tray.hide_from_share):
+            toggle.setChecked(False)  # reflecting state must not call back
+        assert len(log) == 9
     finally:
         tray.icon.hide()

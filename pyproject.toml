@@ -61,8 +61,11 @@ line-length = 100
 target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "C90"]
 ignore = ["RUF001", "RUF002", "RUF003"] # Cyrillic text is intentional here
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10 # more branches than that belong in two functions
 
 [tool.mypy]
 python_version = "3.14"

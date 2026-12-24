@@ -87,11 +87,16 @@ def translation_model(config: SubGlassConfig, spoken: str, target_lang: str) -> 
     return mt_model_id(spoken, target_lang)
 
 
+def heard_languages(config: SubGlassConfig) -> tuple[str, ...]:
+    source = config.translation.source_lang
+    return SPOKEN if source == "auto" else (source,)
+
+
 def translation_models(config: SubGlassConfig) -> list[str]:
     """The local translation models for every language that this session may hear."""
-    source, target = config.translation.source_lang, config.translation.target_lang
-    heard = SPOKEN if source == "auto" else (source,)
-    return [m for spoken in heard if (m := translation_model(config, spoken, target))]
+    target = config.translation.target_lang
+    models = (translation_model(config, spoken, target) for spoken in heard_languages(config))
+    return [model for model in models if model]
 
 
 def required_models(config: SubGlassConfig, profile: Profile) -> list[str]:

@@ -9,11 +9,12 @@ def check(models: bool) -> int:
     import pyaudiowpatch
     from PyQt6.QtWidgets import QApplication
 
-    from subglass.app import PipelineFactory, glossary_paths
     from subglass.config.schema import SubGlassConfig
     from subglass.glossary.loader import LocalJsonGlossaryRepository
+    from subglass.pipeline.factory import PipelineFactory, glossary_paths
     from subglass.ui.overlay_window import OverlayWindow
     from subglass.ui.panel import Panel, brand_icon
+    from subglass.ui.panel_text import PanelText
 
     app = QApplication(["SubGlass"])
     config = SubGlassConfig()
@@ -21,7 +22,7 @@ def check(models: bool) -> int:
     config.asr.profile = "cpu"
     entries = LocalJsonGlossaryRepository(glossary_paths(config)).entries()
     panel = Panel(config, brand_icon())
-    panel.display("setup", "SubGlass", "English → Українська", "Start")
+    panel.display(PanelText("setup", "SubGlass", "English → Українська", "Start"))
     overlay = OverlayWindow(config.ui, config.overlay)
     app.processEvents()
     if panel.grab().isNull() or overlay.grab().isNull() or not entries:

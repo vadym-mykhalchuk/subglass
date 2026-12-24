@@ -25,6 +25,7 @@ from subglass.glossary.loader import LocalJsonGlossaryRepository
 from subglass.ui import overlay_window, win32_interop
 from subglass.ui.overlay_window import Card, OverlayWindow
 from subglass.ui.panel import SAMPLE_TERM, SAMPLES, Panel
+from subglass.ui.panel_text import PanelText
 from subglass.ui.tray import SystemTrayController
 from subglass.ui.win32_interop import GlobalHotkeyManager, parse_hotkey
 
@@ -245,9 +246,9 @@ def test_main_button_keeps_the_focus_while_models_load(qtbot) -> None:
     qtbot.addWidget(panel)
     panel.show()
     panel.primary.setFocus()
-    panel.display("loading", "", "", "")
+    panel.display(PanelText("loading", "", "", ""))
     assert panel.focusWidget() is panel  # not the button that opens the logs folder
-    panel.display("ready", "", "", "")
+    panel.display(PanelText("ready", "", "", ""))
     assert panel.focusWidget() is panel.primary
 
 

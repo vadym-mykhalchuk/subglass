@@ -14,12 +14,7 @@ if sys.platform != "win32":
 
 import subglass.app as app_module
 from benchmarks.fakes import EnergyVad, ManualCapture, PhraseBook, ScriptedAsr, noise, tone
-from subglass.app import (
-    PipelineFactory,
-    SubGlassApp,
-    glossary_paths,
-    resolve_profile,
-)
+from subglass.app import SubGlassApp
 from subglass.audio.resampler import StreamingResampler
 from subglass.config.loader import data_dir, load_config
 from subglass.config.models_store import PARAKEET, ModelMissingError, choose_model
@@ -30,6 +25,8 @@ from subglass.mt.base import IdentityTranslationProvider
 from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
 from subglass.mt.service import GlossaryTranslationService
 from subglass.observability.logging import setup_logging
+from subglass.pipeline import factory as factory_module
+from subglass.pipeline.factory import PipelineFactory, glossary_paths, resolve_profile
 from subglass.pipeline.orchestrator import Pipeline
 from subglass.vad.chunker import VadChunker
 
@@ -262,7 +259,7 @@ def test_failed_start_is_explained(
 
 
 def test_factory_chooses_providers(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setattr(app_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
+    monkeypatch.setattr(factory_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
     monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
     monkeypatch.setattr("subglass.mt.cloud_api.get_secret", lambda name: "key")
     config = SubGlassConfig()
@@ -281,10 +278,12 @@ def test_fast_model_gets_more_drafts(monkeypatch, tmp_path, spoken, asked, used)
     monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
     monkeypatch.setattr("subglass.vad.silero.OnnxSileroVad", lambda path: EnergyVad())
     for name in ("ParakeetProvider", "FasterWhisperProvider"):
-        monkeypatch.setattr(app_module, name, lambda *_, kind=name, **options: kind)
+        monkeypatch.setattr(factory_module, name, lambda *_, kind=name, **options: kind)
     built = {}
     monkeypatch.setattr(
-        app_module, "Pipeline", lambda *parts: built.update(vad=parts[1], asr=parts[2], mt=parts[3])
+        factory_module,
+        "Pipeline",
+        lambda *parts: built.update(vad=parts[1], asr=parts[2], mt=parts[3]),
     )
     config = SubGlassConfig()
     config.asr.profile = "cpu"
@@ -317,8 +316,8 @@ def test_both_big_models_load_at_once(monkeypatch, tmp_path) -> None:
 
     monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
     monkeypatch.setattr("subglass.vad.silero.OnnxSileroVad", lambda path: EnergyVad())
-    monkeypatch.setattr(app_module, "FasterWhisperProvider", recogniser)
-    monkeypatch.setattr(app_module, "CTranslate2Translator", translator)
+    monkeypatch.setattr(factory_module, "FasterWhisperProvider", recogniser)
+    monkeypatch.setattr(factory_module, "CTranslate2Translator", translator)
     config = SubGlassConfig()
     config.asr.profile = "cpu"
     with pytest.raises(MemoryError):
@@ -327,7 +326,7 @@ def test_both_big_models_load_at_once(monkeypatch, tmp_path) -> None:
 
 
 def test_factory_translates_russian_only_when_asked(monkeypatch, tmp_path) -> None:
-    monkeypatch.setattr(app_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
+    monkeypatch.setattr(factory_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
     monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
     config = SubGlassConfig()
     config.asr.profile = "cpu"
@@ -432,7 +431,7 @@ def test_retry_after_failed_start(make_app, qtbot, monkeypatch):
 
 
 def test_offline_never_uses_cloud(monkeypatch, tmp_path):
-    monkeypatch.setattr(app_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
+    monkeypatch.setattr(factory_module, "CTranslate2Translator", lambda path, threads: PhraseBook())
     monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
     config = SubGlassConfig()
     config.asr.profile = "cpu"

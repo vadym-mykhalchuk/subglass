@@ -1,62 +1,53 @@
-"""Composition root: builds the pipeline in the background and drives the UI."""
+"""The running program: the windows, what every button does and what happens in the background.
+
+How sound becomes a subtitle, in short (`pipeline/orchestrator.py` has the details):
+
+    Windows sound -> phrases -> recognised text -> glossary and translation -> `render_queue`
+
+All of that runs in the threads of `Pipeline`. This module stays on the UI thread. Thirty times a
+second `SubGlassApp._tick` takes the finished text out of the queue and draws it. Models load in
+threads of their own, so the windows never freeze.
+"""
 
 from __future__ import annotations
 
 import os
 import queue
-import re
 import signal
 import sys
 import threading
 from collections.abc import Callable
-from concurrent.futures import Future, wait
-from pathlib import Path
 from types import TracebackType
 
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QCursor
+from PyQt6.QtGui import QCursor, QIcon
 from PyQt6.QtWidgets import QApplication, QSystemTrayIcon
 
-from subglass.asr.base import ASRProvider
-from subglass.asr.faster_whisper import FasterWhisperProvider
-from subglass.asr.parakeet import ParakeetProvider
-from subglass.asr.stabilizer import AsrStabilizer
-from subglass.asr.topics import DOMAIN_HINT as DOMAIN_HINT
 from subglass.asr.topics import topic_hint
-from subglass.audio.capture import CaptureThread
-from subglass.config.loader import asset_path, data_dir, load_config, save_config
+from subglass.config.loader import asset_path, data_dir, load_config, saved_settings
 from subglass.config.models_store import (
-    PARAKEET,
-    SILERO,
     ModelMissingError,
     ModelsStore,
-    Profile,
-    asr_model_ids,
     choose_model,
     required_models,
-    translation_model,
-    translation_models,
 )
-from subglass.config.schema import SPOKEN, SubGlassConfig, VadConfig
+from subglass.config.schema import SubGlassConfig
 from subglass.contracts.models import (
-    HealthCallback,
     LockMode,
     OverlayRenderPayload,
     PipelineHealthEvent,
     StatusBadge,
+    TranslationSegment,
     now_ms,
 )
-from subglass.glossary.loader import LocalJsonGlossaryRepository
-from subglass.mt.base import IdentityTranslationProvider, TranslationProvider
-from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
-from subglass.mt.ctranslate2_local import CTranslate2Translator
-from subglass.mt.service import GlossaryTranslationService
+from subglass.mt.base import IdentityTranslationProvider
 from subglass.observability.logging import LOGGER, log_health, setup_logging
-from subglass.observability.metrics import MetricsRegistry
+from subglass.pipeline.factory import PipelineFactory, resolve_profile
 from subglass.pipeline.orchestrator import Pipeline
 from subglass.ui.overlay_state import SubtitleState, card_language
 from subglass.ui.overlay_window import Card, OverlayWindow
-from subglass.ui.panel import Panel, Phase, brand_icon
+from subglass.ui.panel import Panel, brand_icon
+from subglass.ui.panel_text import PanelState, describe
 from subglass.ui.tray import SystemTrayController
 from subglass.ui.win32_interop import (
     GlobalHotkeyManager,
@@ -70,7 +61,6 @@ from subglass.ui.win32_interop import (
 )
 
 UI_TICK_MS = 33
-FAST_CADENCE_MS = 256
 # Events worth a Windows notification. The event itself carries the English text.
 _NOTIFY = {
     "CONFIG_QUARANTINED": (
@@ -96,214 +86,82 @@ _NOTIFY = {
 }
 
 
-def resolve_profile(requested: str) -> Profile:
-    if requested != "auto":
-        return "gpu" if requested == "gpu" else "cpu"
-    # Only the packed program runs without `site`; the CPU build has no CUDA libraries.
-    if sys.flags.no_site and not list(Path(sys.prefix).glob("cublas64*.dll")):
-        return "cpu"
-    import ctranslate2
-
-    return "gpu" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
-
-
-def glossary_paths(config: SubGlassConfig) -> list[Path]:
-    """Relative packs are looked up among the bundled assets, then in the data folder."""
-    paths = []
-    for pack in config.glossary.packs:
-        if Path(pack).is_absolute():
-            paths.append(Path(pack))
-            continue
-        try:
-            paths.append(asset_path(pack))
-        except FileNotFoundError:
-            paths.append(data_dir() / pack)
-    return paths
-
-
-class PipelineFactory:
-    """Loads models. Every method may block for seconds, so call it off the UI thread."""
-
-    def __init__(
-        self, config: SubGlassConfig, health: HealthCallback, notice: Callable[[str], None]
-    ) -> None:
-        self._config = config
-        self._health = health
-        self._notice = notice
-        self._profile = resolve_profile(config.asr.profile)
-        self._store = ModelsStore(offline=config.runtime.offline_mode)
-        self._local: dict[str, CTranslate2Translator] = {}
-
-    def _ensure(self, model_id: str) -> Path:
-        return self._store.ensure(
-            model_id,
-            lambda name, done, total: self._notice(f"Downloading {name}: {done * 100 // total}%"),
-        )
-
-    def download(self) -> None:
-        for model_id in required_models(self._config, self._profile):
-            self._ensure(model_id)
-        self.forget_unused()
-
-    def forget_unused(self) -> None:
-        """Each translation model takes 300 to 600 MB of memory."""
-        needed = required_models(self._config, self._profile)
-        self._local = {name: model for name, model in self._local.items() if name in needed}
-
-    def others(self, target_lang: str) -> dict[str, TranslationProvider]:
-        """Providers for the other languages that may be heard besides the main one."""
-        if self._config.translation.source_lang != "auto":
-            return {}
-        return {spoken: self.provider(target_lang, spoken) for spoken in SPOKEN if spoken != "en"}
-
-    def provider(self, target_lang: str, spoken: str = "") -> TranslationProvider:
-        translation = self._config.translation
-        main = "en" if translation.source_lang == "auto" else translation.source_lang
-        model_id = translation_model(self._config, spoken or main, target_lang)
-        if model_id is None:
-            return IdentityTranslationProvider()
-        if model_id not in self._local:
-            threads = 4 if self._profile == "gpu" else 2
-            self._local[model_id] = CTranslate2Translator(self._ensure(model_id), threads)
-        local = self._local[model_id]
-        if translation.mt_provider == "ctranslate2" or self._config.runtime.offline_mode:
-            return local
-        from subglass.mt.cloud_api import DeepLTranslator, OpenAICompatibleTranslator
-
-        cloud = (
-            DeepLTranslator
-            if translation.mt_provider == "cloud_deepl"
-            else OpenAICompatibleTranslator
-        )
-        return CircuitBreakerTranslationProvider(
-            cloud(translation.cloud_timeout_ms), local, self._health
-        )
-
-    def pipeline(self) -> Pipeline:
-        """Load every model of the session and connect them. Nothing runs until `start()`."""
-        from subglass.vad.chunker import VadChunker
-        from subglass.vad.silero import OnnxSileroVad
-
-        config = self._config
-        # First the downloads, one after another: the panel has room for one percentage.
-        engine = OnnxSileroVad(self._ensure(SILERO) / "silero_vad_v5.onnx")
-        for model_id in translation_models(config):
-            self._ensure(model_id)
-        gpu, cpu = asr_model_ids(config, self._profile)
-        gpu_path = self._gpu_model(gpu) if gpu else None
-        if gpu_path is None:
-            self._ensure(cpu)
-        # Then the two big models side by side, which takes a third less time.
-        speech = _in_background(lambda: self._recogniser(gpu_path, cpu))
-        try:
-            translator = self._translator()
-        finally:
-            wait([speech])  # after a failure nothing may load behind the next attempt
-        return Pipeline(
-            lambda emit, health: CaptureThread(
-                emit, config.audio.device_id, config.audio.watchdog_silence_ms, health
-            ),
-            VadChunker(self._vad_config(cpu), engine),
-            speech.result(),
-            translator,
-            AsrStabilizer(topic_hint(config)),
-            MetricsRegistry(config.observability.metrics_window_size),
-            self._health,
-        )
-
-    def _gpu_model(self, model_id: str) -> Path | None:
-        """The folder of the model for the graphics card, or None if it cannot be downloaded."""
-        try:
-            return self._ensure(model_id)
-        except ModelMissingError:
-            text = "GPU model unavailable. Using CPU."
-            self._health(PipelineHealthEvent("asr", "warning", "VRAM_PRESSURE_DEGRADE", text))
-            return None
-
-    def _recogniser(self, gpu_path: Path | None, cpu: str) -> ASRProvider:
-        config = self._config
-        if cpu == PARAKEET:
-            return ParakeetProvider(self._ensure(cpu), config.translation.source_lang)
-        return FasterWhisperProvider(
-            cpu_model=lambda: self._ensure(cpu),
-            gpu_model=gpu_path,
-            source_lang=config.translation.source_lang,
-            compute_type_gpu=config.asr.compute_type_gpu,
-            compute_type_cpu=config.asr.compute_type_cpu,
-            health_callback=self._health,
-        )
-
-    def _vad_config(self, cpu: str) -> VadConfig:
-        vad = self._config.vad
-        if cpu != PARAKEET:
-            return vad
-        # Its captions come sooner only if the drafts do too. Zero still means no drafts.
-        cadence = min(vad.partial_cadence_ms, FAST_CADENCE_MS)
-        return vad.model_copy(update={"partial_cadence_ms": cadence})
-
-    def _translator(self) -> GlossaryTranslationService:
-        config = self._config
-        target_lang = config.translation.target_lang
-        translator = GlossaryTranslationService(
-            LocalJsonGlossaryRepository(glossary_paths(config), config.glossary.hot_reload),
-            self.provider(target_lang),
-            target_lang,
-            config.glossary.lock_mode,
-            self._health,
-            self.others(target_lang),
-        )
-        spoken = config.translation.source_lang
-        translator.warmup(SPOKEN if spoken == "auto" else (spoken,))
-        return translator
-
-
-def _in_background[T](task: Callable[[], T]) -> Future[T]:
-    """Like an executor, but its thread does not keep SubGlass alive after the user quits."""
-    future: Future[T] = Future()
-
-    def work() -> None:
-        try:
-            future.set_result(task())
-        except Exception as error:
-            future.set_exception(error)
-
-    threading.Thread(target=work, name="SpeechModelLoader", daemon=True).start()
-    return future
-
-
 class SubGlassApp:
     """Owns the UI. Worker threads talk to it only through queues it polls."""
 
     def __init__(self, config: SubGlassConfig, early_events: list[PipelineHealthEvent]) -> None:
         self._config = config
-        self._events: queue.SimpleQueue[PipelineHealthEvent] = queue.SimpleQueue()
-        self._pipeline: Pipeline | None = None
+        # Loading and running.
         self._factory: PipelineFactory | None = None
-        self._failed = False
-        self._begun = False
-        self._pending = False
+        self._pipeline: Pipeline | None = None
         self._greeted: Pipeline | None = None  # the pipeline that already has the UI settings
+        self._begun = False  # the user has pressed "Start captions"
+        self._pending = False  # the models or the language are being changed
+        self._error: Exception | None = None  # why the start failed
+        self._notice = "Starting…"
+        self._estimate = 0  # MB that the first start has to download
+        # Settings that wait until they are known to work.
         self._unsaved: list[Callable[[SubGlassConfig], None]] = []
         self._save_first = False
+        # Threads. A newer change of the language makes the older ones give up.
         self._switch_lock = threading.RLock()
-        self._publish_lock = threading.Lock()
-        self._last_panel: tuple[object, ...] = ()
-        self._error: Exception | None = None
-        self._estimate = 0
         self._switch_id = 0
+        self._publish_lock = threading.Lock()  # no pipeline may appear after `shutdown()`
         self._closing = threading.Event()
-        self._notice = "Starting…"
-        self._latency_ms = 0.0
+        self._events: queue.SimpleQueue[PipelineHealthEvent] = queue.SimpleQueue()
+        # What is on the screen now.
         self._status: StatusBadge = "reconnecting"
+        self._latency_ms = 0.0
+        self._hidden = False
+        self._shown: PanelState | None = None
         self._state = SubtitleState(config.ui.max_visible_utterances, config.ui.subtitle_ttl_ms)
+
+        icon = brand_icon()
         self.window = OverlayWindow(config.ui, config.overlay)
         self.window.ui_language = config.runtime.ui_language
-        icon = brand_icon()
         self.panel = Panel(config, icon, resolve_profile(config.asr.profile))
         self.panel.tray_available = QSystemTrayIcon.isSystemTrayAvailable
-        self.tray = SystemTrayController(
+        self._connect_panel()
+        self.tray = self._make_tray(icon)
+        self.window.tray_menu = self.tray.menu
+        interactive = config.ui.interaction_mode == "interactive"
+        self.panel.reflect(interactive, False)
+        self.tray.interactive.setChecked(interactive)
+        self._bind_hotkeys()
+
+        for event in early_events:
+            self.report(event)
+        if config.ui.hide_from_screen_share:
+            self._hide_from_share(True)
+        self._timer = QTimer()
+        self._timer.timeout.connect(self._tick)
+        self._timer.start(UI_TICK_MS)
+
+    def _connect_panel(self) -> None:
+        """Tell every control of the panel what it does."""
+        panel = self.panel
+        panel.primary_clicked.connect(self._primary)
+        panel.exit_requested.connect(self.quit)
+        panel.language_changed.connect(self.set_language)
+        panel.topic_changed.connect(self._topic)
+        panel.spoken_changed.connect(self.set_spoken)
+        panel.model_changed.connect(self.set_model)
+        panel.only_cards.clicked.connect(self.set_only_cards)
+        panel.locale_changed.connect(self._locale)
+        panel.move_button.clicked.connect(self.toggle_interactive)
+        panel.hide_subs.clicked.connect(self.toggle_hidden)
+        panel.gloss.clicked.connect(self.set_bilingual)
+        panel.folder.clicked.connect(lambda: os.startfile(data_dir()))
+        panel.style_changed.connect(self._style)
+        # A slider moves dozens of times a second. The file is written once it rests.
+        self._save_style = QTimer(panel)
+        self._save_style.setSingleShot(True)
+        self._save_style.timeout.connect(self._write_style)
+
+    def _make_tray(self, icon: QIcon) -> SystemTrayController:
+        return SystemTrayController(
             icon,
-            config,
+            self._config,
             languages=("uk", "pl", "ru", "en"),
             on_interactive=self.toggle_interactive,
             on_pause=self.toggle_pause,
@@ -315,47 +173,26 @@ class SubGlassApp:
             on_quit=self.quit,
             on_open=self.panel.reveal,
         )
-        self.panel.primary_clicked.connect(self._primary)
-        self.panel.exit_requested.connect(self.quit)
-        self.panel.language_changed.connect(self.set_language)
-        self.panel.topic_changed.connect(self._topic)
-        self.panel.spoken_changed.connect(self.set_spoken)
-        self.panel.model_changed.connect(self.set_model)
-        self.panel.only_cards.clicked.connect(self.set_only_cards)
-        self.panel.locale_changed.connect(self._locale)
-        self.panel.move_button.clicked.connect(self.toggle_interactive)
-        self.panel.hide_subs.clicked.connect(self.toggle_hidden)
-        self.panel.gloss.clicked.connect(self.set_bilingual)
-        self.panel.folder.clicked.connect(lambda: os.startfile(data_dir()))
-        self.panel.style_changed.connect(self._style)
-        self._save_style = QTimer(self.panel)
-        self._save_style.setSingleShot(True)
-        self._save_style.timeout.connect(self._write_style)
-        self.panel.reflect(config.ui.interaction_mode == "interactive", False)
-        self.window.tray_menu = self.tray.menu
-        self.tray.interactive.setChecked(config.ui.interaction_mode == "interactive")
+
+    def _bind_hotkeys(self) -> None:
+        """Another program may own a hotkey. The one that was free goes into the config."""
         self._hotkeys = GlobalHotkeyManager(self.report)
         app = QApplication.instance()
         assert app is not None
         app.installNativeEventFilter(self._hotkeys)
-        ui = config.ui
-        ui.hotkey_toggle_interactive = self._hotkeys.bind(
+        ui, bind = self._config.ui, self._hotkeys.bind
+        ui.hotkey_toggle_interactive = bind(
             ui.hotkey_toggle_interactive, "S", self.toggle_interactive
         )
-        ui.hotkey_pause = self._hotkeys.bind(ui.hotkey_pause, "P", self.toggle_pause)
-        ui.hotkey_hide = self._hotkeys.bind(ui.hotkey_hide, "H", self.toggle_hidden)
+        ui.hotkey_pause = bind(ui.hotkey_pause, "P", self.toggle_pause)
+        ui.hotkey_hide = bind(ui.hotkey_hide, "H", self.toggle_hidden)
         self.tray.relabel()
         self.panel.relabel()
-        self._hidden = False
-        for event in early_events:
-            self.report(event)
-        if config.ui.hide_from_screen_share:
-            self._hide_from_share(True)
-        self._timer = QTimer()
-        self._timer.timeout.connect(self._tick)
-        self._timer.start(UI_TICK_MS)
+
+    # --- start -----------------------------------------------------------------------------
 
     def open(self) -> None:
+        """Show the panel. On the first run wait for the button, later start at once."""
         self.panel.reveal()
         if self._config.runtime.setup_complete:
             self.start()
@@ -378,45 +215,9 @@ class SubGlassApp:
         else:
             self.toggle_pause()
 
-    def _locale(self, language: str) -> None:
-        self._config.runtime.ui_language = language  # type: ignore[assignment]
-        self.window.ui_language = language
-        self.tray.relabel()
-
-        def edit(saved: SubGlassConfig) -> None:
-            saved.runtime.ui_language = self._config.runtime.ui_language
-
-        _edit_saved_config(edit)
-        self._last_panel = ()
-
-    def _topic(self, topic: str) -> None:
-        self._config.asr.topic = topic  # type: ignore[assignment]
-        if pipeline := self._pipeline:
-            pipeline.set_topic(topic_hint(self._config))
-
-        def edit(saved: SubGlassConfig) -> None:
-            saved.asr.topic = self._config.asr.topic
-
-        _edit_saved_config(edit)
-
-    def _style(self, size: int, opacity: int) -> None:
-        ui = self._config.ui
-        ui.font_size_pt = size
-        ui.opacity = opacity / 100
-        self.window.set_appearance(ui)
-        self._save_style.start(300)
-
-    def _write_style(self) -> None:
-        def edit(saved: SubGlassConfig) -> None:
-            saved.ui.font_size_pt = self._config.ui.font_size_pt
-            saved.ui.opacity = self._config.ui.opacity
-
-        _edit_saved_config(edit)
-
     def start(self) -> None:
-        if self._begun and not self._failed:
+        if self._begun and self._error is None:
             return
-        self._failed = False
         self._error = None
         self._begun = True
         self._notice = "Loading models…"
@@ -426,202 +227,8 @@ class SubGlassApp:
         self._builder = threading.Thread(target=self._build, name="ModelLoader", daemon=True)
         self._builder.start()
 
-    def _render_panel(self) -> None:
-        key = (
-            self._status,
-            self._failed,
-            self._notice,
-            self._begun,
-            self._pending,
-            self._config.translation.target_lang,
-            self._pipeline is not None,
-            self._estimate,
-            self.window.interaction_mode,
-            self.tray.hidden.isChecked(),
-        )
-        if key == self._last_panel:
-            return
-        self._last_panel = key
-        c = self._config
-        t = self.panel.tr2
-        # Closing the window must not quit SubGlass while it changes the model.
-        self.panel.active = self._pipeline is not None or self._pending
-        phase: Phase
-        progress = None
-        if self._failed:
-            phase = "retry"
-            title = t(
-                "Не вдалося запустити субтитри",
-                "Could not start captions",
-                "Не удалось запустить субтитры",
-            )
-            action = t("Спробувати знову", "Try again", "Попробовать снова")
-            error = self._error
-            if isinstance(error, MemoryError):
-                info = t(
-                    "Закрийте зайві програми, щоб звільнити пам’ять.",
-                    "Close some programs to free up memory.",
-                    "Закройте лишние программы, чтобы освободить память.",
-                )
-            elif isinstance(error, ModelMissingError):
-                cause = error.__cause__
-                if isinstance(cause, OSError) and cause.errno == 28:
-                    info = t(
-                        "Звільніть місце на диску й повторіть завантаження.",
-                        "Free up disk space and retry.",
-                        "Освободите место на диске и повторите загрузку.",
-                    )
-                elif c.runtime.offline_mode:
-                    info = t(
-                        "Моделей немає. Вимкніть автономний режим і перезапустіть SubGlass.",
-                        "Models missing. Turn off offline mode in config.toml and restart.",
-                        "Моделей нет. Отключите автономный режим и перезапустите SubGlass.",
-                    )
-                else:
-                    info = t(
-                        "Перевірте з’єднання й місце на диску. Завантаження можна продовжити.",
-                        "Check your connection and free disk space. You can resume the download.",
-                        "Проверьте соединение и место на диске. Загрузку можно продолжить.",
-                    )
-            else:
-                info = t(
-                    "Відкрийте журнал у папці logs, щоб побачити деталі.",
-                    "See the logs folder for details.",
-                    "Откройте журнал в папке logs, чтобы увидеть подробности.",
-                )
-        elif not self._begun:
-            phase = "setup"
-            title = t(
-                "Субтитри для звуку з комп’ютера",
-                "Captions for your computer audio",
-                "Субтитры для звука с компьютера",
-            )
-            source = {
-                "en": t("англійською", "English", "на английском"),
-                "uk": t("українською", "Ukrainian", "на украинском"),
-                "ru": t("російською", "Russian", "на русском"),
-                "auto": t(
-                    "англійською, українською чи російською",
-                    "English, Ukrainian or Russian",
-                    "на английском, украинском или русском",
-                ),
-            }.get(c.translation.source_lang, c.translation.source_lang.upper())
-            info = t(
-                f"Увімкніть відео {source}. Мікрофон не потрібен.",
-                f"Play a video in {source}. No microphone needed.",
-                f"Включите видео {source}. Микрофон не нужен.",
-            )
-            if self._estimate and not c.runtime.offline_mode:
-                info += t(
-                    f" Одноразове завантаження моделей — близько {self._estimate} МБ.",
-                    f" One-time model download of about {self._estimate} MB.",
-                    f" Одноразовая загрузка моделей — около {self._estimate} МБ.",
-                )
-            else:
-                info += t(
-                    " Використовуємо моделі на цьому комп’ютері.",
-                    " Using models on this computer.",
-                    " Используем модели на этом компьютере.",
-                )
-            action = t("Увімкнути субтитри", "Start captions", "Включить субтитры")
-        elif not self._pipeline or self._pending:
-            phase = "loading"
-            action = t("Підготовка…", "Preparing…", "Подготовка…")
-            title = t("Готуємо субтитри", "Getting captions ready", "Готовим субтитры")
-            progress_match = re.search(r"Downloading (.+?)/(.+): (\d+)%", self._notice)
-            if progress_match:
-                model = progress_match[1]
-                progress = int(progress_match[3])
-                task = (
-                    t("Розпізнавання", "Speech recognition", "Распознавание")
-                    if model.startswith(("faster-whisper", "parakeet"))
-                    else (
-                        t("Виявлення мовлення", "Voice detection", "Обнаружение речи")
-                        if "silero" in model
-                        else t("Переклад", "Translation", "Перевод")
-                    )
-                )
-                info = f"{task} · {progress_match[2]} · {progress}%"
-                title = t("Завантажуємо моделі", "Downloading models", "Загружаем модели")
-            else:
-                info = t(
-                    "Перевіряємо файли та запускаємо моделі на вашому комп’ютері.",
-                    "Checking files and starting models on your computer.",
-                    "Проверяем файлы и запускаем модели на вашем компьютере.",
-                )
-        else:
-            phase = "ready"
-            title = t("Субтитри ввімкнено", "Captions are on", "Субтитры включены")
-            local = c.runtime.offline_mode or not c.translation.mt_provider.startswith("cloud")
-            info = (
-                t(
-                    "Відтворіть відео чи дзвінок. Наведіть мишу на блакитне слово, щоб відкрити "
-                    "картку. Натисніть на картку, щоб закріпити її.",
-                    "Play a video or call. Point at a blue word to open its card. "
-                    "Click the card to pin it.",
-                    "Включите видео или звонок. Наведите мышь на голубое слово, чтобы открыть "
-                    "карточку. Нажмите на карточку, чтобы закрепить её.",
-                )
-                if local
-                else t(
-                    "Завершені фрази надсилаються хмарному перекладачу.",
-                    "Final sentences are sent to your cloud translation service.",
-                    "Готовые фразы отправляются облачному переводчику.",
-                )
-            )
-            action = t("Призупинити", "Pause captions", "Приостановить")
-            if self._status == "paused":
-                phase = "paused"
-                title = t("Субтитри на паузі", "Captions paused", "Субтитры на паузе")
-                info = t(
-                    "Щоб продовжити, натисніть кнопку або ",
-                    "To resume, use the button or ",
-                    "Чтобы продолжить, нажмите кнопку или ",
-                ) + (c.ui.hotkey_pause or t("меню в треї", "the tray menu", "меню в трее"))
-                action = t("Продовжити", "Resume captions", "Продолжить")
-            elif self._status in ("error", "reconnecting"):
-                phase = "reconnecting"
-                title = t("Підключаємо звук", "Connecting to audio", "Подключаем звук")
-                info = t(
-                    "Перевірте пристрій відтворення Windows. Повторимо підключення автоматично.",
-                    "Check the Windows output device. SubGlass reconnects automatically.",
-                    "Проверьте устройство вывода Windows. Подключение повторится автоматически.",
-                )
-            elif self._status == "degraded":
-                phase = "degraded"
-                info = t(
-                    "Працюємо на локальній резервній моделі.",
-                    "Using a local fallback model.",
-                    "Работаем на локальной резервной модели.",
-                )
-            elif self.tray.hidden.isChecked():
-                title = t("Субтитри приховано", "Captions hidden", "Субтитры скрыты")
-                info = t(
-                    "Натисніть «Показати» або ", "Choose Show or press ", "Нажмите «Показать» или "
-                ) + (c.ui.hotkey_hide or t("меню в треї", "the tray menu", "меню в трее"))
-            elif self.window.interaction_mode == "interactive":
-                info = t(
-                    "Перетягніть субтитри, куди зручно. "
-                    "Щоб змінити розмір, тягніть правий нижній кут.",
-                    "Drag the captions where you want them. "
-                    "Drag the lower right corner to resize them.",
-                    "Перетащите субтитры, куда удобно. "
-                    "Чтобы изменить размер, тяните правый нижний угол.",
-                )
-        self.panel.display(phase, title, info, action, progress)
-        self.tray.paused.setEnabled(self._pipeline is not None)
-
-    def report(self, event: PipelineHealthEvent) -> None:
-        """Safe to call from any thread."""
-        log_health(event)
-        self._events.put(event)
-
-    def _set_notice(self, text: str) -> None:
-        if self._closing.is_set():
-            raise InterruptedError("SubGlass is closing")
-        self._notice = text
-
     def _build(self, paused: bool = False) -> None:
+        """Load the models and start the pipeline. Runs off the UI thread."""
         try:
             if self._factory is None:
                 self._factory = PipelineFactory(self._config, self.report, self._set_notice)
@@ -648,83 +255,146 @@ class SubGlassApp:
     def _fail(self, error: Exception) -> None:
         LOGGER.exception("startup failed", extra={"component": "overlay"})
         self._error = error
-        self._failed = True
         if isinstance(error, ModelMissingError):
             self.report(PipelineHealthEvent("asr", "error", "MODEL_MISSING_OFFLINE", str(error)))
 
+    def _set_notice(self, text: str) -> None:
+        """The loader calls this all the time, so it is also where a download stops on exit."""
+        if self._closing.is_set():
+            raise InterruptedError("SubGlass is closing")
+        self._notice = text
+
+    def report(self, event: PipelineHealthEvent) -> None:
+        """Safe to call from any thread."""
+        log_health(event)
+        self._events.put(event)
+
+    # --- thirty times a second -------------------------------------------------------------
+
     def _tick(self) -> None:
-        if panel_requested():
+        """The only place where the work of the other threads reaches the windows."""
+        if panel_requested():  # somebody has started SubGlass a second time
             self.panel.reveal()
-        pipeline = self._pipeline
-        if pipeline is not None and pipeline is not self._greeted:
-            self._greeted = pipeline
-            while self._unsaved:
-                _edit_saved_config(self._unsaved.pop(0))
-            pipeline.set_topic(topic_hint(self._config))
-            pipeline.translator.lock_mode = self._config.glossary.lock_mode
-            if self._save_first:
+        if pipeline := self._pipeline:
+            self._greet(pipeline)
+            self._take_subtitles(pipeline)
+        self._handle_events()
+        status = self._current_status()
+        if status != self._status:
+            self._status = status
+            self.tray.set_status(status)
+        self._render_panel()
+        self._show_subtitles()
+        self.window.follow_mouse(QCursor.pos())
 
-                def edit(saved: SubGlassConfig) -> None:
-                    saved.runtime.setup_complete = True
-                    saved.translation.target_lang = self._config.translation.target_lang
+    def _greet(self, pipeline: Pipeline) -> None:
+        """Once per pipeline: save what it has proven to work, hand over what changed meanwhile."""
+        if pipeline is self._greeted:
+            return
+        self._greeted = pipeline
+        while self._unsaved:
+            with saved_settings() as saved:
+                self._unsaved.pop(0)(saved)
+        pipeline.set_topic(topic_hint(self._config))
+        pipeline.translator.lock_mode = self._config.glossary.lock_mode
+        if self._save_first:
+            with saved_settings() as saved:
+                saved.runtime.setup_complete = True
+                saved.translation.target_lang = self._config.translation.target_lang
 
-                _edit_saved_config(edit)
-        while pipeline is not None:
+    def _take_subtitles(self, pipeline: Pipeline) -> None:
+        """Move everything that is ready from the pipeline into the lines on the screen."""
+        while True:
             try:
                 segment = pipeline.render_queue.get(0)
             except queue.Empty:
-                break
-            if (
-                segment is not None
-                and segment.target_lang != pipeline.translator.target_lang
-                and segment.provider_id != "none:translation_failed"
-                and not isinstance(pipeline.translator.provider, IdentityTranslationProvider)
-            ):
+                return
+            if segment is None or self._is_outdated(segment, pipeline):
                 continue
-            if segment is not None and self._state.apply(segment, now_ms()) and segment.is_final:
+            if self._state.apply(segment, now_ms()) and segment.is_final:
                 self._latency_ms = segment.end_to_end_latency_ms
+
+    @staticmethod
+    def _is_outdated(segment: TranslationSegment, pipeline: Pipeline) -> bool:
+        """It was translated into the language before the last change of the language."""
+        translator = pipeline.translator
+        return (
+            segment.target_lang != translator.target_lang
+            and segment.provider_id != "none:translation_failed"
+            and not isinstance(translator.provider, IdentityTranslationProvider)
+        )
+
+    def _handle_events(self) -> None:
+        """Show what other threads reported, and finish the changes they made."""
         while not self._events.empty():
             event = self._events.get()
             if event.code in _NOTIFY:
                 uk, ru = _NOTIFY[event.code]
                 self.tray.notify(self.panel.tr2(uk, event.message, ru))
+            if event.code == "LANGUAGE_CHANGED":  # the lines in the old language go away
+                ui = self._config.ui
+                self._state = SubtitleState(ui.max_visible_utterances, ui.subtitle_ttl_ms)
             if event.code in ("LANGUAGE_CHANGED", "LANGUAGE_FAILED"):
-                if event.code == "LANGUAGE_CHANGED":
-                    self._state = SubtitleState(
-                        self._config.ui.max_visible_utterances, self._config.ui.subtitle_ttl_ms
-                    )
                 self._settle_language()
             if event.code == "SPEECH_FAILED":
                 self.panel.relabel()
-        status = self._current_status()
-        if status != self._status:
-            self._status = status
-            self.tray.set_status(status)
-        payload = OverlayRenderPayload(
-            self._state.visible(now_ms()), status, self.window.interaction_mode, self._latency_ms
-        )
-        self._render_panel()
-        self.window.card_language = card_language(
-            self._config.translation.target_lang, self._config.runtime.ui_language
-        )
-        waiting = not self._pipeline or self._pending
-        notice = (
-            f"{self.panel.title.text()}. {self.panel.info.text()}"
-            if waiting and not self.panel.isVisible()
-            else ""
-        )
-        if not payload.utterances and self.window.interaction_mode == "interactive":
-            notice = self.panel.tr2(
-                "Перетягніть субтитри сюди", "Drag captions here", "Перетащите субтитры сюда"
-            )
-        self.window.show_payload(payload, notice)
-        self.window.follow_mouse(QCursor.pos())
 
     def _current_status(self) -> StatusBadge:
-        if self._failed:
+        if self._error:
             return "error"
         pipeline = self._pipeline
         return pipeline.status if pipeline else "reconnecting"
+
+    def _render_panel(self) -> None:
+        state = self._panel_state()
+        if state == self._shown:
+            return
+        self._shown = state
+        # Closing the window must not quit SubGlass while it changes the model.
+        self.panel.active = state.running or state.pending
+        self.panel.display(describe(state))
+        self.tray.paused.setEnabled(state.running)
+
+    def _panel_state(self) -> PanelState:
+        config = self._config
+        offline = config.runtime.offline_mode
+        return PanelState(
+            ui_language=config.runtime.ui_language,
+            source_lang=config.translation.source_lang,
+            target_lang=config.translation.target_lang,
+            status=self._status,
+            begun=self._begun,
+            running=self._pipeline is not None,
+            pending=self._pending,
+            error=self._error,
+            notice=self._notice,
+            estimate_mb=self._estimate,
+            offline=offline,
+            cloud=config.translation.mt_provider.startswith("cloud") and not offline,
+            hidden=self.tray.hidden.isChecked(),
+            interactive=self.window.interaction_mode == "interactive",
+            hotkey_pause=config.ui.hotkey_pause,
+            hotkey_hide=config.ui.hotkey_hide,
+        )
+
+    def _show_subtitles(self) -> None:
+        mode = self.window.interaction_mode
+        lines = self._state.visible(now_ms())
+        self.window.card_language = card_language(
+            self._config.translation.target_lang, self._config.runtime.ui_language
+        )
+        notice = ""
+        waiting = not self._pipeline or self._pending
+        if waiting and not self.panel.isVisible():  # nobody sees the progress in the panel
+            notice = f"{self.panel.title.text()}. {self.panel.info.text()}"
+        if not lines and mode == "interactive":
+            notice = self.panel.tr2(
+                "Перетягніть субтитри сюди", "Drag captions here", "Перетащите субтитры сюда"
+            )
+        payload = OverlayRenderPayload(lines, self._status, mode, self._latency_ms)
+        self.window.show_payload(payload, notice)
+
+    # --- buttons, hotkeys and the tray -----------------------------------------------------
 
     def toggle_interactive(self) -> None:
         interactive = self.window.interaction_mode != "interactive"
@@ -746,9 +416,7 @@ class SubGlassApp:
         self._hidden = not self._hidden
         self.window.setVisible(not self._hidden)
         self.tray.hidden.setChecked(self._hidden)
-        self.panel.reflect(
-            self.window.interaction_mode == "interactive", self.tray.hidden.isChecked()
-        )
+        self.panel.reflect(self.window.interaction_mode == "interactive", self._hidden)
 
     def set_bilingual(self, enabled: bool) -> None:
         mode: LockMode = "bilingual_gloss" if enabled else "exact"
@@ -759,20 +427,13 @@ class SubGlassApp:
         self.tray.bilingual.blockSignals(False)
         if pipeline := self._pipeline:
             pipeline.translator.lock_mode = mode
-
-        def edit(saved: SubGlassConfig) -> None:
+        with saved_settings() as saved:
             saved.glossary.lock_mode = mode
 
-        _edit_saved_config(edit)
-
     def set_hidden_from_share(self, hidden: bool) -> None:
-        if not self._hide_from_share(hidden):
-            return
-
-        def edit(saved: SubGlassConfig) -> None:
-            saved.ui.hide_from_screen_share = hidden
-
-        _edit_saved_config(edit)
+        if self._hide_from_share(hidden):
+            with saved_settings() as saved:
+                saved.ui.hide_from_screen_share = hidden
 
     def _hide_from_share(self, hidden: bool) -> bool:
         """Never leave the box ticked when the subtitles are in fact visible to others."""
@@ -784,6 +445,34 @@ class SubGlassApp:
             text = "Windows refused to change this. Others see the subtitles when you share."
             self.report(PipelineHealthEvent("overlay", "warning", "SCREEN_SHARE_VISIBLE", text))
         return done
+
+    def _locale(self, language: str) -> None:
+        self._config.runtime.ui_language = language  # type: ignore[assignment]
+        self.window.ui_language = language
+        self.tray.relabel()
+        with saved_settings() as saved:
+            saved.runtime.ui_language = self._config.runtime.ui_language
+
+    def _topic(self, topic: str) -> None:
+        self._config.asr.topic = topic  # type: ignore[assignment]
+        if pipeline := self._pipeline:
+            pipeline.set_topic(topic_hint(self._config))
+        with saved_settings() as saved:
+            saved.asr.topic = self._config.asr.topic
+
+    def _style(self, size: int, opacity: int) -> None:
+        ui = self._config.ui
+        ui.font_size_pt = size
+        ui.opacity = opacity / 100
+        self.window.set_appearance(ui)
+        self._save_style.start(300)
+
+    def _write_style(self) -> None:
+        with saved_settings() as saved:
+            saved.ui.font_size_pt = self._config.ui.font_size_pt
+            saved.ui.opacity = self._config.ui.opacity
+
+    # --- another model or language of the speech -------------------------------------------
 
     def set_spoken(self, language: str) -> None:
         def edit(config: SubGlassConfig) -> None:
@@ -807,9 +496,8 @@ class SubGlassApp:
         edit(self._config)
         self._unsaved.append(edit)
         self.panel.relabel()
-        if self._pipeline is None:
+        if self._pipeline is None:  # nothing to reload yet, only the size of the download changes
             self._estimate_size()
-            self._last_panel = ()
             return
         self._pending = True
         self._render_panel()  # no second change before this one is done
@@ -824,23 +512,33 @@ class SubGlassApp:
             except Exception:
                 if self._closing.is_set():
                     return
-                before.translation.target_lang = self._config.translation.target_lang
-                before.asr.topic = self._config.asr.topic
-                self._config.asr, self._config.translation = before.asr, before.translation
-                self._unsaved.clear()
-                LOGGER.exception("model change failed", extra={"component": "asr"})
-                text = "Could not load this model. Kept the previous one."
-                self.report(PipelineHealthEvent("asr", "error", "SPEECH_FAILED", text))
+                self._undo_speech(before)
             else:
-                old, self._pipeline = self._pipeline, None
-                assert old is not None
-                paused = old.status == "paused"
-                old.stop()
-                old.translator.switch(IdentityTranslationProvider(), "")  # frees its models too
-                self._greeted = old = None
-                self._build(paused)
+                self._replace_pipeline()
             self._notice = ""
             self._pending = False
+
+    def _undo_speech(self, before: SubGlassConfig) -> None:
+        """Go back to the settings that the running pipeline has."""
+        # The language of the subtitles and the topic do not depend on this model. Keep them.
+        before.translation.target_lang = self._config.translation.target_lang
+        before.asr.topic = self._config.asr.topic
+        self._config.asr, self._config.translation = before.asr, before.translation
+        self._unsaved.clear()
+        LOGGER.exception("model change failed", extra={"component": "asr"})
+        text = "Could not load this model. Kept the previous one."
+        self.report(PipelineHealthEvent("asr", "error", "SPEECH_FAILED", text))
+
+    def _replace_pipeline(self) -> None:
+        old, self._pipeline = self._pipeline, None
+        assert old is not None
+        paused = old.status == "paused"
+        old.stop()
+        old.translator.switch(IdentityTranslationProvider(), "")  # frees its models too
+        self._greeted = old = None  # two sets of models do not fit into the memory of a laptop
+        self._build(paused)
+
+    # --- another language of the subtitles -------------------------------------------------
 
     def set_language(self, language: str) -> None:
         self._config.translation.target_lang = language
@@ -851,28 +549,15 @@ class SubGlassApp:
             threading.Thread(
                 target=self._switch_language, args=(language, self._switch_id), daemon=True
             ).start()
-        elif not self._begun or self._failed:
+        elif not self._begun or self._error:
             self._estimate_size()
-            self._last_panel = ()
         if language in self.tray.languages:
             self.tray.languages[language].setChecked(True)
 
-    def _settle_language(self) -> None:
-        """Show and save the language in use. Only the UI thread writes the config file."""
-        language = self._config.translation.target_lang
-        self.panel.choose(language)
-        current = self.tray.languages.get(language)
-        if current is not None:
-            current.setChecked(True)
-
-        def edit(saved: SubGlassConfig) -> None:
-            saved.translation.target_lang = language
-
-        _edit_saved_config(edit)
-
     def _switch_language(self, language: str, request: int) -> None:
+        """Load the translator in this thread. Meanwhile the old one keeps working."""
         with self._switch_lock:
-            if self._closing.is_set() or request != self._switch_id or self._pipeline is None:
+            if self._is_stale(request) or self._pipeline is None:
                 return
             assert self._factory is not None
             translator = self._pipeline.translator
@@ -880,20 +565,14 @@ class SubGlassApp:
                 provider = self._factory.provider(language)
                 others = self._factory.others(language)
             except Exception:
-                if self._closing.is_set() or request != self._switch_id:
+                if self._is_stale(request):
                     return
                 self._config.translation.target_lang = translator.target_lang
                 LOGGER.exception("language switch failed", extra={"component": "translator"})
-                self.report(
-                    PipelineHealthEvent(
-                        "translator",
-                        "error",
-                        "LANGUAGE_FAILED",
-                        "Could not load this language. Kept the previous language.",
-                    )
-                )
+                text = "Could not load this language. Kept the previous language."
+                self.report(PipelineHealthEvent("translator", "error", "LANGUAGE_FAILED", text))
             else:
-                if not self._closing.is_set() and request == self._switch_id:
+                if not self._is_stale(request):
                     translator.switch(provider, language, others)
                     self._factory.forget_unused()
                     self.report(
@@ -904,12 +583,29 @@ class SubGlassApp:
                     self._notice = ""
                     self._pending = False
 
+    def _is_stale(self, request: int) -> bool:
+        """The user has picked another language since, or is quitting."""
+        return self._closing.is_set() or request != self._switch_id
+
+    def _settle_language(self) -> None:
+        """Show and save the language in use. Only the UI thread writes the config file."""
+        language = self._config.translation.target_lang
+        self.panel.choose(language)
+        current = self.tray.languages.get(language)
+        if current is not None:
+            current.setChecked(True)
+        with saved_settings() as saved:
+            saved.translation.target_lang = language
+
+    # --- exit ------------------------------------------------------------------------------
+
     def quit(self) -> None:
         application = QApplication.instance()
         assert application is not None
         application.quit()
 
     def shutdown(self) -> None:
+        """Stop the threads, let go of the hotkeys and remember where the subtitles were."""
         if self._closing.is_set():
             return
         with self._publish_lock:
@@ -926,19 +622,8 @@ class SubGlassApp:
         assert application is not None
         application.removeNativeEventFilter(self._hotkeys)
         self.tray.icon.hide()
-        placement = self.window.placement()
-
-        def edit(saved: SubGlassConfig) -> None:
-            saved.overlay = placement
-
-        _edit_saved_config(edit)
-
-
-def _edit_saved_config(edit: Callable[[SubGlassConfig], None]) -> None:
-    """Change the file, not the session config, which may hold command line overrides."""
-    saved = load_config()
-    edit(saved)
-    save_config(saved)
+        with saved_settings() as saved:
+            saved.overlay = self.window.placement()
 
 
 def log_unhandled(

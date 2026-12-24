@@ -100,7 +100,7 @@ def _settled(pipeline: Pipeline) -> int:
 
 
 def real_time(hours: float) -> list[str]:
-    from subglass.app import PipelineFactory
+    from subglass.pipeline.factory import PipelineFactory
 
     pipeline = PipelineFactory(load_config(), lambda e: print(e.code, e.message), print).pipeline()
     watcher, process = Watcher(pipeline), psutil.Process()

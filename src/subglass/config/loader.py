@@ -5,6 +5,8 @@ from __future__ import annotations
 import os
 import time
 import tomllib
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import tomli_w
@@ -68,3 +70,11 @@ def load_config(health_callback: HealthCallback = ignore_health) -> SubGlassConf
             )
         )
         return config
+
+
+@contextmanager
+def saved_settings() -> Iterator[SubGlassConfig]:
+    """Change the file, not the session config, which may hold command line overrides."""
+    saved = load_config()
+    yield saved
+    save_config(saved)

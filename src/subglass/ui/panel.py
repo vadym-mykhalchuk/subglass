@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from typing import Literal
 
 from PyQt6.QtCore import QPoint, QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import (
@@ -40,6 +39,7 @@ from subglass.config.schema import SPOKEN, SubGlassConfig
 from subglass.contracts.models import GlossaryMatch, RenderedUtterance
 from subglass.ui.overlay_state import card_language, localized, utterance_html
 from subglass.ui.overlay_window import close_cards, leave_card, show_card
+from subglass.ui.panel_text import PanelText, Phase
 
 LANGUAGES = {"uk": "Українська", "en": "English", "pl": "Polski", "ru": "Русский"}
 TOPICS = {
@@ -73,8 +73,7 @@ SAMPLE_TERM = GlossaryMatch(
     definition_en="Fast storage with copies of data that is needed often, "
     "so that it does not have to come from a slower source every time.",
 )
-_PHASE_COLORS = {"ready": "#3ddc84", "degraded": "#ffb020", "retry": "#ff8585", "error": "#ff8585"}
-Phase = Literal["setup", "loading", "ready", "paused", "retry", "reconnecting", "degraded", "error"]
+_PHASE_COLORS = {"ready": "#3ddc84", "degraded": "#ffb020", "retry": "#ff8585"}
 STYLE = """
 QWidget#root, QScrollArea, QScrollArea > QWidget > QWidget {background:#11141e}
 QWidget {font: 14px 'Segoe UI';color:#f4f5fb}
@@ -280,7 +279,6 @@ class Panel(QWidget):
     locale_changed = pyqtSignal(str)
     style_changed = pyqtSignal(int, int)
     exit_requested = pyqtSignal()
-    minimized = pyqtSignal()
 
     def __init__(self, config: SubGlassConfig, icon: QIcon, profile: Profile = "cpu") -> None:
         super().__init__()
@@ -557,13 +555,11 @@ class Panel(QWidget):
             else self.tr2("Сховати", "Hide", "Скрыть")
         )
 
-    def display(
-        self, phase: Phase, title: str, info: str, action: str, progress: int | None = None
-    ) -> None:
-        self.phase = phase
-        self.title.setText(title)
-        self.info.setText(info)
-        self.primary.setText(action)
+    def display(self, text: PanelText) -> None:
+        self.phase = phase = text.phase
+        self.title.setText(text.title)
+        self.info.setText(text.info)
+        self.primary.setText(text.action)
         # A disabled button passes the focus on, and Enter would then open the logs folder.
         if phase == "loading" and self.focusWidget() is self.primary:
             self.setFocus()
@@ -581,9 +577,9 @@ class Panel(QWidget):
         self.hide_subs.setEnabled(True)
         self.dismiss.setVisible(self.active and self.tray_available())
         self.gloss.setEnabled(self.target.currentData() in ("uk", "ru"))
-        self.progress.setVisible(progress is not None)
-        if progress is not None:
-            self.progress.setValue(progress)
+        self.progress.setVisible(text.progress is not None)
+        if text.progress is not None:
+            self.progress.setValue(text.progress)
         self.tag.setStyleSheet(f"color:{_PHASE_COLORS.get(phase, '#b8a9ff')}")
         self.tag.setText(
             "●  "
@@ -595,7 +591,6 @@ class Panel(QWidget):
                 "retry": self.tr2("Помилка", "Error", "Ошибка"),
                 "degraded": self.tr2("Локально", "Local", "Локально"),
                 "reconnecting": self.tr2("Підключення", "Connecting", "Подключение"),
-                "error": self.tr2("Звук", "Audio", "Звук"),
             }[phase]
         )
 
@@ -607,7 +602,6 @@ class Panel(QWidget):
     def closeEvent(self, event: QCloseEvent | None) -> None:
         if self.active and self.tray_available():
             self.hide()
-            self.minimized.emit()
         else:
             self.exit_requested.emit()
         if event:

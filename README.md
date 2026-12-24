@@ -28,11 +28,13 @@ Play an English video through your usual speakers or headphones. For Russian or 
 
 Програма працює через офіційний `pythonw.exe` із цифровим підписом Python Software Foundation, тому в Диспетчері завдань вона називається Python.
 Windows може попередити про невідомого видавця, бо в інсталятора немає платного сертифіката підпису.
+[Звіт VirusTotal для версії 0.4.2](https://www.virustotal.com/gui/file/f7da4e728f7e025b4e41c75970bec814426d8ed1674627ba89381b3dcbf553fa): загрозу знайшли 0 із 57 антивірусів, які завершили перевірку.
 Як перевірити завантажений файл і що саме програма робить на комп'ютері, описано в [SECURITY.md](SECURITY.md).
 
 The code is open, and GitHub builds the installer straight from it. No administrator rights, microphone, autostart, or
 telemetry. SubGlass runs in the official `pythonw.exe`, signed by the Python Software Foundation, so Task Manager calls
 it Python. Windows may warn about an unknown publisher, because the installer has no paid signing certificate.
+[VirusTotal report for 0.4.2](https://www.virustotal.com/gui/file/f7da4e728f7e025b4e41c75970bec814426d8ed1674627ba89381b3dcbf553fa): 0 of the 57 antiviruses that finished the scan found a threat.
 [SECURITY.md](SECURITY.md) shows how to check the file and lists everything the program does on your computer.
 
 <details>

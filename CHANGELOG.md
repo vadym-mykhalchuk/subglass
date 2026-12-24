@@ -2,6 +2,18 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.1] - Unreleased
+
+В інсталяторі можна вибрати ярлики в меню «Пуск» і на робочому столі. Щоб одразу
+відкрити програму, позначте «Запустити SubGlass» на останньому екрані.
+
+### Changed
+
+- Setup shows the installation folder and lets you choose Start menu and desktop shortcuts.
+  Updates keep your choices. Launching SubGlass at the end is optional and off by default.
+- Local translation and log redaction no longer load the credential library. Cloud translation
+  still reads the selected provider's key when needed.
+
 ## [0.4.0] - 2026-12-24
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.0/SubGlass-Setup.exe)**

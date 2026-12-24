@@ -11,11 +11,12 @@
 
 **Windows 10/11 x64** · CPU · Per-user installation · No Python or account needed
 
-1. Запустіть `SubGlass-Setup.exe`. Відкриється вікно налаштувань.
+1. Запустіть `SubGlass-Setup.exe` і виберіть, де створити ярлики. На останньому екрані позначте **Запустити SubGlass** або відкрийте програму пізніше з меню «Пуск».
 2. Натисніть **Увімкнути субтитри** та ввімкніть відео англійською. Для перекладу українською потрібні близько 797 МБ моделей один раз.
 3. Відео російською чи українською? Виберіть **Мова відео → Автоматично**: побачите весь текст із картками термінів.
 
-Open the installer, choose **English** in the top right, then **Start captions**.
+Choose your shortcuts in the installer. Select **Run SubGlass** on the last page or open the app later from Start.
+In SubGlass, choose **English** in the top right, then **Start captions**.
 Play an English video through your usual speakers or headphones. For Russian or Ukrainian videos set **Video language**.
 [Release notes, checksums and portable builds](https://github.com/vadym-mykhalchuk/subglass/releases/latest)
 
@@ -23,10 +24,7 @@ Play an English video through your usual speakers or headphones. For Russian or 
 
 Код відкритий, а інсталятор GitHub збирає прямо з нього. SubGlass не просить прав адміністратора, не вмикає мікрофон,
 не запускається разом із Windows і не збирає статистику. Звук обробляється на вашому комп'ютері й не зберігається.
-Інтернет потрібен один раз, щоб завантажити моделі.
-
-[Звіт VirusTotal для версії 0.2.1](https://www.virustotal.com/gui/file/6b1866a48dcafc02bc1760105ffb81b89d0daca061107510f9bde90e8c02e9f1): загрозу знайшли 0 із 48 антивірусів, які завершили перевірку
-(22 грудня 2026).
+Інтернет потрібен для завантаження моделей і для хмарного перекладу, якщо ви його увімкнули.
 
 Windows може попередити про невідомого видавця, бо в програми немає платного сертифіката підпису.
 Як перевірити завантажений файл і що саме програма робить на комп'ютері, описано в [SECURITY.md](SECURITY.md).
@@ -35,8 +33,18 @@ The code is open, and GitHub builds the installer straight from it. No administr
 telemetry. Windows may warn about an unknown publisher, because the installer has no paid signing certificate.
 [SECURITY.md](SECURITY.md) shows how to check the file and lists everything the program does on your computer.
 
-[VirusTotal report for 0.2.1](https://www.virustotal.com/gui/file/6b1866a48dcafc02bc1760105ffb81b89d0daca061107510f9bde90e8c02e9f1): 0 of the 48 antiviruses that finished the scan found a threat
-(22 December 2026).
+<details>
+<summary>Installation and shortcuts (0.4.1 and later)</summary>
+
+Only the Start menu shortcut is selected on a new installation. Updates keep the shortcuts you still
+have. Uncheck a shortcut to remove it. If you choose neither, open
+`%LOCALAPPDATA%\Programs\SubGlass\SubGlassDesktop.exe`. Exit SubGlass from the tray before updating.
+
+For unattended setup, use `/S` with optional `/DESKTOP` or `/NODESKTOP` and `/STARTMENU` or
+`/NOSTARTMENU`. Silent setup never launches the app. For an isolated installation in a separate
+folder, `/NOINTEGRATION` skips shortcuts and Windows registration.
+
+</details>
 
 ![SubGlass translates a conference talk into Ukrainian while the speaker is talking. The terms "cache" and "cache hit" stay in English and are highlighted, and pointing at one shows its definition.](docs/media/demo.gif)
 

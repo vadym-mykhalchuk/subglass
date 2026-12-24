@@ -14,6 +14,10 @@
 | Files | The program is in `%LOCALAPPDATA%\Programs\SubGlass`, settings, logs, and models are in `%LOCALAPPDATA%\SubGlass` |
 | Registry | One entry in the list of installed programs |
 
+From 0.4.1, setup shows the destination before installing. You can select either shortcut, both,
+or neither. The desktop shortcut and opening the app on completion are off by default on a new
+installation. An update uses the existing shortcuts as defaults.
+
 Uninstalling removes the program, its shortcuts, and the registry entry. Settings and models stay for the next
 installation. To remove them too, delete `%LOCALAPPDATA%\SubGlass`.
 
@@ -34,17 +38,22 @@ Get-FileHash SubGlass-Setup.exe
 
 ## Windows or an antivirus shows a warning
 
-The installer has no code signing certificate, so Windows SmartScreen says that the publisher is unknown. Some
-antiviruses also distrust programs packed with PyInstaller, because malware uses the same packer. Check the file as
-described above. If the check fails, delete the file. If it passes and your antivirus still objects, please
-[open an issue](https://github.com/vadym-mykhalchuk/subglass/issues) with the names of the antivirus and of the threat.
+The installer has no Windows code signing certificate. A GitHub attestation verifies build
+provenance. A matching SHA-256 identifies the exact file. Neither check determines whether it is safe.
+
+If an antivirus flags a download, leave protection enabled and wait to run the file until the warning
+is understood. Compare the hash with that release and look up that exact hash in VirusTotal.
+Reports for other versions or local builds can differ. Please
+[open an issue](https://github.com/vadym-mykhalchuk/subglass/issues) with the version, file name,
+SHA-256, antivirus and detection name. Omit personal paths, logs and API keys.
 
 ## How the project protects you
 
 - Every model is pinned to one version, and its size and SHA-256 are checked before it is used.
 - The libraries in a release are the ones in `uv.lock`, checked by hash. Build steps are pinned to exact commits.
-- API keys are kept in Windows Credential Manager, are removed from logs, and are sent only over HTTPS or to
-  your own computer.
+- SubGlass loads its credential library when you use a cloud translator. It reads its own key for
+  that provider from Windows Credential Manager. An OpenAI-compatible service receives the configured
+  key and text, so only set `OPENAI_BASE_URL` to an endpoint you trust. Remote endpoints must use HTTPS.
 - Speech, translations, and glossary definitions are shown as plain text, so they cannot load pictures or links.
 - A glossary pack cannot run code, but it contains regular expressions, and a bad one can freeze the translation.
   Use packs from people you trust.

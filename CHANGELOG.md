@@ -4,12 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [0.4.1] - Unreleased
 
-В інсталяторі можна вибрати ярлики в меню «Пуск» і на робочому столі. Щоб одразу
-відкрити програму, позначте «Запустити SubGlass» на останньому екрані.
+Під час першого встановлення можна вибрати диск і папку, а також ярлики в меню «Пуск»
+і на робочому столі. Щоб одразу відкрити програму, позначте «Запустити SubGlass»
+на останньому екрані. Оновлення зберігає попередній шлях, налаштування й моделі.
 
 ### Changed
 
-- Setup shows the installation folder and lets you choose Start menu and desktop shortcuts.
+- Setup lets you choose a new or empty installation folder and select Start menu and desktop shortcuts.
   Updates keep your choices. Launching SubGlass at the end is optional and off by default.
 - Local translation and log redaction no longer load the credential library. Cloud translation
   still reads the selected provider's key when needed.

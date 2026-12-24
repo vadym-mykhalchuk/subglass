@@ -11,10 +11,11 @@
 | Rights | Installs for your account only and does not ask for administrator rights |
 | Autostart, services, background updates | None |
 | Keyboard | Asks Windows for three shortcuts. It does not see what you type in other programs |
-| Files | The program is in `%LOCALAPPDATA%\Programs\SubGlass`, settings, logs, and models are in `%LOCALAPPDATA%\SubGlass` |
+| Files | The default program folder is `%LOCALAPPDATA%\Programs\SubGlass`. Settings, logs and models are in `%LOCALAPPDATA%\SubGlass` |
 | Registry | One entry in the list of installed programs |
 
-From 0.4.1, setup shows the destination before installing. You can select either shortcut, both,
+From 0.4.1, choose a new or empty folder that only you and trusted users can modify.
+You can select either shortcut, both,
 or neither. The desktop shortcut and opening the app on completion are off by default on a new
 installation. An update uses the existing shortcuts as defaults.
 

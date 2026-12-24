@@ -11,11 +11,11 @@
 
 **Windows 10/11 x64** · CPU · Per-user installation · No Python or account needed
 
-1. Запустіть `SubGlass-Setup.exe` і виберіть, де створити ярлики. На останньому екрані позначте **Запустити SubGlass** або відкрийте програму пізніше з меню «Пуск».
+1. Запустіть `SubGlass-Setup.exe`. Починаючи з 0.4.1, можна вибрати папку встановлення й ярлики. На останньому екрані позначте **Запустити SubGlass** або відкрийте програму пізніше через ярлик.
 2. Натисніть **Увімкнути субтитри** та ввімкніть відео англійською. Для перекладу українською потрібні близько 797 МБ моделей один раз.
 3. Відео російською чи українською? Виберіть **Мова відео → Автоматично**: побачите весь текст із картками термінів.
 
-Choose your shortcuts in the installer. Select **Run SubGlass** on the last page or open the app later from Start.
+Run the installer. In 0.4.1 and later, choose a folder and shortcuts, then select **Run SubGlass** or use a shortcut later.
 In SubGlass, choose **English** in the top right, then **Start captions**.
 Play an English video through your usual speakers or headphones. For Russian or Ukrainian videos set **Video language**.
 [Release notes, checksums and portable builds](https://github.com/vadym-mykhalchuk/subglass/releases/latest)
@@ -36,9 +36,14 @@ telemetry. Windows may warn about an unknown publisher, because the installer ha
 <details>
 <summary>Installation and shortcuts (0.4.1 and later)</summary>
 
+Choose a new or empty folder you can write to, such as `D:\Apps\SubGlass`.
+The default is `%LOCALAPPDATA%\Programs\SubGlass`. Updates reuse the existing folder. To move the
+app, exit it from the tray, uninstall it and install it again in the new location. Settings and
+downloaded models stay in `%LOCALAPPDATA%\SubGlass` on the original drive.
+
 Only the Start menu shortcut is selected on a new installation. Updates keep the shortcuts you still
-have. Uncheck a shortcut to remove it. If you choose neither, open
-`%LOCALAPPDATA%\Programs\SubGlass\SubGlassDesktop.exe`. Exit SubGlass from the tray before updating.
+have. Uncheck a shortcut to remove it. If you choose neither, open `SubGlassDesktop.exe` in the
+installation folder. Exit SubGlass from the tray before updating.
 
 For unattended setup, use `/S` with optional `/DESKTOP` or `/NODESKTOP` and `/STARTMENU` or
 `/NOSTARTMENU`. Silent setup never launches the app. For an isolated installation in a separate

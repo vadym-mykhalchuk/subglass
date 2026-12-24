@@ -63,19 +63,44 @@ jobs:
           uv run --no-sync python scripts/build_installer.py --compiler $compiler
           if ($LASTEXITCODE) { throw "Installer build failed" }
           $folder = Join-Path $env:LOCALAPPDATA "Programs\SubGlass"
-          foreach ($round in "Installation", "Upgrade") {
-            $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
-            if ($setup.ExitCode) { throw "$round failed" }
+          $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'SubGlass.lnk'
+          $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'SubGlass.lnk'
+          # The third install should keep the second one's choices without any switches.
+          $rounds = @(
+            [pscustomobject]@{ Flags = '/S'; Menu = $true; Desktop = $false }
+            [pscustomobject]@{ Flags = '/S /NOSTARTMENU /DESKTOP'; Menu = $false; Desktop = $true }
+            [pscustomobject]@{ Flags = '/S'; Menu = $false; Desktop = $true }
+            [pscustomobject]@{ Flags = '/S /STARTMENU /NODESKTOP'; Menu = $true; Desktop = $false }
+          )
+          foreach ($round in $rounds) {
+            $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList $round.Flags -Wait -PassThru -WindowStyle Hidden
+            if ($setup.ExitCode) { throw "Setup failed for $round" }
+            if ((Test-Path $menu) -ne $round.Menu -or (Test-Path $desktop) -ne $round.Desktop) { throw "Wrong shortcuts for $round" }
+            if (Get-Process -Name SubGlassDesktop -ErrorAction SilentlyContinue) { throw "Silent setup launched SubGlass" }
             if (Test-Path "$folder\_internal\old.dll") { throw "Upgrade kept a file of the older version" }
             New-Item "$folder\_internal\old.dll" | Out-Null
           }
           $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SubGlass"
           if (!(Test-Path "$folder\SubGlassDesktop.exe") -or !(Test-Path $reg)) { throw "Install registration failed" }
-          if (!(Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'SubGlass.lnk'))) { throw "Start menu shortcut missing" }
           & "$folder\subglass.exe" doctor
           if ($LASTEXITCODE) { throw "Installed app failed" }
           $remove = Start-Process "$folder\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
           if ($remove.ExitCode -or (Test-Path $reg) -or (Test-Path $folder)) { throw "Uninstall failed" }
+          if ((Test-Path $menu) -or (Test-Path $desktop)) { throw "Uninstall left shortcuts behind" }
+          $custom = Join-Path $env:RUNNER_TEMP "Custom folder\Субтитри"
+          New-Item -ItemType Directory -Path $custom | Out-Null
+          $sentinel = Join-Path $custom "existing.txt"
+          Set-Content -LiteralPath $sentinel -Value "keep"
+          $blocked = Start-Process dist/SubGlass-Setup.exe -ArgumentList "/S /D=$custom" -Wait -PassThru -WindowStyle Hidden
+          if (!$blocked.ExitCode -or (Test-Path $reg) -or (Get-Content $sentinel) -ne "keep") { throw "Accepted a nonempty folder" }
+          Remove-Item -LiteralPath $sentinel
+          foreach ($flags in "/S /D=$custom", "/S") {
+            $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList $flags -Wait -PassThru -WindowStyle Hidden
+            if ($setup.ExitCode -or !(Test-Path "$custom\SubGlassDesktop.exe") -or (Test-Path $folder)) { throw "Custom path failed" }
+            if ((Get-ItemPropertyValue $reg InstallLocation) -ne $custom) { throw "Custom path not registered" }
+          }
+          $remove = Start-Process "$custom\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
+          if ($remove.ExitCode -or (Test-Path $reg) -or (Test-Path $custom) -or (Test-Path $menu)) { throw "Custom uninstall failed" }
           Copy-Item dist/SubGlass-Setup.exe SubGlass-Setup.exe
       - run: Compress-Archive dist/subglass $env:ARCHIVE
         shell: pwsh

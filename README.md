@@ -26,11 +26,13 @@ Play an English video through your usual speakers or headphones. For Russian or 
 не запускається разом із Windows і не збирає статистику. Звук обробляється на вашому комп'ютері й не зберігається.
 Інтернет потрібен для завантаження моделей і для хмарного перекладу, якщо ви його увімкнули.
 
-Windows може попередити про невідомого видавця, бо в програми немає платного сертифіката підпису.
+Програма працює через офіційний `pythonw.exe` із цифровим підписом Python Software Foundation, тому в Диспетчері завдань вона називається Python.
+Windows може попередити про невідомого видавця, бо в інсталятора немає платного сертифіката підпису.
 Як перевірити завантажений файл і що саме програма робить на комп'ютері, описано в [SECURITY.md](SECURITY.md).
 
 The code is open, and GitHub builds the installer straight from it. No administrator rights, microphone, autostart, or
-telemetry. Windows may warn about an unknown publisher, because the installer has no paid signing certificate.
+telemetry. SubGlass runs in the official `pythonw.exe`, signed by the Python Software Foundation, so Task Manager calls
+it Python. Windows may warn about an unknown publisher, because the installer has no paid signing certificate.
 [SECURITY.md](SECURITY.md) shows how to check the file and lists everything the program does on your computer.
 
 <details>
@@ -42,7 +44,7 @@ app, exit it from the tray, uninstall it and install it again in the new locatio
 downloaded models stay in `%LOCALAPPDATA%\SubGlass` on the original drive.
 
 Only the Start menu shortcut is selected on a new installation. Updates keep the shortcuts you still
-have. Uncheck a shortcut to remove it. If you choose neither, open `SubGlassDesktop.exe` in the
+have. Uncheck a shortcut to remove it. If you choose neither, open `SubGlass.cmd` in the
 installation folder. Exit SubGlass from the tray before updating.
 
 For unattended setup, use `/S` with optional `/DESKTOP` or `/NODESKTOP` and `/STARTMENU` or
@@ -135,7 +137,7 @@ The panel and tray show the active shortcuts. If a default is busy, SubGlass tri
 | `Win+Alt+P` | Pause and resume |
 | `Win+Alt+H` | Hide and show |
 
-For a portable install, extract the whole CPU or CUDA 12 archive and open `SubGlassDesktop.exe`. The separate `subglass.exe` provides command-line tools.
+For a portable install, extract the whole CPU or CUDA 12 archive and open `SubGlass.cmd`. It also answers commands in a terminal: `SubGlass.cmd --help` lists them.
 
 ## How it works
 

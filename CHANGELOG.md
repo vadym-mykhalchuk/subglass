@@ -2,18 +2,27 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.4.1] - Unreleased
+## [0.4.1] - 2026-12-24
 
-Під час першого встановлення можна вибрати диск і папку, а також ярлики в меню «Пуск»
-і на робочому столі. Щоб одразу відкрити програму, позначте «Запустити SubGlass»
-на останньому екрані. Оновлення зберігає попередній шлях, налаштування й моделі.
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.1/SubGlass-Setup.exe)**
+
+Менше хибних тривог антивірусів: SubGlass тепер працює через офіційний `pythonw.exe` із цифровим підписом замість власного непідписаного файлу. Під час першого встановлення можна вибрати папку і ярлики. Закрийте SubGlass у треї та запустіть новий інсталятор: налаштування й моделі залишаться. Якщо SubGlass був закріплений на панелі завдань, закріпіть його ще раз.
+
+Fewer false antivirus alarms: SubGlass now runs in the official, signed `pythonw.exe` instead of an unsigned program file of its own. The first installation lets you choose the folder and the shortcuts. Exit SubGlass from the tray and run the new installer. Your settings and models stay. If you pinned SubGlass to the taskbar, pin it again.
 
 ### Changed
 
+- SubGlass starts with the `pythonw.exe` of python.org, signed by the Python Software Foundation, so Task Manager calls it
+  Python. Some antiviruses distrust unsigned program files that few people have, and SubGlass used to have two of them.
 - Setup lets you choose a new or empty installation folder and select Start menu and desktop shortcuts.
   Updates keep your choices. Launching SubGlass at the end is optional and off by default.
 - Local translation and log redaction no longer load the credential library. Cloud translation
   still reads the selected provider's key when needed.
+
+### Removed
+
+- `SubGlassDesktop.exe` and `subglass.exe`. In a portable build open `SubGlass.cmd` instead. It also answers the commands
+  `--version`, `doctor` and `models prefetch` in a terminal.
 
 ## [0.4.0] - 2026-12-24
 

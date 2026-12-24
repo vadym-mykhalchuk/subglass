@@ -8,6 +8,7 @@
 | Text | Recognised and translated locally. Written to the log only if you set `log_transcripts = true` |
 | Network | Downloads the models once, from huggingface.co and raw.githubusercontent.com. With a cloud translator that you set up yourself, finished sentences also go to that service. `offline_mode = true` switches off both |
 | Telemetry | None. The statistics built into ONNX Runtime, one of the libraries, are switched off |
+| Programs | Runs in the official `pythonw.exe`, signed by the Python Software Foundation. Task Manager calls it Python |
 | Rights | Installs for your account only and does not ask for administrator rights |
 | Autostart, services, background updates | None |
 | Keyboard | Asks Windows for three shortcuts. It does not see what you type in other programs |

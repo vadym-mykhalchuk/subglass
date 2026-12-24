@@ -11,11 +11,11 @@
 
 **Windows 10/11 x64** · CPU · Per-user installation · No Python or account needed
 
-1. Запустіть `SubGlass-Setup.exe`. Починаючи з 0.4.1, можна вибрати папку встановлення й ярлики. На останньому екрані позначте **Запустити SubGlass** або відкрийте програму пізніше через ярлик.
+1. Запустіть `SubGlass-Setup.exe`. Починаючи з 0.4.2, можна вибрати папку встановлення й ярлики. На останньому екрані позначте **Запустити SubGlass** або відкрийте програму пізніше через ярлик.
 2. Натисніть **Увімкнути субтитри** та ввімкніть відео англійською. Для перекладу українською потрібні близько 797 МБ моделей один раз.
 3. Відео російською чи українською? Виберіть **Мова відео → Автоматично**: побачите весь текст із картками термінів.
 
-Run the installer. In 0.4.1 and later, choose a folder and shortcuts, then select **Run SubGlass** or use a shortcut later.
+Run the installer. In 0.4.2 and later, choose a folder and shortcuts, then select **Run SubGlass** or use a shortcut later.
 In SubGlass, choose **English** in the top right, then **Start captions**.
 Play an English video through your usual speakers or headphones. For Russian or Ukrainian videos set **Video language**.
 [Release notes, checksums and portable builds](https://github.com/vadym-mykhalchuk/subglass/releases/latest)
@@ -36,7 +36,7 @@ it Python. Windows may warn about an unknown publisher, because the installer ha
 [SECURITY.md](SECURITY.md) shows how to check the file and lists everything the program does on your computer.
 
 <details>
-<summary>Installation and shortcuts (0.4.1 and later)</summary>
+<summary>Installation and shortcuts (0.4.2 and later)</summary>
 
 Choose a new or empty folder you can write to, such as `D:\Apps\SubGlass`.
 The default is `%LOCALAPPDATA%\Programs\SubGlass`. Updates reuse the existing folder. To move the

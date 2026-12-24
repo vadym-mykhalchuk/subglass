@@ -15,7 +15,7 @@
 | Files | The default program folder is `%LOCALAPPDATA%\Programs\SubGlass`. Settings, logs and models are in `%LOCALAPPDATA%\SubGlass` |
 | Registry | One entry in the list of installed programs |
 
-From 0.4.1, choose a new or empty folder that only you and trusted users can modify.
+From 0.4.2, choose a new or empty folder that only you and trusted users can modify.
 You can select either shortcut, both,
 or neither. The desktop shortcut and opening the app on completion are off by default on a new
 installation. An update uses the existing shortcuts as defaults.

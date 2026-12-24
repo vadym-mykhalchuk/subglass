@@ -2,9 +2,9 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.4.1] - 2026-12-24
+## [0.4.2] - 2026-12-24
 
-**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.1/SubGlass-Setup.exe)**
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.2/SubGlass-Setup.exe)**
 
 Менше хибних тривог антивірусів: SubGlass тепер працює через офіційний `pythonw.exe` із цифровим підписом замість власного непідписаного файлу. Під час першого встановлення можна вибрати папку і ярлики. Закрийте SubGlass у треї та запустіть новий інсталятор: налаштування й моделі залишаться. Якщо SubGlass був закріплений на панелі завдань, закріпіть його ще раз.
 

@@ -126,7 +126,13 @@ class FasterWhisperProvider:
         )
 
     def warmup(self) -> None:
-        self._decode(np.zeros(SAMPLE_RATE_HZ, dtype=np.float32), beam=1, prompt="")
+        try:
+            self._decode(np.zeros(SAMPLE_RATE_HZ, dtype=np.float32), beam=1, prompt="")
+        except RuntimeError as error:  # missing CUDA libraries show up only here, not on loading
+            if self._device == "cpu":
+                raise
+            self._degrade(error)
+            self.warmup()
 
     def _decode(self, audio: Pcm, beam: int, prompt: str, *, partial: bool = False) -> list[Any]:
         self._model.detect = self._detect

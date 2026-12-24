@@ -100,6 +100,13 @@ def test_gpu_failure_falls_back_to_cpu_once(
     assert [e.code for e in health] == ["VRAM_PRESSURE_DEGRADE"]
 
 
+def test_gpu_failure_during_warmup_falls_back_to_cpu(health: list[PipelineHealthEvent]) -> None:
+    asr = provider(FakeLoader("run"), GPU, health_callback=health.append)
+    asr.warmup()
+    assert asr.degraded and asr.device == "cpu"
+    assert [e.code for e in health] == ["VRAM_PRESSURE_DEGRADE"]
+
+
 @pytest.mark.parametrize(("retry_logprob", "text"), [(-0.3, "whole sentence"), (-2.0, "The")])
 def test_collapsed_sentence_is_retried_without_the_prompt(retry_logprob: float, text: str) -> None:
     def part(content: str, logprob: float) -> SimpleNamespace:

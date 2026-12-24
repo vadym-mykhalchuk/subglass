@@ -12,6 +12,14 @@ uv run pytest -m "not slow_model"
 
 Tests marked `slow_model` use the real models and skip themselves when these are not downloaded.
 
+To build the CPU installer, also install NSIS 3:
+
+```powershell
+$env:SUBGLASS_BUILD_VARIANT = "cpu"
+uv run pyinstaller packaging/subglass.spec --noconfirm
+uv run python scripts/build_installer.py --compiler "C:\Program Files (x86)\NSIS\makensis.exe"
+```
+
 - One change, one branch: `feat/glossary-engine`, `fix/hotkey-conflict`.
 - Commit messages follow Conventional Commits: `fix(asr): reset prompt after two rejections`.
 - Never commit API keys, model weights or recordings of other people's talks.

@@ -1,5 +1,7 @@
 import json
 import logging
+import subprocess
+import sys
 
 import keyring
 import pytest
@@ -56,6 +58,17 @@ def test_secrets_never_reach_the_log() -> None:
 
 def test_redaction_leaves_ordinary_text_alone() -> None:
     assert redact_secret("3 tokens decoded in 20 ms") == "3 tokens decoded in 20 ms"
+
+
+def test_local_imports_do_not_require_a_credential_backend() -> None:
+    # This process has already imported keyring for the cloud tests.
+    code = (
+        "import sys; sys.modules['keyring'] = None\n"
+        "from subglass.observability.logging import redact_secret\n"
+        "from subglass.mt.cloud_api import DeepLTranslator, OpenAICompatibleTranslator\n"
+        "assert 'secret' not in redact_secret('Bearer secret')"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
 
 
 def test_secret_store_uses_the_subglass_namespace(monkeypatch: pytest.MonkeyPatch) -> None:

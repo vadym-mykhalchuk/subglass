@@ -2,7 +2,7 @@
 
 import os
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # Native libraries read these once, when they load. Measured on an 8-core laptop, Whisper small.en
 # plus NLLB: 4.8 GB of committed memory -> 1.5 GB, and recognition got 17% faster.

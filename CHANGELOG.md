@@ -2,7 +2,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-24
+
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.0/SubGlass-Setup.exe)**
+
+Швидші субтитри й відео трьома мовами: SubGlass розуміє англійську, українську та російську, а силу розпізнавання вибираєте ви. Текст спокійніший, картки термінів можна закріпити. Закрийте SubGlass у треї та запустіть новий інсталятор: налаштування й моделі залишаться.
+
+Faster captions and videos in three languages: SubGlass understands English, Ukrainian and Russian, and you choose how strong the recognition is. The text is calmer, and term cards can be pinned. Exit SubGlass from the tray and run the new installer. Your settings and models stay.
 
 ### Added
 
@@ -12,9 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Speech recognition**: a Light, Standard or Powerful model (150 MB, 490 MB or 1.6 GB). The captions go on while the new
   one downloads, and the old one stays if that fails. Standard is what SubGlass has used so far. Powerful is for computers
   with an NVIDIA card.
-- **Fast** recognition for English and Ukrainian speech: NVIDIA's Parakeet in a Ukrainian version, 670 MB. On a laptop with a
-  game running, half of the words were on screen after 1.3 s instead of 3.5 s with Standard. It is as accurate, but more
-  words change while you read. Russian and automatic detection keep using Whisper. SubGlass needs no new library for it.
+- **Fast** recognition for English and Ukrainian speech: NVIDIA's Parakeet in a Ukrainian version, 670 MB. Half of
+  the words were on screen after 0.9 s instead of 1.8 s with Standard, and after 1.3 s instead of 3.5 s with a game running
+  on the same laptop. It is as accurate, but more words change while you read. Russian and automatic detection keep using Whisper. SubGlass needs no new library for it.
 
 ### Changed
 

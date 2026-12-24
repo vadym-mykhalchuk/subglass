@@ -105,9 +105,9 @@ With **No translation (UKR, RUS)** on, Russian and Ukrainian speech is shown as 
 | Fast | Parakeet TDT 0.6B v3 | 670 MB | 0.4 s. For English and Ukrainian speech only |
 | Powerful | Whisper `large-v3-turbo` | 1.6 GB | 3.3 s and the fewest mistakes. Too slow for live captions without an NVIDIA card |
 
-**Fast** brings the captions sooner, but more words change while you read. With a game running on the same laptop, half of
-the words were on screen after 1.3 s instead of 3.5 s with Standard, and about 120 words a minute changed instead of 15.
-It made as many mistakes: 13 % wrong words on average in four talks with both. It takes no topic. For Russian or automatic
+**Fast** brings the captions sooner, but more words change while you read. On a laptop half of the words were on
+screen after 0.9 s instead of 1.8 s with Standard, and about 135 words a minute changed instead of 45. With a game running
+at the same time it was 1.3 s instead of 3.5 s. It made as many mistakes: 13 % wrong words on average in four talks with both. It takes no topic. For Russian or automatic
 detection SubGlass uses Standard instead.
 
 Choose Ukrainian, Polish, Russian or English captions. A topic helps the recogniser with specialist vocabulary. Preview font size and background opacity before starting. The first run downloads missing models. A retry reuses completed files.
@@ -161,9 +161,9 @@ One process, five threads, bounded queues between them. More in
 | IT terms recognised in the English transcript | **40 of 42** |
 | Wrong words on the same talks | 5 %, 6 %, 7 %, and 24 % |
 | Peak memory | 750 MB |
-| Tests | 370 on Windows, with 89 % coverage |
+| Tests | 411 on Windows, with 90 % coverage |
 
-Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.3.0 Windows test run.
+Talk and memory figures below come from earlier benchmarks on an Intel i5-12450HX laptop with Whisper `small.en` and opus-mt. Test coverage is from the 0.4.0 Windows test run.
 
 <details>
 <summary>Delay, talk by talk</summary>

@@ -76,14 +76,14 @@ jobs:
             [pscustomobject]@{ Flags = '/S'; Menu = $false; Desktop = $true }
             [pscustomobject]@{ Flags = '/S /STARTMENU /NODESKTOP'; Menu = $true; Desktop = $false }
           )
+          $old = "$folder\_internal\old.dll", "$folder\subglass.exe", "$folder\SubGlassDesktop.exe"
           foreach ($round in $rounds) {
+            if (Test-Path $folder) { New-Item $old | Out-Null }
             $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList $round.Flags -Wait -PassThru -WindowStyle Hidden
             if ($setup.ExitCode) { throw "Setup failed for $round" }
             if ((Test-Path $menu) -ne $round.Menu -or (Test-Path $desktop) -ne $round.Desktop) { throw "Wrong shortcuts for $round" }
             if (Get-Process -Name pythonw -ErrorAction SilentlyContinue) { throw "Silent setup launched SubGlass" }
-            $old = "$folder\_internal\old.dll", "$folder\subglass.exe", "$folder\SubGlassDesktop.exe"
             if ((Test-Path $old) -contains $true) { throw "Upgrade kept a file of the older version" }
-            New-Item $old | Out-Null
           }
           $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SubGlass"
           if (!(Test-Path $reg)) { throw "Install registration failed" }

@@ -23,6 +23,7 @@ SILERO = "silero-vad-v5"
 OPUS_EN_UK = "opus-mt-en-uk-ct2-int8"
 QUICKMT_EN_RU = "quickmt-en-ru-ct2"
 NLLB = "nllb-200-distilled-600M-ct2-int8"
+PARAKEET = "parakeet-tdt-0.6b-v3-uk-int8"
 _CHUNK = 1 << 20
 
 
@@ -39,10 +40,19 @@ def whisper_model_id(name: str) -> str:
     return f"faster-whisper-{name}"
 
 
+def offers_parakeet(config: SubGlassConfig, profile: Profile) -> bool:
+    """It mixes Ukrainian words into Russian speech, and an NVIDIA card runs Whisper fast enough."""
+    return profile == "cpu" and config.translation.source_lang in ("en", "uk")
+
+
 def asr_model_ids(config: SubGlassConfig, profile: Profile) -> tuple[str | None, str]:
     """`(gpu model or None, cpu model)` for the configured source language."""
     english = config.translation.source_lang == "en"
     cpu = config.asr.cpu_model_en if english else config.asr.cpu_model_multilingual
+    if cpu == PARAKEET:
+        if offers_parakeet(config, profile):
+            return None, PARAKEET
+        cpu = "small.en" if english else "small"
     gpu = whisper_model_id(config.asr.gpu_model) if profile == "gpu" else None
     return gpu, whisper_model_id(cpu)
 
@@ -57,12 +67,12 @@ def mt_model_id(source_lang: str, target_lang: str) -> str | None:
 
 
 def choose_model(config: SubGlassConfig, name: str, profile: Profile) -> None:
-    """`name` is multilingual. The small ones also have a version that knows only English."""
+    """`name` is multilingual. Two of them also have a version that knows only English."""
     if profile == "gpu":
         config.asr.gpu_model = name
         return
     config.asr.cpu_model_multilingual = name
-    config.asr.cpu_model_en = name if name.startswith("large") else f"{name}.en"
+    config.asr.cpu_model_en = f"{name}.en" if name in ("base", "small") else name
 
 
 def chosen_model(config: SubGlassConfig, profile: Profile) -> str:

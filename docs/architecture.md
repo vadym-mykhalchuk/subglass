@@ -5,7 +5,7 @@ SubGlass is one Python process with five threads that talk only through bounded 
 ```mermaid
 flowchart LR
     A[CaptureThread<br/>WASAPI loopback, resampling] -->|audio_queue 100| B[VadChunkerThread<br/>Silero VAD, utterances]
-    B -->|vad_queue 16| C[AsrWorkerThread<br/>faster-whisper, stabilizer]
+    B -->|vad_queue 16| C[AsrWorkerThread<br/>faster-whisper or Parakeet, stabilizer]
     C -->|transcript_queue 32| D[TranslationGlossaryThread<br/>lock terms, translate, restore]
     D -->|render_queue 32| E[Main thread<br/>PyQt6 overlay, tray, hotkeys]
 ```
@@ -60,6 +60,14 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
   It changes when the best of English, Russian and Ukrainian reaches 0.8: every wrong guess in a check on three languages
   stayed below that. The start of a Ukrainian phrase often passes for Russian, so only a finished phrase switches between
   these two. The phrase is then recognised again without the old prompt.
+- **Parakeet runs on ONNX Runtime, which Silero VAD already needs.** The usual runner, sherpa-onnx, would bring a second
+  copy of that library. Computing the sound picture and choosing the words takes about 60 lines here. On 37 phrases in
+  three languages both gave the same text for 31, and the other six differed in a word or two.
+- **The threads of Parakeet sleep between phrases** instead of spinning, which took three times as much processor time
+  and was no faster.
+- **Parakeet is offered for English and Ukrainian only.** It mixes Ukrainian words into Russian speech and cannot be told
+  the language or the topic. In 18 Russian sentences read by a synthetic voice it caught 13 of 36 IT terms, Whisper
+  `small` 21. For other languages SubGlass goes back to Whisper by itself.
 - **Russian and Ukrainian speech is not translated unless asked.** The terms are found by `ru_gloss` and `uk_gloss` in any
   case ending, with *э* and *е* as one letter. Names that people also say outside IT (*задержка*, *откат*) wait for an IT
   talk, like English words with a `required_context`.

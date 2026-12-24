@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Speech recognition**: a Light, Standard or Powerful model (150 MB, 490 MB or 1.6 GB). The captions go on while the new
   one downloads, and the old one stays if that fails. Standard is what SubGlass has used so far. Powerful is for computers
   with an NVIDIA card.
+- **Fast** recognition for English and Ukrainian speech: NVIDIA's Parakeet in a Ukrainian version, 670 MB. On a laptop with a
+  game running, half of the words were on screen after 1.3 s instead of 3.5 s with Standard. It is as accurate, but more
+  words change while you read. Russian and automatic detection keep using Whisper. SubGlass needs no new library for it.
 
 ### Changed
 

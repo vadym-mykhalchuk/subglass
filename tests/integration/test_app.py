@@ -20,7 +20,7 @@ from subglass.app import (
 )
 from subglass.audio.resampler import StreamingResampler
 from subglass.config.loader import data_dir, load_config
-from subglass.config.models_store import ModelMissingError
+from subglass.config.models_store import PARAKEET, ModelMissingError, choose_model
 from subglass.config.schema import SubGlassConfig, VadConfig
 from subglass.contracts.models import FRAME_MS, AudioFrame, now_ms
 from subglass.glossary.loader import LocalJsonGlossaryRepository
@@ -186,6 +186,24 @@ def test_speech_settings_change_while_running(make_app, qtbot) -> None:
     qtbot.waitUntil(lambda: load_config().translation.translate_uk_ru, timeout=2000)
 
 
+def test_fast_model_is_offered_where_it_works(make_app, qtbot) -> None:
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"
+    app = make_app(config)
+    panel = app.panel
+    qtbot.waitUntil(lambda: panel.phase == "ready", timeout=3000)
+    first = app._pipeline
+    panel.model.setCurrentIndex(panel.model.findData(PARAKEET))
+    qtbot.waitUntil(lambda: panel.phase == "ready" and app._pipeline not in (None, first))
+    assert panel.model.currentData() == PARAKEET and not panel.topic.isEnabled()
+    qtbot.waitUntil(lambda: load_config().asr.cpu_model_en == PARAKEET, timeout=2000)
+    second = app._pipeline
+    panel.spoken.setCurrentIndex(panel.spoken.findData("ru"))
+    qtbot.waitUntil(lambda: panel.phase == "ready" and app._pipeline not in (None, second))
+    assert panel.model.findData(PARAKEET) == -1 and panel.model.currentData() == "small"
+    assert panel.topic.isEnabled()
+
+
 def test_failed_model_download_keeps_the_old_one(make_app, qtbot) -> None:
     config = SubGlassConfig()
     config.asr.profile = "cpu"
@@ -248,6 +266,30 @@ def test_factory_chooses_providers(monkeypatch: pytest.MonkeyPatch, tmp_path) ->
     assert factory.provider("uk") is factory.provider("uk")  # one copy of the model in memory
     config.translation.mt_provider = "cloud_deepl"
     assert isinstance(factory.provider("uk"), CircuitBreakerTranslationProvider)
+
+
+@pytest.mark.parametrize(
+    ("spoken", "asked", "used"), [("en", 500, 256), ("uk", 0, 0), ("ru", 500, 500)]
+)
+def test_fast_model_gets_more_drafts(monkeypatch, tmp_path, spoken, asked, used) -> None:
+    monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
+    monkeypatch.setattr("subglass.vad.silero.OnnxSileroVad", lambda path: EnergyVad())
+    for name in ("ParakeetProvider", "FasterWhisperProvider"):
+        monkeypatch.setattr(app_module, name, lambda *_, kind=name, **options: kind)
+    built = {}
+    monkeypatch.setattr(
+        app_module, "Pipeline", lambda *parts: built.update(vad=parts[1], asr=parts[2])
+    )
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"
+    config.translation.mt_provider = "identity"
+    config.translation.source_lang = spoken
+    config.vad.partial_cadence_ms = asked
+    choose_model(config, PARAKEET, "cpu")
+    PipelineFactory(config, lambda e: None, lambda text: None).pipeline()
+    assert built["asr"] == ("FasterWhisperProvider" if spoken == "ru" else "ParakeetProvider")
+    assert built["vad"]._configured_cadence == round(used / FRAME_MS)
+    assert config.vad.partial_cadence_ms == asked  # the settings stay as they were
 
 
 def test_factory_translates_russian_only_when_asked(monkeypatch, tmp_path) -> None:

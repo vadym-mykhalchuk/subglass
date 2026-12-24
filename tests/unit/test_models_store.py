@@ -8,6 +8,7 @@ import pytest
 from subglass.config.models_store import (
     NLLB,
     OPUS_EN_UK,
+    PARAKEET,
     QUICKMT_EN_RU,
     SILERO,
     ModelMissingError,
@@ -16,6 +17,7 @@ from subglass.config.models_store import (
     asr_model_ids,
     choose_model,
     chosen_model,
+    offers_parakeet,
     required_models,
 )
 from subglass.config.schema import SubGlassConfig
@@ -130,8 +132,28 @@ def test_models_on_offer(profile: Profile, spoken: str) -> None:
     config.translation.source_lang = spoken
     known = ModelsStore()._models
     for name, (_, megabytes) in MODELS.items():
+        if name == PARAKEET:
+            continue
         choose_model(config, name, profile)
         assert chosen_model(config, profile) == name
         gpu, cpu = asr_model_ids(config, profile)
         size = sum(spec["size"] for spec in known[gpu or cpu]["files"].values())
         assert abs(size / 1e6 - megabytes) < 10
+
+
+def test_the_fast_model_only_hears_english_and_ukrainian() -> None:
+    config = SubGlassConfig()
+    choose_model(config, PARAKEET, "cpu")
+    size = sum(spec["size"] for spec in ModelsStore()._models[PARAKEET]["files"].values())
+    assert abs(size / 1e6 - MODELS[PARAKEET][1]) < 10
+    heard = {}
+    for spoken in ("en", "uk", "ru", "auto", "pl"):
+        config.translation.source_lang = spoken
+        heard[spoken] = chosen_model(config, "cpu")
+        assert offers_parakeet(config, "cpu") == (heard[spoken] == PARAKEET)
+    assert heard == {"en": PARAKEET, "uk": PARAKEET, "ru": "small", "auto": "small", "pl": "small"}
+    config.translation.source_lang = "en"  # a GPU failure needs a model that Whisper can load
+    assert asr_model_ids(config, "gpu") == (
+        "faster-whisper-large-v3-turbo",
+        "faster-whisper-small.en",
+    )

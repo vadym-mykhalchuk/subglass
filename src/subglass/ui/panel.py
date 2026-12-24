@@ -35,7 +35,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from subglass.config.models_store import Profile, chosen_model
+from subglass.config.models_store import PARAKEET, Profile, chosen_model, offers_parakeet
 from subglass.config.schema import SPOKEN, SubGlassConfig
 from subglass.contracts.models import GlossaryMatch, RenderedUtterance
 from subglass.ui.overlay_state import card_language, localized, utterance_html
@@ -53,6 +53,7 @@ TOPICS = {
 MODELS = {  # name, then the download in MB
     "base": (("Легке", "Light", "Лёгкое"), 150),
     "small": (("Звичайне", "Standard", "Обычное"), 490),
+    PARAKEET: (("Швидке", "Fast", "Быстрое"), 670),
     "large-v3-turbo": (("Потужне", "Powerful", "Мощное"), 1620),
 }
 SAMPLES = {
@@ -453,10 +454,13 @@ class Panel(QWidget):
         _fill(self.spoken, spoken, source)
         models = {}
         for name, (names, size) in MODELS.items():
+            if name == PARAKEET and not offers_parakeet(self.config, self._profile):
+                continue
             models[name] = t(*names) + t(f" · {size} МБ", f" · {size} MB", f" · {size} МБ")
             if name.startswith("large") and self._profile == "cpu":
                 models[name] += t(" · для NVIDIA", " · for NVIDIA", " · для NVIDIA")
-        _fill(self.model, models, chosen_model(self.config, self._profile))
+        chosen = chosen_model(self.config, self._profile)
+        _fill(self.model, models, chosen)
         self.only_cards.setChecked(not self.config.translation.translate_uk_ru)
         self.only_cards.setText(
             t(
@@ -481,7 +485,7 @@ class Panel(QWidget):
         targets = {k: name + original * (k == source) for k, name in LANGUAGES.items()}
         _fill(self.target, targets, current)
         _fill(self.topic, {k: t(*names) for k, names in TOPICS.items()}, self.config.asr.topic)
-        self.topic.setEnabled(source in ("auto", *SPOKEN))
+        self.topic.setEnabled(source in ("auto", *SPOKEN) and chosen != PARAKEET)  # takes no hints
         self.gloss.setText(t("Переклад термінів", "Term translations", "Перевод терминов"))
         self.gloss.setToolTip(
             t(

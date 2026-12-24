@@ -98,11 +98,17 @@ With **No translation (UKR, RUS)** on, Russian and Ukrainian speech is shown as 
 
 **Speech recognition** sets how strong a model to download. The old one keeps working until the new one is ready.
 
-| Choice | Whisper model | Download | A Russian or Ukrainian phrase on an i5-12450HX |
+| Choice | Model | Download | A Russian or Ukrainian phrase on an i5-12450HX |
 | :--- | :--- | ---: | :--- |
-| Light | `base` | 150 MB | 0.4 s, and clearly more mistakes, above all in Ukrainian |
-| Standard | `small` | 490 MB | 1 s |
-| Powerful | `large-v3-turbo` | 1.6 GB | 3.3 s and the fewest mistakes. Too slow for live captions without an NVIDIA card |
+| Light | Whisper `base` | 150 MB | 0.4 s, and clearly more mistakes, above all in Ukrainian |
+| Standard | Whisper `small` | 490 MB | 1 s |
+| Fast | Parakeet TDT 0.6B v3 | 670 MB | 0.4 s. For English and Ukrainian speech only |
+| Powerful | Whisper `large-v3-turbo` | 1.6 GB | 3.3 s and the fewest mistakes. Too slow for live captions without an NVIDIA card |
+
+**Fast** brings the captions sooner, but more words change while you read. With a game running on the same laptop, half of
+the words were on screen after 1.3 s instead of 3.5 s with Standard, and about 120 words a minute changed instead of 15.
+It made as many mistakes: 13 % wrong words on average in four talks with both. It takes no topic. For Russian or automatic
+detection SubGlass uses Standard instead.
 
 Choose Ukrainian, Polish, Russian or English captions. A topic helps the recogniser with specialist vocabulary. Preview font size and background opacity before starting. The first run downloads missing models. A retry reuses completed files.
 
@@ -123,7 +129,7 @@ For a portable install, extract the whole CPU or CUDA 12 archive and open `SubGl
 ```mermaid
 flowchart LR
     A[CaptureThread<br/>WASAPI loopback] --> B[VadChunkerThread<br/>Silero VAD]
-    B --> C[AsrWorkerThread<br/>faster-whisper]
+    B --> C[AsrWorkerThread<br/>faster-whisper or Parakeet]
     C --> D[TranslationGlossaryThread<br/>lock, translate, restore]
     D --> E[Main thread<br/>PyQt6 overlay]
 ```
@@ -229,6 +235,7 @@ Models are downloaded separately and keep their own licences:
 | Model | Used for | Licence |
 | :--- | :--- | :--- |
 | Whisper `base.en`, `base`, `small.en`, `small`, `large-v3-turbo` | Speech recognition | MIT |
+| [Parakeet TDT 0.6B v3 UK](https://huggingface.co/ihnatov-yuri/parakeet-tdt-0.6b-v3-uk) by Yurii Ihnatov, based on [NVIDIA's model](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), as [int8 ONNX by byte24](https://huggingface.co/byte24/parakeet-tdt-0.6b-v3-uk-int8-sherpa) | Fast speech recognition | CC-BY-4.0 |
 | Silero VAD v5 | Speech detection | MIT |
 | opus-mt-en-uk | English to Ukrainian | CC-BY-4.0 |
 | [quickmt-en-ru](https://huggingface.co/quickmt/quickmt-en-ru) | English to Russian | CC-BY-4.0 |

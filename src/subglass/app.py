@@ -16,13 +16,16 @@ from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QCursor
 from PyQt6.QtWidgets import QApplication, QSystemTrayIcon
 
+from subglass.asr.base import ASRProvider
 from subglass.asr.faster_whisper import FasterWhisperProvider
+from subglass.asr.parakeet import ParakeetProvider
 from subglass.asr.stabilizer import AsrStabilizer
 from subglass.asr.topics import DOMAIN_HINT as DOMAIN_HINT
 from subglass.asr.topics import topic_hint
 from subglass.audio.capture import CaptureThread
 from subglass.config.loader import asset_path, data_dir, load_config, save_config
 from subglass.config.models_store import (
+    PARAKEET,
     SILERO,
     ModelMissingError,
     ModelsStore,
@@ -65,6 +68,7 @@ from subglass.ui.win32_interop import (
 )
 
 UI_TICK_MS = 33
+FAST_CADENCE_MS = 256
 # Events worth a Windows notification. The event itself carries the English text.
 _NOTIFY = {
     "CONFIG_QUARANTINED": (
@@ -197,19 +201,27 @@ class PipelineFactory:
                         "GPU model unavailable. Using CPU.",
                     )
                 )
-        asr = FasterWhisperProvider(
-            cpu_model=lambda: self._ensure(cpu),
-            gpu_model=gpu_path,
-            source_lang=config.translation.source_lang,
-            compute_type_gpu=config.asr.compute_type_gpu,
-            compute_type_cpu=config.asr.compute_type_cpu,
-            health_callback=self._health,
-        )
+        asr: ASRProvider
+        vad = config.vad
+        if cpu == PARAKEET:
+            asr = ParakeetProvider(self._ensure(cpu), config.translation.source_lang)
+            # Its captions come sooner only if the drafts do too. Zero still means no drafts.
+            cadence = min(vad.partial_cadence_ms, FAST_CADENCE_MS)
+            vad = vad.model_copy(update={"partial_cadence_ms": cadence})
+        else:
+            asr = FasterWhisperProvider(
+                cpu_model=lambda: self._ensure(cpu),
+                gpu_model=gpu_path,
+                source_lang=config.translation.source_lang,
+                compute_type_gpu=config.asr.compute_type_gpu,
+                compute_type_cpu=config.asr.compute_type_cpu,
+                health_callback=self._health,
+            )
         return Pipeline(
             lambda emit, health: CaptureThread(
                 emit, config.audio.device_id, config.audio.watchdog_silence_ms, health
             ),
-            VadChunker(config.vad, engine),
+            VadChunker(vad, engine),
             asr,
             translator,
             AsrStabilizer(topic_hint(config)),
@@ -481,7 +493,7 @@ class SubGlassApp:
                 progress = int(progress_match[3])
                 task = (
                     t("Розпізнавання", "Speech recognition", "Распознавание")
-                    if "whisper" in model
+                    if model.startswith(("faster-whisper", "parakeet"))
                     else (
                         t("Виявлення мовлення", "Voice detection", "Обнаружение речи")
                         if "silero" in model

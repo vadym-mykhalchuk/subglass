@@ -95,6 +95,9 @@ def test_token_boundaries(matcher: GlossaryMatcher, text: str, expected: list[st
         ("Rust on the old car", 0),
         ("the Rust compiler", 2),
         ("Franz Kafka wrote novels, Kafka stores events", 1),
+        ("The V8 engine compiles code", 1),
+        ("The car with a V8 engine has no code", 0),
+        ("The paper used a page size of 4K", 1),
     ],
 )
 def test_context_rules(matcher: GlossaryMatcher, text: str, count: int) -> None:

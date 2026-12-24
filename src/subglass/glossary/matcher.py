@@ -151,9 +151,12 @@ class GlossaryMatcher:
 def _context_allows(entry: GlossaryEntry, text: str, start: int, end: int, it_talk: bool) -> bool:
     if entry.negative_context:
         left, right = _window(text, start, end, _NEGATIVE_WORDS)
+        names = [name.lower() for name in (entry.canonical_term, *entry.aliases)]
         for pattern in entry.negative_context:
             for hit in re.finditer(pattern, text[left:right], re.IGNORECASE):
-                if left + hit.start() <= start and end <= left + hit.end():
+                # "road closure" forbids only the closure inside it, "cars" any V8 engine nearby.
+                inside = left + hit.start() <= start and end <= left + hit.end()
+                if inside or not any(name in hit[0].lower() for name in names):
                     return False
     if (
         entry.term_id == "term_pod"

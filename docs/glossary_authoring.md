@@ -42,7 +42,7 @@ An entry with the same `term_id` as an earlier pack replaces that entry.
 | `uk_gloss`, `ru_gloss` | Also the names by which the term is found in Ukrainian and Russian speech, in any case ending. A name with a comma or a slash is not searched for. A term with `required_context` counts there only while the talk is about IT |
 | `lock_mode` | Overrides the global mode for this term |
 | `target_aliases` | Translations to replace when the translator loses the term |
-| `negative_context` | Regular expressions around the term that forbid locking (`road closure`) |
+| `negative_context` | Regular expressions that forbid locking: a phrase with the term (`road closure`) or a word up to three words away (`car` near *V8 engine*) |
 | `required_context` | At least one must match in the same clause (`promise` near `async`) |
 | `it_talk_is_enough` | `true` lifts `required_context` while the talk is about IT: three different terms were heard in the last three minutes. Leave it out for words that keep their everyday meaning there (*promise*, *temperature*) |
 

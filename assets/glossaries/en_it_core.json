@@ -29504,7 +29504,7 @@
         "\\bARM\\b"
       ],
       "negative_context": [
-        "\\bpaper\\b",
+        "\\bpaper\\s+page\\s+sizes?\\b",
         "\\bpage\\s+size\\s+(?:A4|letter)\\b"
       ],
       "it_talk_is_enough": true

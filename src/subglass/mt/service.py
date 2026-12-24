@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import time
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 
 from subglass.contracts.models import (
     GlossaryMatch,
@@ -82,11 +82,21 @@ class GlossaryTranslationService:
     def target_lang(self) -> str:
         return self._route[1]
 
-    def translate(self, transcript: TranscriptSegment) -> TranslationSegment:
-        started = time.perf_counter()
+    def warmup(self, languages: Iterable[str]) -> None:
+        """Patterns for Russian or Ukrainian take 0.7 s to build. The first phrase must not wait."""
+        self._load_glossary()
+        for spoken in languages:
+            self._matcher.protect("", "exact", "nmt_token", spoken=spoken)
+
+    def _load_glossary(self) -> dict[str, GlossaryEntry]:
         entries = self._repository.entries()
         if entries is not self._entries:
             self._entries, self._matcher = entries, GlossaryMatcher(entries)
+        return entries
+
+    def translate(self, transcript: TranscriptSegment) -> TranslationSegment:
+        started = time.perf_counter()
+        entries = self._load_glossary()
         provider, target_lang, others = self._route  # the UI may swap them any time
         spoken = transcript.source_lang
         provider = others.get(spoken, provider)

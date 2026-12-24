@@ -45,6 +45,9 @@ class FakeFactory:
         if self.config.asr.cpu_model_en == "base.en":
             raise ModelMissingError("base.en", data_dir())
 
+    def forget_unused(self) -> None:
+        self.forgot = self.config.translation.target_lang
+
     def others(self, language: str) -> dict[str, IdentityTranslationProvider]:
         return {}
 
@@ -156,6 +159,7 @@ def test_language_switch(make_app, qtbot) -> None:
     app.tray.languages["en"].trigger()
     qtbot.waitUntil(lambda: app._pipeline.translator.target_lang == "en", timeout=2000)
     qtbot.waitUntil(lambda: load_config().translation.target_lang == "en", timeout=2000)
+    assert app._factory.forgot == "en"  # the Ukrainian model does not stay in memory
 
     app.tray.languages["pl"].trigger()  # its model cannot be loaded
     qtbot.waitUntil(app.tray.languages["en"].isChecked, timeout=2000)
@@ -279,7 +283,7 @@ def test_fast_model_gets_more_drafts(monkeypatch, tmp_path, spoken, asked, used)
         monkeypatch.setattr(app_module, name, lambda *_, kind=name, **options: kind)
     built = {}
     monkeypatch.setattr(
-        app_module, "Pipeline", lambda *parts: built.update(vad=parts[1], asr=parts[2])
+        app_module, "Pipeline", lambda *parts: built.update(vad=parts[1], asr=parts[2], mt=parts[3])
     )
     config = SubGlassConfig()
     config.asr.profile = "cpu"
@@ -291,6 +295,7 @@ def test_fast_model_gets_more_drafts(monkeypatch, tmp_path, spoken, asked, used)
     assert built["asr"] == ("FasterWhisperProvider" if spoken == "ru" else "ParakeetProvider")
     assert built["vad"]._configured_cadence == round(used / FRAME_MS)
     assert config.vad.partial_cadence_ms == asked  # the settings stay as they were
+    assert set(built["mt"]._matcher._native) == {spoken} - {"en"}  # the first phrase does not wait
 
 
 def test_factory_translates_russian_only_when_asked(monkeypatch, tmp_path) -> None:

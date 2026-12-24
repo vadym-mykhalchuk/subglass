@@ -140,9 +140,13 @@ class PipelineFactory:
         )
 
     def download(self) -> None:
-        needed = required_models(self._config, self._profile)
-        for model_id in needed:
+        for model_id in required_models(self._config, self._profile):
             self._ensure(model_id)
+        self.forget_unused()
+
+    def forget_unused(self) -> None:
+        """Each translation model takes 300 to 600 MB of memory."""
+        needed = required_models(self._config, self._profile)
         self._local = {name: model for name, model in self._local.items() if name in needed}
 
     def others(self, target_lang: str) -> dict[str, TranslationProvider]:
@@ -188,6 +192,8 @@ class PipelineFactory:
             self._health,
             self.others(target_lang),
         )
+        spoken = config.translation.source_lang
+        translator.warmup(SPOKEN if spoken == "auto" else (spoken,))
         gpu_path = None
         if gpu:
             try:
@@ -854,6 +860,7 @@ class SubGlassApp:
             else:
                 if not self._closing.is_set() and request == self._switch_id:
                     translator.switch(provider, language, others)
+                    self._factory.forget_unused()
                     self.report(
                         PipelineHealthEvent("translator", "info", "LANGUAGE_CHANGED", language)
                     )

@@ -2,22 +2,18 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable
 
-from PyQt6.QtCore import QPoint, QPointF, QRectF, Qt, pyqtSignal
+from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import (
     QCloseEvent,
     QColor,
-    QHideEvent,
     QIcon,
     QLinearGradient,
     QPainter,
-    QPainterPath,
     QPaintEvent,
     QPen,
     QPixmap,
-    QRadialGradient,
 )
 from PyQt6.QtWidgets import (
     QApplication,
@@ -36,10 +32,9 @@ from PyQt6.QtWidgets import (
 
 from subglass.config.models_store import PARAKEET, Profile, chosen_model, offers_parakeet
 from subglass.config.schema import SPOKEN, SubGlassConfig
-from subglass.contracts.models import GlossaryMatch, RenderedUtterance
-from subglass.ui.overlay_state import card_language, localized, utterance_html
-from subglass.ui.overlay_window import close_cards, leave_card, show_card
+from subglass.ui.overlay_state import localized
 from subglass.ui.panel_text import PanelText, Phase
+from subglass.ui.preview import Preview
 
 LANGUAGES = {"uk": "Українська", "en": "English", "pl": "Polski", "ru": "Русский"}
 TOPICS = {
@@ -56,23 +51,6 @@ MODELS = {  # name, then the download in MB
     PARAKEET: (("Швидке", "Fast", "Быстрое"), 670),
     "large-v3-turbo": (("Потужне", "Powerful", "Мощное"), 1620),
 }
-SAMPLES = {
-    "uk": "Ми вже очистили cache, але нічого не змінилося.",
-    "en": "We already cleared the cache, but nothing changed.",
-    "pl": "Wyczyściliśmy już cache, ale nic się nie zmieniło.",
-    "ru": "Мы уже очистили cache, но ничего не изменилось.",
-}
-SAMPLE_TERM = GlossaryMatch(
-    *("term_cache", "cache", "cache", "", 0, 5, "", "exact"),
-    definition_short="Швидке сховище з копіями даних, до яких часто звертаються, щоб не отримувати "
-    "їх щоразу з повільнішого джерела.",
-    uk_gloss="кеш",
-    definition_ru="Быстрое хранилище с копиями данных, к которым часто обращаются, "
-    "чтобы не получать их каждый раз из более медленного источника.",
-    ru_gloss="кеш",
-    definition_en="Fast storage with copies of data that is needed often, "
-    "so that it does not have to come from a slower source every time.",
-)
 _PHASE_COLORS = {"ready": "#3ddc84", "degraded": "#ffb020", "retry": "#ff8585"}
 STYLE = """
 QWidget#root, QScrollArea, QScrollArea > QWidget > QWidget {background:#11141e}
@@ -151,101 +129,6 @@ class Selector(QComboBox):
         painter.end()
 
 
-class Preview(QWidget):
-    """A painted sunset behind a sample caption with a term that opens a real card."""
-
-    def __init__(self, config: SubGlassConfig) -> None:
-        super().__init__()
-        self.setMinimumHeight(132)
-        self.config = config
-        self.target = config.translation.target_lang
-        self.caption = QLabel()
-        self.caption.setWordWrap(True)
-        self.caption.setTextInteractionFlags(
-            Qt.TextInteractionFlag.LinksAccessibleByMouse
-            | Qt.TextInteractionFlag.LinksAccessibleByKeyboard
-        )
-        self.caption.linkActivated.connect(self.show_term)
-        self.caption.linkHovered.connect(self.show_term)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 0, 14, 14)
-        layout.addStretch()
-        layout.addWidget(self.caption)
-        self.refresh()
-
-    def hideEvent(self, a0: QHideEvent | None) -> None:
-        super().hideEvent(a0)
-        close_cards(self.caption)
-
-    def refresh(self) -> None:
-        close_cards(self.caption)
-        ui = self.config.ui
-        text = SAMPLES.get(self.target, SAMPLE_TERM.canonical_term)
-        self.caption.setText(
-            utterance_html(RenderedUtterance("", 1, "", text, [SAMPLE_TERM], True, 0, 0))
-        )
-        self.caption.setStyleSheet(
-            f"QLabel {{font:500 {ui.font_size_pt}pt 'Segoe UI';padding:9px 13px;border-radius:11px;"
-            f"background:rgba(12,16,24,{round(ui.opacity * 255)})}}"
-        )
-
-    def show_term(self, link: str) -> None:
-        if link:
-            if self.caption.underMouse():
-                self.caption.setSelection(0, 0)  # the dotted focus frame is for the keyboard
-            elif close_cards(self.caption):  # Enter opens the card, and Enter closes it
-                return
-            box = self.caption.geometry()
-            at = self.mapToGlobal(QPoint(box.x() + 24, box.center().y()))
-            language = card_language(self.target, self.config.runtime.ui_language)
-            gap = box.height() // 2
-            points = self.config.ui.font_size_pt
-            show_card(self.caption, SAMPLE_TERM, at, gap, gap, points, language)
-        else:
-            leave_card(self.caption)
-
-    def paintEvent(self, event: QPaintEvent | None) -> None:
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        w, h = self.width(), self.height()
-        clip = QPainterPath()
-        clip.addRoundedRect(QRectF(self.rect()), 16, 16)
-        p.setClipPath(clip)
-        sky = QLinearGradient(0, 0, 0, h)
-        for stop, color in [(0, "#354177"), (0.40, "#977fc2"), (0.68, "#f2ad9c"), (1, "#faaf8f")]:
-            sky.setColorAt(stop, QColor(color))
-        p.fillRect(self.rect(), sky)
-        sun = QPointF(w * 0.72, 42)
-        glow = QRadialGradient(sun, 130)
-        glow.setColorAt(0, QColor(255, 223, 171, 215))
-        glow.setColorAt(1, QColor(255, 173, 139, 0))
-        p.fillRect(self.rect(), glow)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor("#ffedce"))
-        p.drawEllipse(sun, 24, 24)
-        for i in range(38):
-            p.setBrush(QColor(255, 255, 255, 90 + i % 4 * 30))
-            p.drawEllipse(QPointF(w * ((i * 47) % 101) / 101, 5 + (i * 23) % 51), 0.7, 0.7)
-        for j, col in enumerate(("#665986", "#494a78", "#30395f", "#192341")):
-            path = QPainterPath()
-            path.moveTo(0, h)
-            for x in range(w + 1):
-                u = x / w
-                height = (
-                    56
-                    + 22 * j
-                    + 18 * math.sin(6 * u + j * 2)
-                    + 10 * math.sin(15 * u + j * 8)
-                    + 5 * math.sin(37 * u + j * 3)
-                    + 1.6 * math.sin(93 * u + 1)
-                    + 0.75 * math.cos(x * 0.58)
-                )
-                path.lineTo(x, height)
-            path.lineTo(w, h)
-            p.fillPath(path, QColor(col))
-        p.end()
-
-
 def label(style: str) -> QLabel:
     box = QLabel()
     box.setObjectName(style)
@@ -291,6 +174,29 @@ class Panel(QWidget):
         self.setWindowIcon(icon)
         self.setObjectName("root")
         self.setStyleSheet(STYLE)
+        self.preview = Preview(config)
+        # From top to bottom, as it is on the screen.
+        layout = self._scrolled_layout()
+        layout.addLayout(self._header(icon))
+        layout.addWidget(self.preview)
+        layout.addLayout(self._state_lines())
+        layout.addWidget(self.progress)
+        layout.addWidget(self._settings())
+        layout.addWidget(self._main_button())
+        layout.addWidget(self.shortcuts)
+        layout.addLayout(self._footer())
+        layout.addStretch(1)
+        self.relabel()
+        self.move_button.setEnabled(False)
+        self.hide_subs.setEnabled(False)
+        screen = QApplication.primaryScreen()
+        self.resize(614, min(760, screen.availableGeometry().height() - 60) if screen else 760)
+        self.setMinimumSize(500, 350)
+
+    # --- parts of the window ---------------------------------------------------------------
+
+    def _scrolled_layout(self) -> QVBoxLayout:
+        """On a low screen the content scrolls instead of being squeezed."""
         body = QWidget()
         scroll = QScrollArea()
         scroll.setWidget(body)
@@ -303,78 +209,85 @@ class Panel(QWidget):
         layout = QVBoxLayout(body)
         layout.setSpacing(14)
         layout.setContentsMargins(26, 22, 26, 16)
-        top = QHBoxLayout()
-        top.setSpacing(12)
+        return layout
+
+    def _header(self, icon: QIcon) -> QHBoxLayout:
+        """The logo, the state in one word and the language of the interface."""
+        row = QHBoxLayout()
+        row.setSpacing(12)
         logo = QLabel()
         logo.setPixmap(icon.pixmap(38, 38))
-        top.addWidget(logo)
+        row.addWidget(logo)
         brand = label("brand")
         brand.setText("SubGlass")
-        top.addWidget(brand)
-        top.addStretch()
+        row.addWidget(brand)
+        row.addStretch()
         self.tag = label("tag")
-        top.addWidget(self.tag, alignment=Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.tag, alignment=Qt.AlignmentFlag.AlignVCenter)
         self.locale_box = Selector()
         self.locale_box.setCursor(Qt.CursorShape.PointingHandCursor)
         for key in ("uk", "ru", "en"):
             self.locale_box.addItem(LANGUAGES[key], key)
-        self.locale_box.setCurrentIndex(self.locale_box.findData(config.runtime.ui_language))
+        self.locale_box.setCurrentIndex(self.locale_box.findData(self.config.runtime.ui_language))
         self.locale_box.currentIndexChanged.connect(self._locale)
-        top.addWidget(self.locale_box)
-        layout.addLayout(top)
-        self.preview = Preview(config)
-        layout.addWidget(self.preview)
-        title = QVBoxLayout()
-        title.setSpacing(3)
+        row.addWidget(self.locale_box)
+        return row
+
+    def _state_lines(self) -> QVBoxLayout:
+        """What happens now and what to do about it, with a bar while something downloads."""
+        lines = QVBoxLayout()
+        lines.setSpacing(3)
         self.title = label("headline")
         self.info = label("sub")
         self.info.setWordWrap(True)
-        self.info.setMinimumHeight(37)
+        self.info.setMinimumHeight(37)  # two lines, so that nothing below jumps
         self.info.setAlignment(Qt.AlignmentFlag.AlignTop)
-        title.addWidget(self.title)
-        title.addWidget(self.info)
-        layout.addLayout(title)
+        lines.addWidget(self.title)
+        lines.addWidget(self.info)
         self.progress = QProgressBar()
         self.progress.setTextVisible(False)
         self.progress.setFixedHeight(6)
         self.progress.hide()
-        layout.addWidget(self.progress)
+        return lines
+
+    def _settings(self) -> QFrame:
         card = QFrame()
         card.setObjectName("card")
-        settings = QVBoxLayout(card)
-        settings.setSpacing(12)
-        settings.setContentsMargins(16, 14, 16, 16)
-        layout.addWidget(card)
-        fields = QGridLayout()
-        fields.setHorizontalSpacing(20)
-        fields.setVerticalSpacing(6)
-        self.spoken = Selector()
-        self.target = Selector()
-        self.model = Selector()
-        self.topic = Selector()
+        layout = QVBoxLayout(card)
+        layout.setSpacing(12)
+        layout.setContentsMargins(16, 14, 16, 16)
+        layout.addLayout(self._fields())
+        layout.addLayout(self._switches())
+        return card
+
+    def _fields(self) -> QGridLayout:
+        """Four lists and two sliders in two columns, each under its caption."""
+        self.spoken, self.target = Selector(), Selector()
+        self.model, self.topic = Selector(), Selector()
         self.font_slider = QSlider(Qt.Orientation.Horizontal)
-        self.opacity = QSlider(Qt.Orientation.Horizontal)
         self.font_slider.setRange(10, 32)
+        self.font_slider.setValue(self.config.ui.font_size_pt)
+        self.opacity = QSlider(Qt.Orientation.Horizontal)
         self.opacity.setRange(20, 100)
-        self.font_slider.setValue(config.ui.font_size_pt)
-        self.opacity.setValue(round(config.ui.opacity * 100))
-        self.labels = []
+        self.opacity.setValue(round(self.config.ui.opacity * 100))
         self._controls = (
             *(self.spoken, self.target, self.model, self.topic),
             *(self.font_slider, self.opacity),
         )
-        for i, control in enumerate(self._controls):
-            caption = label("legend")
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(20)
+        grid.setVerticalSpacing(6)
+        self.labels = [label("legend") for _ in self._controls]
+        for i, (caption, control) in enumerate(zip(self.labels, self._controls, strict=True)):
+            row, column = divmod(i, 2)
             caption.setBuddy(control)
-            self.labels.append(caption)
-            fields.addWidget(caption, (i // 2) * 3, i % 2)
-            fields.addWidget(control, (i // 2) * 3 + 1, i % 2)
-            fields.setColumnStretch(i % 2, 1)
+            grid.addWidget(caption, row * 3, column)
+            grid.addWidget(control, row * 3 + 1, column)
+            grid.setColumnStretch(column, 1)
             control.setCursor(Qt.CursorShape.PointingHandCursor)
-        fields.setRowMinimumHeight(2, 4)
-        fields.setRowMinimumHeight(5, 4)
+        for gap in (2, 5):  # every third row is empty and keeps the pairs apart
+            grid.setRowMinimumHeight(gap, 4)
         self.model.setMinimumWidth(1)  # its long lines must not push the columns apart
-        settings.addLayout(fields)
         self.target.currentIndexChanged.connect(self._target)
         for box, signal in (
             (self.topic, self.topic_changed),
@@ -384,44 +297,43 @@ class Panel(QWidget):
             box.currentIndexChanged.connect(lambda _, b=box, s=signal: s.emit(b.currentData()))
         self.font_slider.valueChanged.connect(self._style)
         self.opacity.valueChanged.connect(self._style)
-        actions = QGridLayout()
-        actions.setHorizontalSpacing(20)
-        actions.setVerticalSpacing(8)
-        self.move_button = button()
-        self.hide_subs = button()
-        self.gloss = button()
-        self.only_cards = button()
-        for i, action in enumerate((self.move_button, self.hide_subs, self.gloss, self.only_cards)):
-            action.setCheckable(True)
-            actions.addWidget(action, i // 2, i % 2)
-        self.gloss.setChecked(config.glossary.lock_mode == "bilingual_gloss")
-        settings.addLayout(actions)
+        return grid
+
+    def _switches(self) -> QGridLayout:
+        """Four buttons that stay pressed. `SubGlassApp` decides what they do."""
+        self.move_button, self.hide_subs = button(), button()
+        self.gloss, self.only_cards = button(), button()
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(20)
+        grid.setVerticalSpacing(8)
+        for i, switch in enumerate((self.move_button, self.hide_subs, self.gloss, self.only_cards)):
+            switch.setCheckable(True)
+            grid.addWidget(switch, i // 2, i % 2)
+        self.gloss.setChecked(self.config.glossary.lock_mode == "bilingual_gloss")
+        return grid
+
+    def _main_button(self) -> QPushButton:
+        """Start, pause or try again, and the hotkeys under it."""
         self.primary = button("primary")
         self.primary.clicked.connect(self.primary_clicked)
         self.primary.setDefault(True)
-        layout.addWidget(self.primary)
         self.shortcuts = label("sub")
         self.shortcuts.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.shortcuts.setWordWrap(True)
-        layout.addWidget(self.shortcuts)
-        foot = QHBoxLayout()
-        self.folder = button("link")
-        self.dismiss = button("link")
+        return self.primary
+
+    def _footer(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        self.folder, self.dismiss, self.exit = button("link"), button("link"), button("link")
         self.dismiss.clicked.connect(self.close)
-        self.exit = button("link")
         self.exit.clicked.connect(self.exit_requested)
-        foot.addWidget(self.folder)
-        foot.addStretch()
-        foot.addWidget(self.dismiss)
-        foot.addWidget(self.exit)
-        layout.addLayout(foot)
-        layout.addStretch(1)
-        self.relabel()
-        self.move_button.setEnabled(False)
-        self.hide_subs.setEnabled(False)
-        screen = QApplication.primaryScreen()
-        self.resize(614, min(760, screen.availableGeometry().height() - 60) if screen else 760)
-        self.setMinimumSize(500, 350)
+        row.addWidget(self.folder)
+        row.addStretch()
+        row.addWidget(self.dismiss)
+        row.addWidget(self.exit)
+        return row
+
+    # --- words -----------------------------------------------------------------------------
 
     def tr2(self, uk: str, en: str, ru: str) -> str:
         return localized(self.config.runtime.ui_language, uk, en, ru)
@@ -431,6 +343,13 @@ class Panel(QWidget):
         self.relabel()
 
     def relabel(self) -> None:
+        """Write everything again after a change of the interface language or of the settings."""
+        self._name_fields()
+        self._fill_lists()
+        self._name_buttons()
+        self.reflect(self.move_button.isChecked(), self.hide_subs.isChecked())
+
+    def _name_fields(self) -> None:
         t = self.tr2
         self.locale_box.setAccessibleName(
             t("Мова інтерфейсу", "Interface language", "Язык интерфейса")
@@ -441,7 +360,10 @@ class Panel(QWidget):
         self.labels[3].setText(t("Тема розмови", "Speech topic", "Тема разговора"))
         self._values()
         for control, caption in zip(self._controls, self.labels, strict=True):
-            control.setAccessibleName(caption.text())
+            control.setAccessibleName(caption.text())  # screen readers say this
+
+    def _fill_lists(self) -> None:
+        t = self.tr2
         source = self.config.translation.source_lang
         spoken = {
             "en": t("Англійська", "English", "Английский"),
@@ -450,6 +372,18 @@ class Panel(QWidget):
             "ru": t("Російська", "Russian", "Русский"),
         }
         _fill(self.spoken, spoken, source)
+        chosen = chosen_model(self.config, self._profile)
+        _fill(self.model, self._models_on_offer(), chosen)
+        original = t(" · оригінал", " · original", " · оригинал")
+        targets = {k: name + original * (k == source) for k, name in LANGUAGES.items()}
+        _fill(
+            self.target, targets, self.target.currentData() or self.config.translation.target_lang
+        )
+        _fill(self.topic, {k: t(*names) for k, names in TOPICS.items()}, self.config.asr.topic)
+        self.topic.setEnabled(source in ("auto", *SPOKEN) and chosen != PARAKEET)  # takes no hints
+
+    def _models_on_offer(self) -> dict[str, str]:
+        t = self.tr2
         models = {}
         for name, (names, size) in MODELS.items():
             if name == PARAKEET and not offers_parakeet(self.config, self._profile):
@@ -457,9 +391,12 @@ class Panel(QWidget):
             models[name] = t(*names) + t(f" · {size} МБ", f" · {size} MB", f" · {size} МБ")
             if name.startswith("large") and self._profile == "cpu":
                 models[name] += t(" · для NVIDIA", " · for NVIDIA", " · для NVIDIA")
-        chosen = chosen_model(self.config, self._profile)
-        _fill(self.model, models, chosen)
+        return models
+
+    def _name_buttons(self) -> None:
+        t, keys = self.tr2, self.config.ui
         self.only_cards.setChecked(not self.config.translation.translate_uk_ru)
+        self.only_cards.setEnabled(self.config.translation.source_lang in ("auto", "uk", "ru"))
         self.only_cards.setText(
             t(
                 "Без перекладу (укр., рос.)",
@@ -477,13 +414,6 @@ class Panel(QWidget):
                 "У терминов есть карточки на языке субтитров.",
             )
         )
-        self.only_cards.setEnabled(source in ("auto", "uk", "ru"))
-        current = self.target.currentData() or self.config.translation.target_lang
-        original = t(" · оригінал", " · original", " · оригинал")
-        targets = {k: name + original * (k == source) for k, name in LANGUAGES.items()}
-        _fill(self.target, targets, current)
-        _fill(self.topic, {k: t(*names) for k, names in TOPICS.items()}, self.config.asr.topic)
-        self.topic.setEnabled(source in ("auto", *SPOKEN) and chosen != PARAKEET)  # takes no hints
         self.gloss.setText(t("Переклад термінів", "Term translations", "Перевод терминов"))
         self.gloss.setToolTip(
             t(
@@ -492,25 +422,20 @@ class Panel(QWidget):
                 "Добавляет перевод в скобках: closure (замыкание). Для русского и украинского.",
             )
         )
-        self.move_button.setToolTip(self.config.ui.hotkey_toggle_interactive)
-        self.hide_subs.setToolTip(self.config.ui.hotkey_hide)
-        keys = self.config.ui
+        self.move_button.setToolTip(keys.hotkey_toggle_interactive)
+        self.hide_subs.setToolTip(keys.hotkey_hide)
         self.primary.setToolTip(keys.hotkey_pause)
-        self.shortcuts.setText(
-            "   ·   ".join(
-                (
-                    t("Перемістити", "Move", "Переместить")
-                    + "  "
-                    + (keys.hotkey_toggle_interactive or "—"),
-                    t("Пауза", "Pause", "Пауза") + "  " + (keys.hotkey_pause or "—"),
-                    t("Сховати", "Hide", "Скрыть") + "  " + (keys.hotkey_hide or "—"),
-                )
-            )
+        hotkeys = (
+            (t("Перемістити", "Move", "Переместить"), keys.hotkey_toggle_interactive),
+            (t("Пауза", "Pause", "Пауза"), keys.hotkey_pause),
+            (t("Сховати", "Hide", "Скрыть"), keys.hotkey_hide),
         )
+        self.shortcuts.setText("   ·   ".join(f"{name}  {key or '—'}" for name, key in hotkeys))
         self.folder.setText(t("Файли й журнали", "Files and logs", "Файлы и журналы"))
         self.dismiss.setText(t("Згорнути в трей", "Send to tray", "Свернуть в трей"))
         self.exit.setText(t("Вийти", "Quit", "Выйти"))
-        self.reflect(self.move_button.isChecked(), self.hide_subs.isChecked())
+
+    # --- what the user changes, and what SubGlassApp shows ----------------------------------
 
     def _target(self) -> None:
         chosen = self.target.currentData()
@@ -556,43 +481,51 @@ class Panel(QWidget):
         )
 
     def display(self, text: PanelText) -> None:
-        self.phase = phase = text.phase
+        """Show another state. `describe()` has chosen the words, here they reach the widgets."""
+        self.phase = text.phase
+        loading = text.phase == "loading"
         self.title.setText(text.title)
         self.info.setText(text.info)
         self.primary.setText(text.action)
         # A disabled button passes the focus on, and Enter would then open the logs folder.
-        if phase == "loading" and self.focusWidget() is self.primary:
+        if loading and self.focusWidget() is self.primary:
             self.setFocus()
-        self.primary.setEnabled(phase != "loading")
-        if phase != "loading" and self.focusWidget() is self:
+        self.primary.setEnabled(not loading)
+        if not loading and self.focusWidget() is self:
             self.primary.setFocus()
         # Bright only when it starts something, quiet when it would stop the captions.
-        self.primary.setProperty("running", phase in ("ready", "degraded", "reconnecting"))
+        self.primary.setProperty("running", text.phase in ("ready", "degraded", "reconnecting"))
         self.primary.setStyleSheet("")  # Qt does not restyle after a property change
-        spoken = self.config.translation.source_lang
-        self.only_cards.setEnabled(phase != "loading" and spoken in ("auto", "uk", "ru"))
-        for box in (self.target, self.spoken, self.model):
-            box.setEnabled(phase != "loading")
-        self.move_button.setEnabled(True)
-        self.hide_subs.setEnabled(True)
+        self._allow_changes(loading)
         self.dismiss.setVisible(self.active and self.tray_available())
-        self.gloss.setEnabled(self.target.currentData() in ("uk", "ru"))
         self.progress.setVisible(text.progress is not None)
         if text.progress is not None:
             self.progress.setValue(text.progress)
-        self.tag.setStyleSheet(f"color:{_PHASE_COLORS.get(phase, '#b8a9ff')}")
-        self.tag.setText(
-            "●  "
-            + {
-                "setup": self.tr2("Перший запуск", "Welcome", "Первый запуск"),
-                "loading": self.tr2("Підготовка", "Preparing", "Подготовка"),
-                "ready": self.tr2("Активно", "Live", "Активно"),
-                "paused": self.tr2("Пауза", "Paused", "Пауза"),
-                "retry": self.tr2("Помилка", "Error", "Ошибка"),
-                "degraded": self.tr2("Локально", "Local", "Локально"),
-                "reconnecting": self.tr2("Підключення", "Connecting", "Подключение"),
-            }[phase]
-        )
+        self._show_tag()
+
+    def _allow_changes(self, loading: bool) -> None:
+        """While models load, nothing may ask for other ones."""
+        spoken = self.config.translation.source_lang
+        self.only_cards.setEnabled(not loading and spoken in ("auto", "uk", "ru"))
+        for box in (self.target, self.spoken, self.model):
+            box.setEnabled(not loading)
+        self.move_button.setEnabled(True)
+        self.hide_subs.setEnabled(True)
+        self.gloss.setEnabled(self.target.currentData() in ("uk", "ru"))
+
+    def _show_tag(self) -> None:
+        t = self.tr2
+        names: dict[Phase, str] = {
+            "setup": t("Перший запуск", "Welcome", "Первый запуск"),
+            "loading": t("Підготовка", "Preparing", "Подготовка"),
+            "ready": t("Активно", "Live", "Активно"),
+            "paused": t("Пауза", "Paused", "Пауза"),
+            "retry": t("Помилка", "Error", "Ошибка"),
+            "degraded": t("Локально", "Local", "Локально"),
+            "reconnecting": t("Підключення", "Connecting", "Подключение"),
+        }
+        self.tag.setStyleSheet(f"color:{_PHASE_COLORS.get(self.phase, '#b8a9ff')}")
+        self.tag.setText(f"●  {names[self.phase]}")
 
     def reveal(self) -> None:
         self.showNormal()

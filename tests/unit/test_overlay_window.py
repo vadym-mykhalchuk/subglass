@@ -23,9 +23,11 @@ from subglass.contracts.models import (
 )
 from subglass.glossary.loader import LocalJsonGlossaryRepository
 from subglass.ui import overlay_window, win32_interop
-from subglass.ui.overlay_window import Card, OverlayWindow
-from subglass.ui.panel import SAMPLE_TERM, SAMPLES, Panel
+from subglass.ui.card import LEAVE_MS, Card, close_cards
+from subglass.ui.overlay_window import OverlayWindow
+from subglass.ui.panel import Panel
 from subglass.ui.panel_text import PanelText
+from subglass.ui.preview import SAMPLE_TERM, SAMPLES
 from subglass.ui.tray import SystemTrayController
 from subglass.ui.win32_interop import GlobalHotkeyManager, parse_hotkey
 
@@ -134,7 +136,7 @@ def test_terms_are_found_in_both_modes(window: OverlayWindow) -> None:
 
 def test_definition_card(window: OverlayWindow, point) -> None:
     def open_card(term: GlossaryMatch = CLOSURE, up: int = 20) -> Card:
-        overlay_window.close_cards(window)
+        close_cards(window)
         (card,) = point(term, up)
         return card
 
@@ -179,7 +181,7 @@ def test_card_closes_after_the_mouse_unless_it_is_pinned(window, point, qtbot) -
     qtbot.mouseClick(card, left)
     window.show_payload(payload("інше речення"))  # the subtitles went on
     point(None)
-    qtbot.wait(overlay_window._LEAVE_MS + 100)
+    qtbot.wait(LEAVE_MS + 100)
     assert cards(window) == [card] == point()  # and the term does not open a second one
     assert len(point(replace(CLOSURE, term_id="other"))) == 2
 
@@ -208,7 +210,7 @@ def test_card_stays_above_the_subtitles(window: OverlayWindow, point) -> None:
 
 def test_card_is_hidden_from_screen_share_with_the_subtitles(window: OverlayWindow, point) -> None:
     assert affinity(point()[0]) == win32_interop.WDA_NONE
-    overlay_window.close_cards(window)
+    close_cards(window)
     assert win32_interop.hide_from_capture(int(window.winId()), True)
     assert affinity(point()[0]) == win32_interop.WDA_EXCLUDEFROMCAPTURE
 

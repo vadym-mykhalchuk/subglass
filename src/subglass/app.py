@@ -44,8 +44,9 @@ from subglass.mt.base import IdentityTranslationProvider
 from subglass.observability.logging import LOGGER, log_health, setup_logging
 from subglass.pipeline.factory import PipelineFactory, resolve_profile
 from subglass.pipeline.orchestrator import Pipeline
+from subglass.ui.card import Card
 from subglass.ui.overlay_state import SubtitleState, card_language
-from subglass.ui.overlay_window import Card, OverlayWindow
+from subglass.ui.overlay_window import OverlayWindow
 from subglass.ui.panel import Panel, brand_icon
 from subglass.ui.panel_text import PanelState, describe
 from subglass.ui.tray import SystemTrayController

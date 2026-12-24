@@ -51,10 +51,12 @@ _panel_event = kernel32.CreateEventW(None, False, False, _OPEN_PANEL)
 
 
 def request_panel() -> None:
+    """Ask the SubGlass that already runs to show its panel."""
     kernel32.SetEvent(_panel_event)
 
 
 def panel_requested() -> bool:
+    """Has somebody started SubGlass again? The answer is True only once."""
     return bool(_panel_event and kernel32.WaitForSingleObject(_panel_event, 0) == 0)
 
 
@@ -65,10 +67,13 @@ def is_first_instance(name: str = "SubGlass.single-instance") -> bool:
 
 
 def set_application_identity() -> None:
+    """Without it the taskbar files the window under Python."""
     shell32.SetCurrentProcessExplicitAppUserModelID(_APP_ID)
 
 
 class _PropertyKey(ctypes.Structure):
+    """The name of one property that the Windows shell keeps for a window."""
+
     _fields_ = [("group", ctypes.c_char * 16), ("number", wintypes.DWORD)]
 
 
@@ -130,6 +135,7 @@ def is_hidden_from_capture(hwnd: int) -> bool:
 
 
 def reassert_topmost(hwnd: int) -> None:
+    """Put the window above others that are always on top too."""
     _set_topmost(hwnd, 0)
 
 
@@ -175,6 +181,7 @@ class GlobalHotkeyManager(QAbstractNativeEventFilter):
         return ""
 
     def register(self, hotkey: str, action: Callable[[], None], *, report: bool = True) -> bool:
+        """Bind one chord. False when it makes no sense or belongs to another program."""
         hotkey_id = len(self._actions) + 1
         try:
             modifiers, key = parse_hotkey(hotkey)

@@ -81,6 +81,7 @@ def _fetch(
 
 
 def _check_space(part: Path, size: int) -> None:
+    """Fail before the download, not in the middle of it."""
     old_size = part.stat().st_size if part.exists() else 0
     if shutil.disk_usage(part.parent).free + old_size < size:
         raise OSError(28, "Not enough disk space")  # the panel explains this number
@@ -89,6 +90,7 @@ def _check_space(part: Path, size: int) -> None:
 def _write(
     response: httpx.Response, part: Path, offset: int, size: int, progress: Callable[[int], None]
 ) -> None:
+    """Put the answer on the disk a megabyte at a time."""
     done = offset
     with part.open("ab" if offset else "wb") as target:
         for chunk in response.iter_bytes(_CHUNK):
@@ -100,6 +102,7 @@ def _write(
 
 
 def _is_whole(part: Path, size: int, sha256: str) -> bool:
+    """Compare the size first: that is free, while hashing a big model takes seconds."""
     if not part.exists() or part.stat().st_size != size:
         return False
     with part.open("rb") as handle:

@@ -16,6 +16,7 @@ _SECRET = re.compile(
 
 
 def get_secret(name: str) -> str | None:
+    """The stored key, or None when there is none."""
     # Local captions and log redaction do not need a credential backend.
     import keyring
 
@@ -23,4 +24,5 @@ def get_secret(name: str) -> str | None:
 
 
 def redact_secret(text: str) -> str:
+    """Hide keys and tokens in a text that goes into the log."""
     return _SECRET.sub(r"\1[REDACTED]", text)

@@ -37,8 +37,10 @@ def asset_path(relative: str) -> Path:
 
 
 def save_config(config: SubGlassConfig) -> None:
+    """Write a new file and swap it in, so that a crash never leaves half of the settings."""
     path = config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+    # The process number keeps two copies of SubGlass from writing the same file.
     tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
     with tmp.open("wb") as handle:
         tomli_w.dump(config.model_dump(mode="json"), handle)
@@ -48,6 +50,7 @@ def save_config(config: SubGlassConfig) -> None:
 
 
 def load_config(health_callback: HealthCallback = ignore_health) -> SubGlassConfig:
+    """Read the settings. A broken file is set aside, not deleted, and the defaults take over."""
     path = config_path()
     if not path.exists():
         config = SubGlassConfig()

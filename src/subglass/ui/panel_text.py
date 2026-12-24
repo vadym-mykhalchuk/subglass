@@ -41,6 +41,8 @@ class PanelState:
 
 @dataclass(frozen=True)
 class PanelText:
+    """The words for one state. The panel takes its colours from `phase`."""
+
     phase: Phase
     title: str
     info: str
@@ -61,6 +63,7 @@ def describe(state: PanelState) -> PanelText:
 
 
 def _failure(state: PanelState, error: Exception, t: Translate) -> PanelText:
+    """What went wrong, said as something that the user can do about it."""
     cause = error.__cause__
     if isinstance(error, MemoryError):
         info = t(
@@ -101,6 +104,7 @@ def _failure(state: PanelState, error: Exception, t: Translate) -> PanelText:
 
 
 def _welcome(state: PanelState, t: Translate) -> PanelText:
+    """Before the first start: what to expect and how much there is to download."""
     source = {
         "en": t("англійською", "English", "на английском"),
         "uk": t("українською", "Ukrainian", "на украинском"),
@@ -139,6 +143,7 @@ def _welcome(state: PanelState, t: Translate) -> PanelText:
 
 
 def _loading(state: PanelState, t: Translate) -> PanelText:
+    """While models are downloaded, checked and loaded."""
     action = t("Підготовка…", "Preparing…", "Подготовка…")
     # The loader reports "Downloading <model>/<file>: <n>%".
     download = re.search(r"Downloading (.+?)/(.+): (\d+)%", state.notice)
@@ -162,6 +167,7 @@ def _loading(state: PanelState, t: Translate) -> PanelText:
 
 
 def _live(state: PanelState, t: Translate) -> PanelText:
+    """Captions are on. A pause or trouble with the sound comes before the usual advice."""
     title = t("Субтитри ввімкнено", "Captions are on", "Субтитры включены")
     pause = t("Призупинити", "Pause captions", "Приостановить")
     in_the_tray = t("меню в треї", "the tray menu", "меню в трее")  # when no hotkey is free

@@ -13,11 +13,15 @@ _CONTEXT_SAMPLES = 64
 
 
 class SileroVadEngine(Protocol):
+    """Tells how likely a frame is speech."""
+
     def score(self, pcm_f32: Pcm) -> float: ...
     def reset_state(self) -> None: ...
 
 
 class OnnxSileroVad:
+    """The real model. It remembers what it heard, so it needs every frame, in order."""
+
     def __init__(self, model_path: Path) -> None:
         import onnxruntime
 
@@ -32,10 +36,12 @@ class OnnxSileroVad:
         self.reset_state()
 
     def reset_state(self) -> None:
+        """Forget everything that was heard."""
         self._state = np.zeros((2, 1, 128), dtype=np.float32)
         self._context = np.zeros(_CONTEXT_SAMPLES, dtype=np.float32)
 
     def score(self, pcm_f32: Pcm) -> float:
+        """Every frame goes in with the last 64 samples of the one before it."""
         window = np.concatenate((self._context, pcm_f32))[np.newaxis, :]
         output, self._state = self._session.run(
             None, {"input": window, "state": self._state, "sr": self._rate}

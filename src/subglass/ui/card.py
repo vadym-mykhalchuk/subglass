@@ -42,8 +42,10 @@ class Card(QLabel):
         self.setWordWrap(True)
         self.setText(term_card(term, language))
         self.ensurePolished()  # the height depends on the font of the style sheet
+        # As wide as a comfortable line of text, as high as this definition needs.
         width = _WIDTH * self.fontMetrics().height()
         self.setFixedSize(width, self.heightForWidth(width))
+        # A card must not show up on a shared screen when the subtitles do not.
         window = owner.window()
         assert window is not None
         hidden = win32_interop.is_hidden_from_capture(int(window.winId()))
@@ -56,6 +58,7 @@ class Card(QLabel):
         )
 
     def leave(self) -> None:
+        """The mouse has gone. Close soon, unless it comes back or the card is pinned."""
         if not self.pinned and not self._leaving.isActive():
             self._leaving.start()
 
@@ -69,6 +72,7 @@ class Card(QLabel):
         self.leave()
 
     def mousePressEvent(self, ev: QMouseEvent | None) -> None:
+        """Pin the card. A click on a pinned one closes it, but only when the button goes up."""
         if ev is None or ev.button() != Qt.MouseButton.LeftButton:
             return
         self._grab = ev.globalPosition().toPoint() - self.pos()
@@ -78,6 +82,7 @@ class Card(QLabel):
         self._style("#b8a9ff")
 
     def mouseMoveEvent(self, ev: QMouseEvent | None) -> None:
+        """Drag the card. A hand that shakes a little during a click does not move it."""
         if ev is None or not ev.buttons() & Qt.MouseButton.LeftButton:
             return
         to = ev.globalPosition().toPoint() - self._grab
@@ -108,6 +113,7 @@ def show_card(
         if not card.pinned:
             card.close()
     card = Card(owner, term, points, language)
+    # Above the text if there is room, otherwise below it, and always on the screen.
     screen = QGuiApplication.screenAt(at) or owner.screen()
     assert screen is not None
     area = screen.geometry()
@@ -118,11 +124,13 @@ def show_card(
 
 
 def leave_card(owner: QWidget) -> None:
+    """The mouse has left the term. The card waits a moment for it."""
     for card in owner.findChildren(Card):
         card.leave()
 
 
 def close_cards(owner: QWidget) -> bool:
+    """True when there was a card to close."""
     cards = [card for card in owner.findChildren(Card) if card.isVisible()]
     for card in cards:
         card.close()

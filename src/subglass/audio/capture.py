@@ -34,6 +34,8 @@ _MAX_CATCH_UP_S = 1.0
 
 
 class LoopbackStream(Protocol):
+    """An open recording. Tests replace it, so they need no sound card."""
+
     rate: int
     channels: int
     device_id: str
@@ -46,6 +48,8 @@ StreamOpener = Callable[[str, Callable[[bytes], None]], LoopbackStream]
 
 
 class _WasapiStream:
+    """Records what Windows plays on one device. It never touches the microphone."""
+
     def __init__(self, device_id: str, on_audio: Callable[[bytes], None]) -> None:
         import pyaudiowpatch as pyaudio
 
@@ -119,6 +123,7 @@ class CaptureThread(threading.Thread):
         self._stopping.set()
 
     def run(self) -> None:
+        """Join COM, watch for another default device, and record until `stop()`."""
         ole32 = ctypes.windll.ole32 if sys.platform == "win32" else None
         initialised = ole32 is not None and ole32.CoInitializeEx(None, COINIT_MULTITHREADED) >= 0
         monitor: DeviceMonitor | None = None
@@ -137,9 +142,11 @@ class CaptureThread(threading.Thread):
                 ole32.CoUninitialize()
 
     def _run_streams(self) -> None:
+        """Open the device, record until it fails, then open it again with growing pauses."""
         backoff_s = 0.1
         reported = ""
         while not self._stopping.is_set():
+            # PortAudio calls back on a thread of its own, so the sound comes through a queue.
             chunks: queue.SimpleQueue[bytes] = queue.SimpleQueue()
             self._reopen.clear()
             try:
@@ -172,6 +179,11 @@ class CaptureThread(threading.Thread):
                 self._stopping.wait(backoff_s)
 
     def _pump(self, stream: LoopbackStream, chunks: queue.SimpleQueue[bytes]) -> None:
+        """Turn what one stream sends into frames, and its gaps into frames of silence.
+
+        Windows sends nothing at all while nothing plays, but only silence can end a phrase.
+        """
+        # `next_silence` is the moment when a gap in the sound becomes silence.
         resampler = StreamingResampler(stream.rate, stream.channels)
         silence = np.zeros(FRAME_SAMPLES, dtype=np.float32)
         next_silence = time.monotonic() + self._watchdog_s
@@ -185,6 +197,7 @@ class CaptureThread(threading.Thread):
             if data:
                 frames = resampler.process(np.frombuffer(data, dtype=np.float32))
                 self._emit(frames, stream.device_id)
+                # Real sound moves that moment away.
                 next_silence = now + self._watchdog_s
             if now - next_silence > _MAX_CATCH_UP_S:  # the computer was asleep
                 next_silence = now
@@ -192,11 +205,13 @@ class CaptureThread(threading.Thread):
                 self._emit([silence], "synthetic_silence")
                 next_silence += FRAME_MS / 1000
             if now >= next_check:
+                # A stream can die without any error.
                 if not stream.is_alive():
                     return
                 next_check = now + _ALIVE_CHECK_S
 
     def _emit(self, frames: list[Pcm], device_id: str) -> None:
+        """Number the frames and give each the time when its sound was playing."""
         if self.paused.is_set():
             return
         start = now_ms() - FRAME_MS * len(frames)

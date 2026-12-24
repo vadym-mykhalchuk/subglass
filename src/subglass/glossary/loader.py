@@ -15,6 +15,8 @@ LOGGER = logging.getLogger("subglass.glossary")
 
 
 class GlossaryEntry(BaseModel):
+    """One IT term. `docs/glossary_authoring.md` explains every field."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     term_id: str
@@ -36,6 +38,7 @@ class GlossaryEntry(BaseModel):
     @field_validator("negative_context", "required_context")
     @classmethod
     def _compiles(cls, patterns: list[str]) -> list[str]:
+        """A broken pattern must fail while loading, not in the middle of a talk."""
         for pattern in patterns:
             try:
                 re.compile(pattern)
@@ -45,6 +48,8 @@ class GlossaryEntry(BaseModel):
 
 
 class GlossaryPack(BaseModel):
+    """One JSON file with terms."""
+
     model_config = ConfigDict(extra="forbid")
 
     pack_id: str
@@ -69,6 +74,7 @@ class LocalJsonGlossaryRepository:
         self._entries = self._load()
 
     def entries(self) -> dict[str, GlossaryEntry]:
+        """The terms. A file that has changed is read again first."""
         if self._hot_reload and (stamps := self._read_stamps()) != self._stamps:
             self._stamps = stamps
             try:

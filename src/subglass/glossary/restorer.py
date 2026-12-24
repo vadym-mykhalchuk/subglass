@@ -20,6 +20,7 @@ _STRAY = re.compile(rf"(?<!\w){_STEM}[\s_-]*\d+[^\W\d_]*|</?keep\b[^>]*>", re.IG
 
 
 def _sentinel(index: int) -> re.Pattern[str]:
+    """Finds stand-in number `index` in every shape that translators leave it in."""
     # Trailing letters are a case ending the model glued on ("GLOSS00ом"); they go too.
     return re.compile(
         rf'<keep\s+id\s*=\s*["\'«“]?0*{index}["\'»”]?\s*>.*?</\s*keep\s*>'
@@ -29,6 +30,7 @@ def _sentinel(index: int) -> re.Pattern[str]:
 
 
 def restored_form(match: GlossaryMatch, entry: GlossaryEntry | None, target_lang: str) -> str:
+    """How the term is written in the subtitle. The setting `lock_mode` decides."""
     if match.lock_mode == "preserve_plural_case":
         surface = match.matched_surface
         only_sentence_case = surface[1:] == surface[1:].lower()
@@ -61,6 +63,7 @@ def restore(
     text = _STRAY.sub("", text)
     if style == "xml_keep":
         text = html.unescape(text)
+    # A term whose stand-in is gone still has to appear in the subtitle.
     for index in missing:
         entry = entries.get(matches[index].term_id)
         text = _place_missing(text, entry.target_aliases if entry else [], slots[index])

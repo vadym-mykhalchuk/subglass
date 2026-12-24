@@ -160,6 +160,7 @@ class SubGlassApp:
         self._save_style.timeout.connect(self._write_style)
 
     def _make_tray(self, icon: QIcon) -> SystemTrayController:
+        """Its menu does the same as the panel, so SubGlass can be used with the panel closed."""
         return SystemTrayController(
             icon,
             self._config,
@@ -202,6 +203,7 @@ class SubGlassApp:
             self._render_panel()
 
     def _estimate_size(self) -> None:
+        """Find out how much the first start has to download. The welcome text says it."""
         profile = resolve_profile(self._config.asr.profile)
         try:
             size = ModelsStore().missing_bytes(required_models(self._config, profile))
@@ -210,6 +212,7 @@ class SubGlassApp:
             self._estimate = 0
 
     def _primary(self) -> None:
+        """The big button of the panel: start, try again after a failure, pause or resume."""
         if self._pipeline is None:
             self._save_first = True
             self.start()
@@ -217,6 +220,7 @@ class SubGlassApp:
             self.toggle_pause()
 
     def start(self) -> None:
+        """Load the models in a thread of their own. Does nothing while they load or already run."""
         if self._begun and self._error is None:
             return
         self._error = None
@@ -231,6 +235,7 @@ class SubGlassApp:
     def _build(self, paused: bool = False) -> None:
         """Load the models and start the pipeline. Runs off the UI thread."""
         try:
+            # Made once: later pipelines reuse the translation models that the factory remembers.
             if self._factory is None:
                 self._factory = PipelineFactory(self._config, self.report, self._set_notice)
             self._set_notice("Loading models…")
@@ -254,6 +259,7 @@ class SubGlassApp:
                 self._fail(error)
 
     def _fail(self, error: Exception) -> None:
+        """Call it inside `except`, so that the log gets the whole traceback."""
         LOGGER.exception("startup failed", extra={"component": "overlay"})
         self._error = error
         if isinstance(error, ModelMissingError):
@@ -341,12 +347,14 @@ class SubGlassApp:
                 self.panel.relabel()
 
     def _current_status(self) -> StatusBadge:
+        """What the tray and the badge show. A failure to start comes before anything else."""
         if self._error:
             return "error"
         pipeline = self._pipeline
         return pipeline.status if pipeline else "reconnecting"
 
     def _render_panel(self) -> None:
+        """Touch the widgets only when something that they show has changed."""
         state = self._panel_state()
         if state == self._shown:
             return
@@ -357,6 +365,7 @@ class SubGlassApp:
         self.tray.paused.setEnabled(state.running)
 
     def _panel_state(self) -> PanelState:
+        """Collect in one place everything that the words of the panel depend on."""
         config = self._config
         offline = config.runtime.offline_mode
         return PanelState(
@@ -379,6 +388,7 @@ class SubGlassApp:
         )
 
     def _show_subtitles(self) -> None:
+        """Give the window the lines whose time is not over, or a notice in their place."""
         mode = self.window.interaction_mode
         lines = self._state.visible(now_ms())
         self.window.card_language = card_language(
@@ -398,6 +408,7 @@ class SubGlassApp:
     # --- buttons, hotkeys and the tray -----------------------------------------------------
 
     def toggle_interactive(self) -> None:
+        """Switch between subtitles that let the mouse through and ones it can move and resize."""
         interactive = self.window.interaction_mode != "interactive"
         self.window.set_interaction_mode("interactive" if interactive else "click_through")
         if interactive and not self.window.isVisible():
@@ -408,18 +419,21 @@ class SubGlassApp:
         self.panel.reflect(interactive, self.tray.hidden.isChecked())
 
     def toggle_pause(self) -> None:
+        """Stop listening or go on. The models stay in memory."""
         pipeline = self._pipeline
         if pipeline is not None:
             pipeline.resume() if pipeline.status == "paused" else pipeline.pause()
         self.tray.paused.setChecked(pipeline is not None and pipeline.status == "paused")
 
     def toggle_hidden(self) -> None:
+        """Hide the subtitles or show them again. Recognition goes on meanwhile."""
         self._hidden = not self._hidden
         self.window.setVisible(not self._hidden)
         self.tray.hidden.setChecked(self._hidden)
         self.panel.reflect(self.window.interaction_mode == "interactive", self._hidden)
 
     def set_bilingual(self, enabled: bool) -> None:
+        """Turn the translations in brackets on or off, as in "closure (замикання)"."""
         mode: LockMode = "bilingual_gloss" if enabled else "exact"
         self._config.glossary.lock_mode = mode
         self.panel.gloss.setChecked(enabled)
@@ -430,6 +444,7 @@ class SubGlassApp:
             saved.glossary.lock_mode = mode
 
     def set_hidden_from_share(self, hidden: bool) -> None:
+        """Keep the subtitles out of screen sharing. Saved only if Windows really did it."""
         if self._hide_from_share(hidden):
             with saved_settings() as saved:
                 saved.ui.hide_from_screen_share = hidden
@@ -446,6 +461,7 @@ class SubGlassApp:
         return done
 
     def _locale(self, language: str) -> None:
+        """Another language of the interface."""
         self._config.runtime.ui_language = language  # type: ignore[assignment]
         self.window.ui_language = language
         self.tray.relabel()
@@ -453,6 +469,7 @@ class SubGlassApp:
             saved.runtime.ui_language = self._config.runtime.ui_language
 
     def _topic(self, topic: str) -> None:
+        """Another subject of the talk. Whisper gets it as a hint."""
         self._config.asr.topic = topic  # type: ignore[assignment]
         if pipeline := self._pipeline:
             pipeline.set_topic(topic_hint(self._config))
@@ -460,6 +477,7 @@ class SubGlassApp:
             saved.asr.topic = self._config.asr.topic
 
     def _style(self, size: int, opacity: int) -> None:
+        """Another text size or opacity of the subtitles."""
         ui = self._config.ui
         ui.font_size_pt = size
         ui.opacity = opacity / 100
@@ -467,6 +485,7 @@ class SubGlassApp:
         self._save_style.start(300)
 
     def _write_style(self) -> None:
+        """The sliders have come to rest, so save where they stand."""
         with saved_settings() as saved:
             saved.ui.font_size_pt = self._config.ui.font_size_pt
             saved.ui.opacity = self._config.ui.opacity
@@ -474,16 +493,21 @@ class SubGlassApp:
     # --- another model or language of the speech -------------------------------------------
 
     def set_spoken(self, language: str) -> None:
+        """Another language of the video."""
+
         def edit(config: SubGlassConfig) -> None:
             config.translation.source_lang = language
 
         self._change_speech(edit)
 
     def set_model(self, name: str) -> None:
+        """Another recogniser, named as in `MODELS` of the panel."""
         profile = resolve_profile(self._config.asr.profile)
         self._change_speech(lambda config: choose_model(config, name, profile))
 
     def set_only_cards(self, enabled: bool) -> None:
+        """Leave Ukrainian and Russian speech untranslated, with cards for its terms."""
+
         def edit(config: SubGlassConfig) -> None:
             config.translation.translate_uk_ru = not enabled
 
@@ -529,8 +553,10 @@ class SubGlassApp:
         self.report(PipelineHealthEvent("asr", "error", "SPEECH_FAILED", text))
 
     def _replace_pipeline(self) -> None:
+        """Free the old models, then load the new ones."""
         old, self._pipeline = self._pipeline, None
         assert old is not None
+        # The new pipeline starts paused if the old one was.
         paused = old.status == "paused"
         old.stop()
         old.translator.switch(IdentityTranslationProvider(), "")  # frees its models too
@@ -540,6 +566,7 @@ class SubGlassApp:
     # --- another language of the subtitles -------------------------------------------------
 
     def set_language(self, language: str) -> None:
+        """Another language of the subtitles. Both the panel and the tray call this."""
         self._config.translation.target_lang = language
         self.panel.choose(language)
         self._switch_id += 1
@@ -561,6 +588,7 @@ class SubGlassApp:
             assert self._factory is not None
             translator = self._pipeline.translator
             try:
+                # May take a minute if this model has to be downloaded first.
                 provider = self._factory.provider(language)
                 others = self._factory.others(language)
             except Exception:
@@ -599,6 +627,7 @@ class SubGlassApp:
     # --- exit ------------------------------------------------------------------------------
 
     def quit(self) -> None:
+        """Leave the event loop of Qt. `run()` then calls `shutdown()`."""
         application = QApplication.instance()
         assert application is not None
         application.quit()
@@ -610,6 +639,7 @@ class SubGlassApp:
         with self._publish_lock:
             self._closing.set()
         self.panel.hide()
+        # Settings that still wait for the sliders to rest.
         if self._save_style.isActive():
             self._save_style.stop()
             self._write_style()
@@ -638,9 +668,11 @@ def run(
     target_lang: str | None = None,
     offline: bool = False,
 ) -> int:
+    """Start SubGlass and return its exit code. The arguments hold for this session only."""
     if not is_first_instance():  # a second copy would run without its hotkeys
         request_panel()
         return 0
+    # Windows has to know these two before the first window appears.
     enable_per_monitor_dpi_v2()
     set_application_identity()
     application = QApplication(sys.argv[:1])
@@ -649,6 +681,7 @@ def run(
         hints.setColorScheme(Qt.ColorScheme.Dark)  # or a light title bar sits on the dark window
     application.setQuitOnLastWindowClosed(False)
 
+    # The config file, and over it what the command line says.
     early_events: list[PipelineHealthEvent] = []
     config = load_config(early_events.append)
     if profile:
@@ -662,6 +695,7 @@ def run(
     setup_logging(config)
     sys.excepthook = log_unhandled
 
+    # The windows. From here on everything happens inside `exec()`.
     app = SubGlassApp(config, early_events)
     set_taskbar_identity(
         int(app.panel.winId()),
@@ -670,6 +704,7 @@ def run(
     )
     # Python handles Ctrl+C only between bytecodes; the UI timer gives it that chance.
     signal.signal(signal.SIGINT, lambda *_: app.quit())
+    # Whoever starts it with options wants captions now, not the welcome screen.
     if profile or source_lang or target_lang or offline:
         app.panel.reveal()
         app.start()

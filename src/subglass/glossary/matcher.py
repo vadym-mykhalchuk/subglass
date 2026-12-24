@@ -35,6 +35,7 @@ _KEEP_TAG = re.compile(r'<keep id="(\d+)">.*?</keep>', re.DOTALL)
 
 
 def nmt_token(index: int) -> str:
+    """The stand-in for term `index`: an invented word that translators mostly leave alone."""
     return f"GLOSS{index:02d}"
 
 
@@ -60,6 +61,12 @@ def _any_form(word: str) -> str:
 
 
 class GlossaryMatcher:
+    """Finds the terms of the glossary in a phrase.
+
+    All terms make one regular expression with the longest first, so "cache hit" wins over "cache".
+    Russian and Ukrainian speech needs another one each, built when that language is first heard.
+    """
+
     def __init__(self, entries: dict[str, GlossaryEntry]) -> None:
         self._by_surface = {
             surface.lower(): entry
@@ -76,6 +83,7 @@ class GlossaryMatcher:
     def _translated(self, spoken: str) -> tuple[re.Pattern[str], list[GlossaryEntry]]:
         """Finds English terms too. Group N is the translation of the N-th entry."""
         if spoken not in self._native:
+            # Collect the translations that can be searched for: one name, without its explanation.
             names: dict[str, GlossaryEntry] = {}
             for entry in self._entries.values():
                 gloss = entry.ru_gloss if spoken == "ru" else entry.uk_gloss
@@ -84,6 +92,7 @@ class GlossaryMatcher:
                 if usable and name not in _LITTLE_WORDS:
                     names.setdefault(name, entry)
             longest_first = sorted(names, key=len, reverse=True)
+            # Each name in all its cases is one group. Its number leads to the entry.
             forms = [
                 "(" + r"[\s-]+".join(map(_any_form, re.split(r"[\s-]+", name))) + ")"
                 for name in longest_first
@@ -166,7 +175,10 @@ def _is_everyday(entry: GlossaryEntry) -> bool:
 
 
 def _context_allows(entry: GlossaryEntry, text: str, start: int, end: int, it_talk: bool) -> bool:
+    """Can this be the IT term? A road closure and a pod of whales are not."""
+    # 1. Words nearby that rule the term out.
     if entry.negative_context:
+        # Only within the same clause: "pea pods, and the pod restarts" holds one of each.
         left, right = _window(text, start, end, _NEGATIVE_WORDS)
         names = [name.lower() for name in (entry.canonical_term, *entry.aliases)]
         for pattern in entry.negative_context:
@@ -175,12 +187,14 @@ def _context_allows(entry: GlossaryEntry, text: str, start: int, end: int, it_ta
                 inside = left + hit.start() <= start and end <= left + hit.end()
                 if inside or not any(name in hit[0].lower() for name in names):
                     return False
+    # 2. "In Kubernetes, the pod": the comma would hide the word that proves the term.
     if (
         entry.term_id == "term_pod"
         and re.search(r"\bin\s+(?:Kubernetes|K8s),\s+(?:the\s+|a\s+)?$", text[:start], re.I)
         and not re.match(r"\s+of\b", text[end:], re.I)
     ):
         return True
+    # 3. Words nearby without which it stays an everyday word.
     if entry.required_context and not (it_talk and entry.it_talk_is_enough):
         left, right = _window(text, start, end, _REQUIRED_WORDS)
         window = text[left:right]

@@ -13,6 +13,8 @@ SPOKEN = ("en", "ru", "uk")
 
 
 class _Section(BaseModel):
+    """Refuses a name it does not know and a value of the wrong kind, also when the code sets it."""
+
     model_config = ConfigDict(extra="forbid", validate_assignment=True)
 
 
@@ -39,6 +41,8 @@ class AudioConfig(_Section):
 
 
 class VadConfig(_Section):
+    """How speech is cut into phrases. The probabilities are what Silero VAD returns."""
+
     onset_prob: float = Field(0.50, gt=0, lt=1)
     offset_prob: float = Field(0.35, gt=0, lt=1)
     preroll_ms: int = 320
@@ -54,6 +58,7 @@ class VadConfig(_Section):
 
     @model_validator(mode="after")
     def _check_windows(self) -> Self:
+        """The chunker counts frames of 32 ms, so every window has to be a whole number of them."""
         for name in type(self).model_fields:
             value = getattr(self, name)
             is_window = name.endswith("_ms") and name != "partial_cadence_ms"
@@ -68,6 +73,8 @@ class VadConfig(_Section):
 
 
 class AsrConfig(_Section):
+    """Which model recognises the speech on the processor and which on a graphics card."""
+
     topic: Literal["general", "software", "backend", "devops", "frontend", "ai"] = "software"
     provider: Literal["faster_whisper"] = "faster_whisper"
     profile: Literal["auto", "gpu", "cpu"] = "auto"
@@ -79,6 +86,8 @@ class AsrConfig(_Section):
 
 
 class TranslationConfig(_Section):
+    """From which language to which, and by what."""
+
     mt_provider: Literal["ctranslate2", "cloud_deepl", "cloud_openai", "identity"] = "ctranslate2"
     source_lang: str = Field("en", pattern=r"^([a-z]{2}|auto)$")
     target_lang: str = Field("uk", pattern=r"^[a-z]{2}$")
@@ -88,12 +97,16 @@ class TranslationConfig(_Section):
 
 
 class GlossaryConfig(_Section):
+    """The files with terms. A later one overrides the same term of an earlier one."""
+
     packs: list[str] = ["assets/glossaries/en_it_core.json"]
     lock_mode: LockMode = "exact"
     hot_reload: bool = True
 
 
 class UiConfig(_Section):
+    """How the subtitles look and which hotkeys control them."""
+
     opacity: float = Field(0.85, ge=0.1, le=1.0)
     font_size_pt: int = Field(15, ge=6, le=72)
     max_visible_utterances: int = Field(3, ge=1, le=3)
@@ -116,6 +129,8 @@ class OverlayConfig(_Section):
 
 
 class SubGlassConfig(_Section):
+    """The whole file. Everything has a default, so a short or old file is valid too."""
+
     schema_version: Literal[1] = 1
     general: GeneralConfig = GeneralConfig()
     runtime: RuntimeConfig = RuntimeConfig()

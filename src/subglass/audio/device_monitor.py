@@ -10,6 +10,8 @@ from typing import Any, Protocol
 
 
 class DeviceMonitor(Protocol):
+    """What `watch_default_output` returns. `close()` stops the notifications."""
+
     def close(self) -> None: ...
 
 
@@ -38,6 +40,8 @@ def watch_default_output(on_change: Callable[[], None]) -> DeviceMonitor:
     from ctypes.wintypes import DWORD, LPCWSTR
 
     class IMMNotificationClient(IUnknown):  # type: ignore[misc]
+        """The calls that Windows makes. Their order and types must match `mmdeviceapi.h`."""
+
         _iid_ = GUID("{7991EEC9-7E89-4D85-8390-6C703CEC60C0}")
         _methods_ = (
             COMMETHOD([], HRESULT, "OnDeviceStateChanged", (["in"], LPCWSTR), (["in"], DWORD)),
@@ -56,6 +60,8 @@ def watch_default_output(on_change: Callable[[], None]) -> DeviceMonitor:
         )
 
     class IMMDeviceEnumerator(IUnknown):  # type: ignore[misc]
+        """Only the last two are used, but COM finds a method by its place in the list."""
+
         _iid_ = GUID("{A95664D2-9614-4F35-A746-DE8DB63617E6}")
         _methods_ = (
             COMMETHOD([], HRESULT, "EnumAudioEndpoints"),
@@ -76,6 +82,8 @@ def watch_default_output(on_change: Callable[[], None]) -> DeviceMonitor:
         )
 
     class Client(COMObject):  # type: ignore[misc]
+        """Answers all five calls. Only another default device matters."""
+
         _com_interfaces_ = (IMMNotificationClient,)
 
         def OnDefaultDeviceChanged(self, flow: int, role: int, _device_id: str) -> int:

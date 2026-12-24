@@ -39,9 +39,12 @@ def without_padding(features: Any) -> Any:
 
 
 def _load_whisper_model(path: str, **options: Any) -> Any:
+    """The real loader. Tests pass their own, so they need no weights."""
     from faster_whisper import WhisperModel
 
     class ListeningModel(WhisperModel):  # type: ignore[misc]
+        """Whisper that skips the padding and tells which language it hears."""
+
         # A GPU is fast enough with the full window, and nobody has checked it with a short one.
         on_gpu = options["device"] != "cpu"
         full_window = False
@@ -107,6 +110,7 @@ class FasterWhisperProvider:
         return self._device
 
     def _load_cpu(self) -> None:
+        """Use half of the real cores, at most four. The others are for translation and the user."""
         path = self._cpu_model()
         threads = min(4, max(1, (psutil.cpu_count(logical=False) or 2) // 2))
         self._device = "cpu"
@@ -116,6 +120,7 @@ class FasterWhisperProvider:
         self._model_id = path.name
 
     def _degrade(self, error: RuntimeError) -> None:
+        """Go on without the graphics card. Only a new pipeline tries it again."""
         self._model = None  # free the VRAM before loading anything else
         self._load_cpu()
         self.degraded = True
@@ -143,6 +148,7 @@ class FasterWhisperProvider:
     def _decode(
         self, audio: Pcm, prompt: str, *, partial: bool = False, beam: int | None = None
     ) -> list[Any]:
+        """One run of Whisper. A draft (`partial`) gets the quickest settings."""
         self._model.detect = self._detect
         segments, _info = self._model.transcribe(
             audio,
@@ -159,8 +165,10 @@ class FasterWhisperProvider:
         return list(segments)  # the generator does the work, so errors surface here
 
     def _language_changed(self, draft: bool) -> bool:
+        """With automatic detection: is this phrase surely in another language? Then remember it."""
         if not self._detect:
             return False
+        # `encode()` has just filled this in.
         heard = self._model.heard
         best = max(SPOKEN, key=lambda language: heard.get(language, 0.0))
         # The first seconds of a Ukrainian phrase often pass for Russian.
@@ -180,6 +188,7 @@ class FasterWhisperProvider:
         return parts if _collapsed(retry) else retry
 
     def transcribe(self, segment: SpeechSegment, initial_prompt: str = "") -> TranscriptSegment:
+        """Recognise one phrase, a second time if the first result makes no sense."""
         started = time.perf_counter()
         audio, partial = segment.audio_f32, segment.is_partial
         parts = self._or_on_cpu(lambda: self._decode(audio, initial_prompt, partial=partial))

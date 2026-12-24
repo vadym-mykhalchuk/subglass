@@ -21,6 +21,7 @@ def _add_dll_directories() -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
+    """The commands `run`, `doctor` and `models prefetch` with their options."""
     parser = argparse.ArgumentParser(prog="subglass", description="Live subtitle overlay")
     parser.add_argument("--version", action="version", version=f"subglass {__version__}")
     commands = parser.add_subparsers(dest="command")
@@ -46,6 +47,7 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _prefetch(profile: str) -> int:
+    """Download what the current settings need and show the progress in the terminal."""
     from subglass.config.loader import load_config
     from subglass.config.models_store import ModelMissingError, ModelsStore, required_models
 
@@ -69,6 +71,7 @@ def _prefetch(profile: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run one command and return the exit code. Each imports only what it needs."""
     _add_dll_directories()
     args = _parser().parse_args(argv)
     if args.command == "doctor":

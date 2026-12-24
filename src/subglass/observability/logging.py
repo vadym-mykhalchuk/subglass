@@ -19,6 +19,8 @@ _LEVELS = {"info": 20, "warning": 30, "error": 40, "critical": 50}
 
 
 class JsonlFormatter(logging.Formatter):
+    """One event per line. What people said gets in only with `log_transcripts`."""
+
     def __init__(self, log_transcripts: bool) -> None:
         super().__init__()
         self._fields = _FIELDS + (_TRANSCRIPT_FIELDS if log_transcripts else ())
@@ -38,6 +40,7 @@ class JsonlFormatter(logging.Formatter):
 
 
 def setup_logging(config: SubGlassConfig) -> None:
+    """Write to a file and nowhere else. Five full ones of 10 MB are kept."""
     directory = data_dir() / "logs"
     directory.mkdir(parents=True, exist_ok=True)
     handler = RotatingFileHandler(

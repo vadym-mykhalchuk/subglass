@@ -48,10 +48,17 @@ def clean_speech(text: str) -> str:
 
 
 def _normalise(word: WordTiming) -> str:
+    """For comparing only: no punctuation and no capitals, but "C#" and "C++" stay different."""
     return re.sub(r"[^\w+#]", "", word.word).lower()
 
 
 class AsrStabilizer:
+    """Decides which recognised phrases are worth showing and what Whisper is told before the next.
+
+    It remembers the end of the previous phrase for two reasons. A cut inside a long sentence makes
+    the same words appear twice, and Whisper recognises a phrase better when it knows the context.
+    """
+
     def __init__(self, domain_hint: str = "") -> None:
         self._hint = domain_hint
         self._history = ""
@@ -62,6 +69,7 @@ class AsrStabilizer:
         self._previous_tail: list[str] = []
 
     def set_hint(self, hint: str) -> None:
+        """Another topic. The context goes away with the old one."""
         self._hint = hint
         self._history = ""
 
@@ -83,9 +91,11 @@ class AsrStabilizer:
             or transcript.avg_logprob < -1.0
             or transcript.compression_ratio > 2.4
         )
+        # A draft changes nothing in the memory below, because the finished phrase is still to come.
         if not transcript.is_final:
             return None if hallucinated else self._cleaned(transcript)
 
+        # Remember how this phrase ended before any of the exits below.
         follows_hard_cut = self._previous_reason == "max_duration_hard_cap"
         previous_tail = self._previous_tail
         self._previous_reason, self._previous_tail = segment.boundary_reason, []
@@ -102,6 +112,7 @@ class AsrStabilizer:
         self._strikes = 0
         self._previous_tail = [_normalise(w) for w in transcript.words[-_MAX_OVERLAP_WORDS:]]
         doubtful = transcript.avg_logprob < _DOUBTFUL_LOGPROB
+        # Over noise Whisper likes to repeat its last line.
         echo = doubtful and transcript.text == self._last_text
         self._last_text = transcript.text
         cleaned = None if echo else self._cleaned(transcript)
@@ -111,6 +122,7 @@ class AsrStabilizer:
 
     @staticmethod
     def _cleaned(transcript: TranscriptSegment) -> TranscriptSegment | None:
+        """None when nothing is left without the fillers."""
         text = clean_speech(transcript.text)
         return replace(transcript, text=text) if re.search(r"\w", text) else None
 
@@ -118,6 +130,8 @@ class AsrStabilizer:
     def _drop_repeated_words(
         segment: SpeechSegment, transcript: TranscriptSegment, tail: list[str]
     ) -> TranscriptSegment:
+        """Both parts of a hard cut hold the same 192 ms of sound, so a word may appear in both."""
+        # Compare the last words before the cut with the first ones after it, three at most.
         limit = segment.start_ms + _OVERLAP_WINDOW_MS
         lead = [_normalise(w) for w in transcript.words if w.start_ms <= limit]
         for count in range(min(len(tail), len(lead)), 0, -1):

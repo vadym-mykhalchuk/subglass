@@ -114,6 +114,7 @@ class CTranslate2Translator:
         self._source, self._target = (
             sentencepiece.SentencePieceProcessor(model_file=str(model_dir / name)) for name in names
         )
+        # Everything Russian that may not appear in a Ukrainian subtitle, in pieces of this model.
         words = [form for word in _RUSSIAN_WORDS for form in (word, word.capitalize())]
         self._not_ukrainian: list[list[str]] = self._target.encode(words, out_type=str)
         vocabulary = map(self._target.id_to_piece, range(self._target.get_piece_size()))
@@ -127,20 +128,23 @@ class CTranslate2Translator:
         )
 
     def translate(self, text: str, source_lang: str, target_lang: str) -> str:
-        # Both models were trained on single sentences and tend to drop the second one.
+        """Translate a phrase sentence by sentence and repair what the models tend to bend."""
+        # 1. Write the phrase in the way that the model knows.
         if self._is_nllb:
             text = text.translate(_NLLB_PUNCTUATION)
         else:
             text = _SENTINEL.sub(lambda m: f"GL{int(m[1])}", text)
+        # 2. One sentence at a time: trained on single ones, the models tend to drop the second.
         sentences = [s for s in _SENTENCE_END.split(text) if s.strip()]
         if not sentences:
             return ""
         pieces = self._source.encode(sentences, out_type=str)
         prefix: list[str] = []
-        if self._is_nllb:
+        if self._is_nllb:  # it serves many languages, so both have to be named
             source, target = _nllb_code(source_lang), _nllb_code(target_lang)
             pieces = [[source, *p] for p in pieces]
             prefix = [target]
+        # 3. Translate. Short lines of quickmt need another setting, so they go separately.
         is_quickmt = target_lang == "ru" and not self._is_nllb
         results = []
         for short, group in groupby(pieces, lambda p: is_quickmt and len(p) <= _SHORT_PIECES):
@@ -153,7 +157,8 @@ class CTranslate2Translator:
                 no_repeat_ngram_size=3 if short else 0,
                 suppress_sequences=self._not_ukrainian if target_lang == "uk" else None,
             )
-        skip = 1 if self._is_nllb else 0
+        # 4. Join the sentences and repair numbers, apostrophes and stand-ins for terms.
+        skip = 1 if self._is_nllb else 0  # the name of the language
         output = " ".join(self._target.decode(r.hypotheses[0][skip:]) for r in results).strip()
         output = repair_numbers(text, output)
         if target_lang == "uk":

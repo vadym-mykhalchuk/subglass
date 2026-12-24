@@ -97,6 +97,7 @@ QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical {background:none}
 
 
 def brand_icon() -> QIcon:
+    """The logo: a sound wave above a line of text."""
     pix = QPixmap(128, 128)
     pix.fill(Qt.GlobalColor.transparent)
     p = QPainter(pix)
@@ -117,6 +118,8 @@ def brand_icon() -> QIcon:
 
 
 class Selector(QComboBox):
+    """A drop-down list. The style sheet takes away Qt's arrow, so this one draws its own."""
+
     def paintEvent(self, event: QPaintEvent | None) -> None:
         super().paintEvent(event)
         painter = QPainter(self)
@@ -130,6 +133,7 @@ class Selector(QComboBox):
 
 
 def label(style: str) -> QLabel:
+    """`style` is a name from `STYLE`, such as "headline"."""
     box = QLabel()
     box.setObjectName(style)
     box.setTextFormat(Qt.TextFormat.PlainText)
@@ -137,6 +141,7 @@ def label(style: str) -> QLabel:
 
 
 def button(style: str = "") -> QPushButton:
+    """`style` is a name from `STYLE`, such as "primary"."""
     b = QPushButton()
     b.setObjectName(style)
     b.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -154,6 +159,12 @@ def _fill(box: QComboBox, items: dict[str, str], current: str) -> None:
 
 
 class Panel(QWidget):
+    """The main window: what SubGlass does now, and under it all settings.
+
+    It decides nothing. Its signals tell `SubGlassApp` what the user wants, and the app answers with
+    `display()`, `choose()`, `reflect()` or `relabel()`.
+    """
+
     primary_clicked = pyqtSignal()
     language_changed = pyqtSignal(str)
     topic_changed = pyqtSignal(str)
@@ -251,6 +262,7 @@ class Panel(QWidget):
         return lines
 
     def _settings(self) -> QFrame:
+        """The frame with the lists, the sliders and the switches."""
         card = QFrame()
         card.setObjectName("card")
         layout = QVBoxLayout(card)
@@ -289,6 +301,7 @@ class Panel(QWidget):
             grid.setRowMinimumHeight(gap, 4)
         self.model.setMinimumWidth(1)  # its long lines must not push the columns apart
         self.target.currentIndexChanged.connect(self._target)
+        # Every list only reports the key of the chosen line.
         for box, signal in (
             (self.topic, self.topic_changed),
             (self.spoken, self.spoken_changed),
@@ -323,6 +336,7 @@ class Panel(QWidget):
         return self.primary
 
     def _footer(self) -> QHBoxLayout:
+        """Links to the log folder, into the tray and out of SubGlass."""
         row = QHBoxLayout()
         self.folder, self.dismiss, self.exit = button("link"), button("link"), button("link")
         self.dismiss.clicked.connect(self.close)
@@ -336,6 +350,7 @@ class Panel(QWidget):
     # --- words -----------------------------------------------------------------------------
 
     def tr2(self, uk: str, en: str, ru: str) -> str:
+        """The text in the language of the interface."""
         return localized(self.config.runtime.ui_language, uk, en, ru)
 
     def _locale(self) -> None:
@@ -350,6 +365,7 @@ class Panel(QWidget):
         self.reflect(self.move_button.isChecked(), self.hide_subs.isChecked())
 
     def _name_fields(self) -> None:
+        """The captions above the lists and sliders."""
         t = self.tr2
         self.locale_box.setAccessibleName(
             t("Мова інтерфейсу", "Interface language", "Язык интерфейса")
@@ -363,6 +379,7 @@ class Panel(QWidget):
             control.setAccessibleName(caption.text())  # screen readers say this
 
     def _fill_lists(self) -> None:
+        """The four lists. What does not work with the chosen language is missing or grey."""
         t = self.tr2
         source = self.config.translation.source_lang
         spoken = {
@@ -383,6 +400,7 @@ class Panel(QWidget):
         self.topic.setEnabled(source in ("auto", *SPOKEN) and chosen != PARAKEET)  # takes no hints
 
     def _models_on_offer(self) -> dict[str, str]:
+        """The models for the chosen language, each with the size of its download."""
         t = self.tr2
         models = {}
         for name, (names, size) in MODELS.items():
@@ -394,6 +412,7 @@ class Panel(QWidget):
         return models
 
     def _name_buttons(self) -> None:
+        """The words on the buttons, their tooltips and the line with the hotkeys."""
         t, keys = self.tr2, self.config.ui
         self.only_cards.setChecked(not self.config.translation.translate_uk_ru)
         self.only_cards.setEnabled(self.config.translation.source_lang in ("auto", "uk", "ru"))
@@ -438,6 +457,7 @@ class Panel(QWidget):
     # --- what the user changes, and what SubGlassApp shows ----------------------------------
 
     def _target(self) -> None:
+        """The user has picked another language of the subtitles."""
         chosen = self.target.currentData()
         if chosen:
             self.preview.target = chosen
@@ -445,6 +465,7 @@ class Panel(QWidget):
             self.language_changed.emit(chosen)
 
     def choose(self, language: str) -> None:
+        """Show this language of the subtitles without a signal that it has changed."""
         self.target.blockSignals(True)
         self.target.setCurrentIndex(self.target.findData(language))
         self.target.blockSignals(False)
@@ -452,6 +473,7 @@ class Panel(QWidget):
         self.preview.refresh()
 
     def _values(self) -> None:
+        """The numbers above the two sliders."""
         self.labels[4].setText(
             self.tr2("Розмір тексту", "Text size", "Размер текста")
             + f"   {self.font_slider.value()} pt"
@@ -467,6 +489,7 @@ class Panel(QWidget):
         self.preview.refresh()
 
     def reflect(self, moving: bool, hidden: bool) -> None:
+        """Show whether the subtitles are movable and hidden. Hotkeys and the tray change it too."""
         self.move_button.setChecked(moving)
         self.hide_subs.setChecked(hidden)
         self.move_button.setText(
@@ -514,6 +537,7 @@ class Panel(QWidget):
         self.gloss.setEnabled(self.target.currentData() in ("uk", "ru"))
 
     def _show_tag(self) -> None:
+        """The state in one word, at the top."""
         t = self.tr2
         names: dict[Phase, str] = {
             "setup": t("Перший запуск", "Welcome", "Первый запуск"),
@@ -528,11 +552,13 @@ class Panel(QWidget):
         self.tag.setText(f"●  {names[self.phase]}")
 
     def reveal(self) -> None:
+        """Bring the panel to the front, also from the tray or the taskbar."""
         self.showNormal()
         self.raise_()
         self.activateWindow()
 
     def closeEvent(self, event: QCloseEvent | None) -> None:
+        """While captions run, the cross only puts the panel into the tray. Otherwise it quits."""
         if self.active and self.tray_available():
             self.hide()
         else:

@@ -46,10 +46,12 @@ _STATUS: dict[StatusBadge, tuple[str, str]] = {
 
 
 def localized(language: str, uk: str, en: str, ru: str) -> str:
+    """The text in the language of the interface, English if there is none."""
     return {"uk": uk, "ru": ru}.get(language, en)
 
 
 def status_text(status: StatusBadge, ui_language: str) -> str:
+    """The word next to the coloured dot and in the tray."""
     uk, ru = _STATUS[status]
     return localized(ui_language, uk, status.capitalize(), ru)
 
@@ -100,14 +102,17 @@ class SubtitleState:
         self._shown: OrderedDict[str, RenderedUtterance] = OrderedDict()
 
     def apply(self, segment: TranslationSegment, now: int) -> bool:
+        """Take a new version of a line. False when a newer one is already here."""
         revision, committed, previous = self._seen.get(segment.utterance_id, (0, False, ""))
         if segment.revision <= revision or (committed and not segment.is_final):
             return False
         text = segment.translated_text
         self._seen[segment.utterance_id] = (segment.revision, segment.is_final, text)
         self._seen.move_to_end(segment.utterance_id)
+        # Late versions arrive within seconds, so a few hundred phrases are more than enough.
         while len(self._seen) > _REMEMBERED_UTTERANCES:
             self._seen.popitem(last=False)
+        # A draft shows only the words that did not change since the draft before it.
         shown, expires = self._shown.get(segment.utterance_id), now + self._ttl_ms
         if not segment.is_final:
             text = text[: _confirmed(previous, text)]
@@ -132,6 +137,7 @@ class SubtitleState:
         return True
 
     def visible(self, now: int) -> list[RenderedUtterance]:
+        """The lines whose time is not over, the oldest first. The others are forgotten."""
         for key in [k for k, u in self._shown.items() if u.expires_ms <= now]:
             del self._shown[key]
         return list(self._shown.values())
@@ -139,6 +145,7 @@ class SubtitleState:
 
 def utterance_html(utterance: RenderedUtterance) -> str:
     """Subtitle line where every locked term is an anchor the tooltip can find."""
+    # A term may stand in the text in any of these forms.
     terms = {
         surface.lower(): term.term_id
         for term in utterance.locked_terms

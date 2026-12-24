@@ -9,6 +9,8 @@ from subglass.contracts.models import SentinelStyle
 
 @runtime_checkable
 class TranslationProvider(Protocol):
+    """Translates one phrase. `sentinel_style` says which stand-ins for terms it keeps best."""
+
     @property
     def provider_id(self) -> str: ...
 
@@ -19,6 +21,8 @@ class TranslationProvider(Protocol):
 
 
 class IdentityTranslationProvider:
+    """Leaves the text as it was heard. It still gets its term cards."""
+
     provider_id = "identity:pass_through"
     sentinel_style: SentinelStyle = "nmt_token"
 

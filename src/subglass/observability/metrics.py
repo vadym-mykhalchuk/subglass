@@ -9,6 +9,8 @@ import numpy as np
 
 
 class MetricsRegistry:
+    """Shared by all threads. It keeps the last `window` values of a stage, so it does not grow."""
+
     def __init__(self, window: int = 1000) -> None:
         self._window = window
         self._samples: dict[str, deque[float]] = {}

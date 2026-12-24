@@ -25,6 +25,8 @@ PARAKEET = "parakeet-tdt-0.6b-v3-uk-int8"
 
 
 class ModelMissingError(RuntimeError):
+    """A model is not on this computer and cannot be downloaded now."""
+
     def __init__(self, model_id: str, directory: Path) -> None:
         super().__init__(
             f"Model {model_id} is missing or damaged in {directory}. "
@@ -34,6 +36,7 @@ class ModelMissingError(RuntimeError):
 
 
 def whisper_model_id(name: str) -> str:
+    """The name of a Whisper model in the manifest."""
     return f"faster-whisper-{name}"
 
 
@@ -88,6 +91,7 @@ def translation_model(config: SubGlassConfig, spoken: str, target_lang: str) -> 
 
 
 def heard_languages(config: SubGlassConfig) -> tuple[str, ...]:
+    """The languages that may be spoken: three with automatic detection, otherwise one."""
     source = config.translation.source_lang
     return SPOKEN if source == "auto" else (source,)
 
@@ -106,6 +110,8 @@ def required_models(config: SubGlassConfig, profile: Profile) -> list[str]:
 
 
 class ModelsStore:
+    """The folder with the models. The manifest pins the address, size and SHA-256 of every file."""
+
     def __init__(
         self,
         offline: bool = False,
@@ -136,10 +142,12 @@ class ModelsStore:
 
     @staticmethod
     def _stamp(path: Path) -> Path:
+        """The small file next to a model file that says: this one has been checked."""
         return path.with_name(f"{path.name}.sha256")
 
     @staticmethod
     def _seal(path: Path, spec: dict[str, Any]) -> str:
+        """What the stamp has to contain. A changed file no longer matches it."""
         return f"{spec['sha256']} {path.stat().st_mtime_ns}"
 
     def _is_verified(self, path: Path, spec: dict[str, Any]) -> bool:
@@ -149,6 +157,7 @@ class ModelsStore:
         expected = self._seal(path, spec)
         stamp = self._stamp(path)
         try:
+            # Hashing gigabytes at every start would take longer than loading them.
             if stamp.read_text(encoding="ascii") == expected:
                 return True
         except OSError, UnicodeError:
@@ -162,6 +171,7 @@ class ModelsStore:
     def _download(
         self, model_id: str, path: Path, spec: dict[str, Any], progress: Progress
     ) -> None:
+        """Fetch one file. Any failure becomes the one error that the panel can explain."""
         from subglass.config.download import FAILURES, download
 
         size, label = int(spec["size"]), f"{model_id}/{path.name}"

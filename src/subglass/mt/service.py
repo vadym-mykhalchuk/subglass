@@ -38,12 +38,19 @@ _MONEY = re.compile(
 
 
 def _cash_to_cache(text: str) -> str:
+    """Correct this one mishearing, unless the phrase speaks about money."""
     if _MONEY.search(text):
         return text
     return _CASH.sub(lambda found: f"{found[1]}ch{found[2] or 'e'}", text)
 
 
 class GlossaryTranslationService:
+    """All the way from a recognised phrase to a finished subtitle.
+
+    The terms of the glossary are replaced with stand-ins, the rest is translated, and the terms
+    come back in the right place. This way "closure" does not become the closing of a road.
+    """
+
     def __init__(
         self,
         repository: GlossaryRepository,
@@ -90,6 +97,7 @@ class GlossaryTranslationService:
             self._matcher.protect("", "exact", "nmt_token", spoken=spoken)
 
     def _load_glossary(self) -> dict[str, GlossaryEntry]:
+        """Prepare the matcher again when a glossary file has changed."""
         entries = self._repository.entries()
         if entries is not self._entries:
             self._entries, self._matcher = entries, GlossaryMatcher(entries)
@@ -135,6 +143,7 @@ class GlossaryTranslationService:
         """The text with "cash" corrected, the same text with tokens, and the terms behind them."""
         heard, spoken = transcript.text, transcript.source_lang
         protected, matches = self._matcher.protect(heard, self.lock_mode, style, spoken=spoken)
+        # Three different terms in three minutes prove that the talk is about IT.
         recent = self._recent_terms(transcript, matches)
         it_talk = len(recent) >= _TOPIC_TERMS
         if it_talk or any("cache" in term_id for term_id in recent):

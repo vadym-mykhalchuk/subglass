@@ -44,10 +44,13 @@ class CircuitBreakerTranslationProvider:
 
     @property
     def is_open(self) -> bool:
+        """The cloud keeps failing and is left alone for a while."""
         return self._open_until is not None
 
     def translate(self, text: str, source_lang: str, target_lang: str) -> str:
+        """Ask the cloud. When it fails or is left alone, ask the local model."""
         now = self._clock()
+        # When the time is over, one request goes to the cloud again as a probe.
         if self._open_until is None or now >= self._open_until:
             try:
                 result = self._primary.translate(text, source_lang, target_lang)
@@ -65,6 +68,7 @@ class CircuitBreakerTranslationProvider:
         return self.fallback.translate(text, source_lang, target_lang)
 
     def _record_failure(self, now: float, error: Exception) -> None:
+        """Three failures within 30 s leave the cloud alone for a minute."""
         if self._open_until is not None:  # the half-open probe failed
             self._open_until = now + _COOLDOWN_S
             return

@@ -18,6 +18,8 @@ _PAUSE = 160 // FRAME_MS  # shorter gaps are part of a word
 
 @dataclass(slots=True)
 class _Scored:
+    """A frame and how surely it is speech, from 0 to 1."""
+
     pcm: Pcm
     prob: float
 
@@ -51,8 +53,10 @@ class VadChunker:
             self._cadence = max(base, min(38, round(busy_ms / FRAME_MS)))
 
     def push(self, frame: AudioFrame) -> list[SpeechSegment]:
+        """Take the next frame. Now and then it completes a phrase or a draft of one."""
         scored = _Scored(frame.pcm_f32, self._engine.score(frame.pcm_f32))
         self._end_ms = frame.timestamp_ms + FRAME_MS
+        # Silence so far: keep the last 320 ms, because a word begins before the VAD is sure.
         if not self.speaking:
             if scored.prob < self._onset:
                 self._preroll.append(scored)
@@ -65,10 +69,13 @@ class VadChunker:
 
         self._append(scored)
         size = len(self._buffer)
+        # 1. A pause of half a second ends the phrase.
         if self._silence_run >= self._hangover:
             return self._finish("vad_silence", self._silence_run)
+        # 2. After 6 s a short pause is enough.
         if size >= self._soft_max and self._soft_run >= self._soft_pause:
             return self._finish("max_duration_soft_split", self._soft_run)
+        # 3. After 12 s it is cut anyway.
         if size >= self._hard_max:
             return self._hard_cut()
         return self._partial()
@@ -83,6 +90,7 @@ class VadChunker:
         return segments
 
     def _start_utterance(self, frames: list[_Scored], preroll: int, continuation: bool) -> None:
+        """Begin a phrase with the sound just before it, or with what a hard cut left over."""
         self._buffer = []
         self._utterance_id = uuid.uuid4().hex
         self._revision = 0
@@ -94,6 +102,7 @@ class VadChunker:
             self._append(scored, count_voice=i >= preroll)
 
     def _append(self, scored: _Scored, count_voice: bool = True) -> None:
+        """Add a frame and count how long it has been quiet."""
         self._buffer.append(scored)
         voiced = scored.prob >= self._offset
         self._voiced += voiced and count_voice
@@ -101,6 +110,7 @@ class VadChunker:
         self._soft_run = self._soft_run + 1 if scored.prob < _SOFT_SPLIT_PROB else 0
 
     def _finish(self, reason: BoundaryReason, quiet_tail: int) -> list[SpeechSegment]:
+        """The speaker has paused. Something as short as a click is dropped."""
         # After a hard cut the tail of a real sentence may be short; it is speech, not a click.
         keep = self._voiced >= self._min_speech or (self._continuation and self._voiced > 0)
         segments = [self._segment(self._buffer, reason)] if keep else []
@@ -110,6 +120,11 @@ class VadChunker:
         return segments
 
     def _hard_cut(self) -> list[SpeechSegment]:
+        """Nobody paused for 12 s. Cut at the quietest place of the last half a second.
+
+        The next phrase repeats the last 192 ms of this one, so that no word is lost at the cut.
+        """
+        # The quietest frame of the last ones is the best place.
         window = self._buffer[-self._rms_window :]
         energies = [float(np.mean(np.square(scored.pcm))) for scored in window]
         cut = len(self._buffer) - len(window) + int(np.argmin(energies))
@@ -117,6 +132,7 @@ class VadChunker:
         # `end_ms` belongs to the last buffered frame; the emitted part ends at the cut.
         end_ms = self._end_ms - (len(self._buffer) - cut) * FRAME_MS
         segment = self._segment(self._buffer[:cut], "max_duration_hard_cap", end_ms)
+        # Is somebody still speaking after the cut?
         if any(scored.prob >= self._offset for scored in carried):
             self._start_utterance(carried, preroll=0, continuation=True)
         else:
@@ -125,6 +141,7 @@ class VadChunker:
         return [segment]
 
     def _partial(self) -> list[SpeechSegment]:
+        """A draft of the phrase so far, if it is time for one."""
         size = len(self._buffer)
         if not self._cadence or self._voiced <= self._gate:
             return []
@@ -140,6 +157,7 @@ class VadChunker:
     def _segment(
         self, frames: list[_Scored], reason: BoundaryReason, end_ms: int | None = None
     ) -> SpeechSegment:
+        """Join the frames into the sound of one phrase."""
         self._revision += 1
         end = self._end_ms if end_ms is None else end_ms
         return SpeechSegment(

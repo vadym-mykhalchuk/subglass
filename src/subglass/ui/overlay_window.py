@@ -53,6 +53,12 @@ _STILL_PX = 3
 
 
 class OverlayWindow(QWidget):
+    """The subtitles, above all other windows.
+
+    Normally the mouse goes through it to the program below. In the `interactive` mode the user can
+    drag it and change its size. A change of the text blends in, because a jump would catch the eye.
+    """
+
     def __init__(self, ui: UiConfig, placement: OverlayConfig) -> None:
         super().__init__(
             None,
@@ -94,6 +100,8 @@ class OverlayWindow(QWidget):
         self.update()
 
     def show_payload(self, payload: OverlayRenderPayload, notice: str = "") -> None:
+        """Take what to show. It is called all the time but redraws only what changes."""
+        # Two things move by themselves: a line that fades away and new text that blends in.
         fading = any(u.expires_ms - now_ms() < _FADE_MS for u in payload.utterances[-1:])
         if payload != self._payload or notice != self.notice:
             self._before = self.grab() if self.isVisible() else None
@@ -123,6 +131,7 @@ class OverlayWindow(QWidget):
         return max(0.0, self._document.size().height() - room)
 
     def paintEvent(self, a0: QPaintEvent | None) -> None:
+        """Draw the text or, right after a change, a mix of the old and the new one."""
         painter = QPainter(self)
         share = (now_ms() - self._changed_ms) / _BLEND_MS
         if self._before is None or share >= 1:
@@ -168,6 +177,7 @@ class OverlayWindow(QWidget):
             self._paint_badge(painter, interactive)
 
     def _paint_text(self, painter: QPainter, text_at: QPointF) -> None:
+        """The text with a dark edge. It may not run into the badge above it."""
         painter.save()
         painter.setClipRect(QRectF(0, _BADGE_HEIGHT, self.width(), self.height() - _BADGE_HEIGHT))
         painter.translate(text_at - QPointF(0, self._overflow()))
@@ -197,6 +207,7 @@ class OverlayWindow(QWidget):
             painter.translate(-dx, -dy)
 
     def _paint_badge(self, painter: QPainter, interactive: bool) -> None:
+        """A coloured dot with one word and, while the window is moved, the delay."""
         painter.setOpacity(1.0)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(_BADGE_COLORS[self._payload.status_badge]))
@@ -212,6 +223,7 @@ class OverlayWindow(QWidget):
     # --- interaction -----------------------------------------------------------------------
 
     def set_interaction_mode(self, mode: InteractionMode) -> None:
+        """Let the mouse through or catch it."""
         self.interaction_mode = mode
         win32_interop.apply_overlay_styles(int(self.winId()), mode == "click_through")
         self.update()
@@ -223,16 +235,19 @@ class OverlayWindow(QWidget):
             card.setVisible(card.pinned)
 
     def hideEvent(self, a0: QHideEvent | None) -> None:
+        """Cards leave with the subtitles. The pinned ones come back with them."""
         super().hideEvent(a0)
         for card in self.findChildren(Card):
             card.hide() if card.pinned else card.close()
 
     def keep_on_top(self) -> None:
+        """Other programs also claim the top, so claim it again. An open menu stays above."""
         menu_open = self.tray_menu is not None and self.tray_menu.isVisible()
         if self.isVisible() and not menu_open and QApplication.activePopupWidget() is None:
             win32_interop.reassert_topmost(int(self.winId()))
 
     def term_at(self, position: QPoint) -> GlossaryMatch | None:
+        """The term under a point of this window, if there is one."""
         layout = self._document.documentLayout()
         if layout is None or not self.isVisible() or not self.rect().contains(position):
             return None
@@ -250,6 +265,7 @@ class OverlayWindow(QWidget):
         Windows tells a click-through window nothing about the mouse. A still mouse opens and
         closes nothing, whatever new subtitles bring under it.
         """
+        # The mouse has moved: remember what is under it and start counting.
         if (at - self._mouse).manhattanLength() > _STILL_PX:
             self._mouse, self._rested_ms = at, now_ms() + _HOVER_MS
             covered = isinstance(QApplication.topLevelAt(at), Card)
@@ -287,6 +303,7 @@ class OverlayWindow(QWidget):
     # --- geometry --------------------------------------------------------------------------
 
     def _place(self, placement: OverlayConfig) -> None:
+        """Return to the saved place, even if that screen is smaller now or gone."""
         screens = QGuiApplication.screens()
         primary = QGuiApplication.primaryScreen() or screens[0]
         screen = next((s for s in screens if s.name() == placement.monitor_name), primary)
@@ -297,6 +314,7 @@ class OverlayWindow(QWidget):
         self.setGeometry(*clamp_geometry_to_screens(rect, [_work_area(screen)]))
 
     def _return_to_visible_screen(self, _removed: QScreen | None = None) -> None:
+        """A monitor was unplugged. Move to one that is left."""
         primary = QGuiApplication.primaryScreen()
         others = [s for s in QGuiApplication.screens() if s is not primary]
         areas = [_work_area(s) for s in ([primary] if primary else []) + others]
@@ -305,6 +323,7 @@ class OverlayWindow(QWidget):
             self.setGeometry(*clamp_geometry_to_screens(rect, areas))
 
     def placement(self) -> OverlayConfig:
+        """The place as a share of the screen, so it survives another resolution."""
         screen = self.screen()
         assert screen is not None
         x, y, width, height = _work_area(screen)
@@ -320,5 +339,6 @@ class OverlayWindow(QWidget):
 
 
 def _work_area(screen: QScreen) -> Rect:
+    """The screen without the taskbar."""
     area = screen.availableGeometry()
     return area.x(), area.y(), area.width(), area.height()

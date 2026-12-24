@@ -31,6 +31,7 @@ Severity = Literal["info", "warning", "error", "critical"]
 
 
 def now_ms() -> int:
+    """A clock that only moves forward, even when Windows corrects the time."""
     return time.monotonic_ns() // 1_000_000
 
 
@@ -48,6 +49,11 @@ class AudioFrame:
 
 @dataclass(slots=True, frozen=True, eq=False)
 class SpeechSegment:
+    """The sound of a phrase or, when `is_partial`, of its beginning.
+
+    All versions of a phrase share `utterance_id`, and each has a higher `revision` than the last.
+    """
+
     segment_id: str
     utterance_id: str
     revision: int
@@ -65,6 +71,8 @@ class SpeechSegment:
 
 @dataclass(slots=True, frozen=True)
 class WordTiming:
+    """One word with the space before it, so that joining the words gives the text."""
+
     word: str
     start_ms: int
     end_ms: int
@@ -73,6 +81,8 @@ class WordTiming:
 
 @dataclass(slots=True, frozen=True)
 class TranscriptSegment:
+    """What the recogniser heard, with the numbers that tell how sure it is."""
+
     segment_id: str
     utterance_id: str
     revision: int
@@ -89,6 +99,8 @@ class TranscriptSegment:
 
 @dataclass(slots=True, frozen=True)
 class GlossaryMatch:
+    """One term found in a phrase, with everything that its card shows."""
+
     term_id: str
     canonical_term: str
     matched_surface: str
@@ -106,6 +118,8 @@ class GlossaryMatch:
 
 @dataclass(slots=True, frozen=True)
 class TranslationSegment:
+    """A finished subtitle on its way to the screen."""
+
     segment_id: str
     utterance_id: str
     revision: int
@@ -124,6 +138,8 @@ class TranslationSegment:
 
 @dataclass(slots=True, frozen=True)
 class RenderedUtterance:
+    """A subtitle that is on the screen until `expires_ms`."""
+
     utterance_id: str
     revision: int
     source_text: str
@@ -137,6 +153,8 @@ class RenderedUtterance:
 
 @dataclass(slots=True, frozen=True)
 class OverlayRenderPayload:
+    """Everything that one picture of the subtitle window depends on."""
+
     utterances: list[RenderedUtterance]
     status_badge: StatusBadge
     interaction_mode: InteractionMode

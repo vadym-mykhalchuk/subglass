@@ -11,6 +11,8 @@ from subglass.contracts.models import SentinelStyle
 
 
 class MissingApiKeyError(RuntimeError):
+    """The user has chosen a cloud service but not stored its key."""
+
     def __init__(self, name: str) -> None:
         super().__init__(f"No {name} stored. Run: keyring set SubGlass {name}")
 
@@ -22,11 +24,14 @@ def _require_key(name: str) -> str:
 
 
 class DeepLTranslator:
+    """DeepL copies whatever stands inside `<keep>`, so the terms come back unchanged."""
+
     provider_id = "cloud:deepl"
     sentinel_style: SentinelStyle = "xml_keep"
 
     def __init__(self, timeout_ms: int, transport: httpx.BaseTransport | None = None) -> None:
         key = _require_key("deepl_api_key")
+        # Keys of the free plan end like this and work only there.
         host = "api-free.deepl.com" if key.endswith(":fx") else "api.deepl.com"
         self._client = httpx.Client(
             base_url=f"https://{host}",

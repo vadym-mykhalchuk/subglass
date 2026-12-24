@@ -107,6 +107,7 @@ class PipelineFactory:
         """The translator for speech in `spoken`, or in the main language when it is empty."""
         translation = self._config.translation
         main = "en" if translation.source_lang == "auto" else translation.source_lang
+        # With automatic detection the main language is English. The others come from `others()`.
         model_id = translation_model(self._config, spoken or main, target_lang)
         if model_id is None:  # the subtitles stay in the language of the speech
             return IdentityTranslationProvider()
@@ -122,6 +123,7 @@ class PipelineFactory:
         return {spoken: self.provider(target_lang, spoken) for spoken in SPOKEN if spoken != "en"}
 
     def _local_translator(self, model_id: str) -> CTranslate2Translator:
+        """Load a translation model, or take the one that is already in memory."""
         if model_id not in self._local:
             threads = 4 if self._profile == "gpu" else 2  # on a CPU the recogniser needs the rest
             self._local[model_id] = CTranslate2Translator(self._ensure(model_id), threads)
@@ -165,6 +167,7 @@ class PipelineFactory:
             return None
 
     def _recogniser(self, gpu_path: Path | None, cpu: str) -> ASRProvider:
+        """Parakeet, or Whisper on the graphics card or on the processor."""
         config = self._config
         if cpu == PARAKEET:
             return ParakeetProvider(self._ensure(cpu), config.translation.source_lang)

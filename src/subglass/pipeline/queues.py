@@ -23,6 +23,11 @@ from subglass.contracts.models import (
 
 
 class _PolicyQueue[T]:
+    """Never makes the thread that fills it wait.
+
+    When it is full, something has to go. Subclasses choose what in the three hooks below.
+    """
+
     maxsize = 32
 
     def __init__(self, health_callback: HealthCallback = ignore_health) -> None:
@@ -60,13 +65,16 @@ class _PolicyQueue[T]:
     # The hooks below run with the lock held.
 
     def _admit(self, item: T) -> bool:
+        """Is the new item worth keeping at all?"""
         return True
 
     def _make_room(self) -> PipelineHealthEvent | None:
+        """Drop something. If an event comes back, it is reported."""
         self._evict(lambda _item: True)
         return None
 
     def _take(self) -> T | None:
+        """Hand out the next item."""
         return self._items.popleft()
 
     def _evict(self, wanted: Callable[[T], bool]) -> bool:
@@ -79,6 +87,8 @@ class _PolicyQueue[T]:
 
 
 class AudioFrameQueue(_PolicyQueue[AudioFrame]):
+    """Three seconds of sound. The oldest frame goes first: a gap is better than a growing delay."""
+
     maxsize = 100
 
     def _make_room(self) -> PipelineHealthEvent:
@@ -93,6 +103,8 @@ class AudioFrameQueue(_PolicyQueue[AudioFrame]):
 
 
 class VadSegmentQueue(_PolicyQueue[SpeechSegment]):
+    """Phrases for the recogniser, the slowest part. Drafts go first, finished phrases last."""
+
     maxsize = 16
     _HIGH, _LOW = 8, 4
 
@@ -122,6 +134,8 @@ class VadSegmentQueue(_PolicyQueue[SpeechSegment]):
 
 
 class _RevisionQueue[T: (TranscriptSegment, TranslationSegment)](_PolicyQueue[T]):
+    """Texts that come in versions. Only the newest version of a phrase is worth the work."""
+
     def _admit(self, item: T) -> bool:
         # A newer revision supersedes drafts that have not reached this worker.
         while self._evict(lambda t: not t.is_final and t.utterance_id == item.utterance_id):
@@ -138,6 +152,8 @@ class _RevisionQueue[T: (TranscriptSegment, TranslationSegment)](_PolicyQueue[T]
 
 
 class TranscriptQueue(_RevisionQueue[TranscriptSegment]):
+    """Text for the translator. When too much waits, the drafts are skipped."""
+
     _BACKLOG = 16
 
     def _take(self) -> TranscriptSegment | None:
@@ -147,4 +163,6 @@ class TranscriptQueue(_RevisionQueue[TranscriptSegment]):
 
 
 class RenderQueue(_RevisionQueue[TranslationSegment]):
+    """Subtitles for the UI, which empties it thirty times a second."""
+
     pass

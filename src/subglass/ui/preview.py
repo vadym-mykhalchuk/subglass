@@ -67,6 +67,7 @@ class Preview(QWidget):
         close_cards(self.caption)
 
     def refresh(self) -> None:
+        """Write the sample again after a change of the language, text size or opacity."""
         close_cards(self.caption)
         ui = self.config.ui
         text = SAMPLES.get(self.target, SAMPLE_TERM.canonical_term)
@@ -79,6 +80,7 @@ class Preview(QWidget):
         )
 
     def show_term(self, link: str) -> None:
+        """The word was pointed at or clicked. An empty `link` means that the mouse has left it."""
         if link:
             if self.caption.underMouse():
                 self.caption.setSelection(0, 0)  # the dotted focus frame is for the keyboard

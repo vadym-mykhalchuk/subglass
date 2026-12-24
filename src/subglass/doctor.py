@@ -4,6 +4,7 @@ from __future__ import annotations
 
 
 def check(models: bool) -> int:
+    """Draw both windows and read the glossary. With `models` also translate a sentence."""
     import ctranslate2
     import onnxruntime
     import pyaudiowpatch

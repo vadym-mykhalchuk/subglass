@@ -63,18 +63,21 @@ class SystemTrayController(QObject):
         self.icon.show()
 
     def _action(self, slot: Callable[[bool], None]) -> QAction:
+        """One line of the menu."""
         action = QAction(self.menu)
         action.triggered.connect(slot)
         self.menu.addAction(action)
         return action
 
     def _toggle(self, slot: Callable[[bool], None], checked: bool = False) -> QAction:
+        """One line with a tick. `slot` learns whether it is ticked now."""
         action = self._action(slot)
         action.setCheckable(True)
         action.setChecked(checked)
         return action
 
     def _language_menu(self, languages: Sequence[str], on_language: Callable[[str], None]) -> QMenu:
+        """The languages of the subtitles, one of them ticked."""
         menu = self.menu.addMenu("")
         assert menu is not None
         group = QActionGroup(menu)  # keeps exactly one of them ticked
@@ -123,4 +126,5 @@ class SystemTrayController(QObject):
         self.icon.setToolTip(f"SubGlass · {status_text(status, self._config.runtime.ui_language)}")
 
     def notify(self, message: str) -> None:
+        """Show a Windows notification."""
         self.icon.showMessage("SubGlass", message, QSystemTrayIcon.MessageIcon.Warning)

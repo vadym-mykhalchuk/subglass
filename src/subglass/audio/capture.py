@@ -156,13 +156,17 @@ class CaptureThread(threading.Thread):
                 continue
             self.state, reported = "listening", ""
             opened = time.monotonic()
+            reason = "Playback device changed; reconnecting"
             try:
-                self._pump(stream, chunks)
-            finally:
-                stream.close()
+                try:
+                    self._pump(stream, chunks)
+                finally:
+                    stream.close()
+            except Exception as error:  # a lost device may fail in any call instead of just ending
+                reason = str(error)
             if not self._stopping.is_set():
                 self.state, reported = "reconnecting", "DEVICE_HOTSWAP"
-                self._report("warning", reported, "Playback device changed; reconnecting")
+                self._report("warning", reported, reason)
                 # A stream that dies at once must keep backing off instead of spinning.
                 backoff_s = 0.1 if time.monotonic() - opened > 5.0 else min(backoff_s * 2, 5.0)
                 self._stopping.wait(backoff_s)

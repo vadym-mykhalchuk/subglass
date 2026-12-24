@@ -122,6 +122,19 @@ def test_dead_stream_is_replaced() -> None:
         rig.wait(lambda: len(rig.streams) == 2)
 
 
+@pytest.mark.parametrize("call", ["is_alive", "close"])
+def test_failing_device_is_reopened(call: str) -> None:
+    def fail() -> None:
+        raise OSError("Stream closed")
+
+    with Rig() as rig:
+        rig.wait(lambda: bool(rig.streams))
+        setattr(rig.streams[0], call, fail)
+        rig.streams[0].alive = False
+        rig.wait(lambda: len(rig.streams) == 2 and rig.thread.state == "listening")
+        assert [(e.code, e.message) for e in rig.events] == [("DEVICE_HOTSWAP", "Stream closed")]
+
+
 def test_open_errors_are_retried_and_reported_once() -> None:
     with Rig(errors=(OSError("no device"), OSError("no device"))) as rig:
         rig.wait(lambda: rig.thread.state == "listening")

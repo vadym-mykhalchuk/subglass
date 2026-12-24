@@ -122,6 +122,8 @@ def test_spoken_noise_is_removed(heard: str, meant: str) -> None:
         "The UM bus has 10 mm pins, ER diagrams, and an umbrella.",
         "It returns 1, 1, 2, 3.",
         "I know that that works.",
+        "Uh-huh, that one.",
+        "Uh-uh, not yet.",
         "Thanks for watching the logs.",
         "Спасибо за просмотр логов.",
         "I was in quarantine for two weeks and it was so boring.",

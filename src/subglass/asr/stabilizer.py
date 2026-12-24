@@ -14,9 +14,10 @@ _MAX_STRIKES = 2
 _DOUBTFUL_LOGPROB = -0.5
 
 _PAUSE = r"(?:,|\.{3}|…)"
-# Case matters: "UM" and "ER" are abbreviations, "um" and "Er" are not.
+# Case matters: "UM" and "ER" are abbreviations, "um" and "Er" are not. "Uh-huh" is an answer.
 _FILLER = re.compile(
-    rf"\b(?:[Uu]h*m+|[Uu]h+|[Ee]rm?|[Aa]h+|[Hh]mm+|Mm+(?:-\w*)?)(?!\w)(?:{_PAUSE}|\.)?\s*"
+    r"(?<!\w-)\b(?:[Uu]h*m+|[Uu]h+|[Ee]rm?|[Aa]h+|[Hh]mm+|Mm+(?:-\w*)?)(?!-?\w)"
+    rf"(?:{_PAUSE}|\.)?\s*"
 )
 _ASIDE = re.compile(r",\s*(?:like|you know),\s*", re.IGNORECASE)
 _EXPLAINING = re.compile(r",\s*I mean,\s*", re.IGNORECASE)

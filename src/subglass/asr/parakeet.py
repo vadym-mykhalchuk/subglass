@@ -55,6 +55,8 @@ def _load_session(path: Path) -> Any:
     options.intra_op_num_threads = min(6, max(1, (psutil.cpu_count(logical=False) or 3) - 2))
     # Threads that spin while they wait would keep the processor busy between phrases.
     options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    # The arena keeps the memory of the longest phrase for good: 270 MB, and no time saved.
+    options.enable_cpu_mem_arena = False
     options.log_severity_level = 3
     return onnxruntime.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
 
@@ -66,6 +68,7 @@ class ParakeetProvider:
         self._encoder, self._decoder, self._joiner = (
             load_session(model / f"{part}.int8.onnx") for part in ("encoder", "decoder", "joiner")
         )
+        self._decoder_inputs = [entry.name for entry in self._decoder.get_inputs()]
         lines = (model / "tokens.txt").read_text(encoding="utf-8").splitlines()
         self._tokens = [line.rsplit(" ", 1)[0] for line in lines]
 
@@ -77,9 +80,9 @@ class ParakeetProvider:
         self._decode(np.zeros(SAMPLE_RATE_HZ, dtype=np.float32))
 
     def _predict(self, token: int, state: list[Any]) -> tuple[Any, list[Any]]:
-        names = [entry.name for entry in self._decoder.get_inputs()]
         values = [np.array([[token]], np.int32), np.array([1], np.int32), *state]
-        output, _length, *state = self._decoder.run(None, dict(zip(names, values, strict=True)))
+        feeds = dict(zip(self._decoder_inputs, values, strict=True))
+        output, _length, *state = self._decoder.run(None, feeds)
         return output, state
 
     def _decode(self, audio: Pcm) -> tuple[list[tuple[int, int]], list[float]]:

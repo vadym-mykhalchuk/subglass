@@ -190,7 +190,8 @@ class OverlayWindow(QWidget):
         self.tray_menu: QMenu | None = None
         self._opacity = ui.opacity
         self._payload = OverlayRenderPayload([], "reconnecting", self.interaction_mode, 0.0)
-        self._before: QPixmap | None = None
+        self._before: QPixmap | None = None  # the old text while the new one blends in
+        self._after: QPixmap | None = None  # the new text, drawn once for the whole blend
         self._changed_ms = 0
         self._document = QTextDocument(self)
         self._document.setDocumentMargin(0)
@@ -215,7 +216,7 @@ class OverlayWindow(QWidget):
         if payload != self._payload or notice != self.notice:
             self._before = self.grab() if self.isVisible() else None
             self._changed_ms = now_ms()
-            self._payload, self.notice = payload, notice
+            self._payload, self.notice, self._after = payload, notice, None
             self.update()
         elif fading or self._before:
             self.update()
@@ -238,18 +239,19 @@ class OverlayWindow(QWidget):
         painter = QPainter(self)
         share = (now_ms() - self._changed_ms) / _BLEND_MS
         if self._before is None or share >= 1:
-            self._before = None
+            self._before = self._after = None
             self._paint(painter)
         else:
-            after = QPixmap(self._before.size())
-            after.setDevicePixelRatio(self._before.devicePixelRatio())
-            after.fill(Qt.GlobalColor.transparent)
-            layer = QPainter(after)
-            self._paint(layer)
-            layer.end()
+            if self._after is None:
+                self._after = QPixmap(self._before.size())
+                self._after.setDevicePixelRatio(self._before.devicePixelRatio())
+                self._after.fill(Qt.GlobalColor.transparent)
+                layer = QPainter(self._after)
+                self._paint(layer)
+                layer.end()
             # The two shares add up to the whole, so words that did not change do not blink.
             painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Plus)
-            for pixmap, opacity in ((self._before, 1 - share), (after, share)):
+            for pixmap, opacity in ((self._before, 1 - share), (self._after, share)):
                 painter.setOpacity(opacity)
                 painter.drawPixmap(0, 0, pixmap)
         painter.end()

@@ -279,6 +279,21 @@ def test_new_words_blend_in_and_old_ones_do_not_blink(window: OverlayWindow, mon
     assert all(80 < frames[1].pixelColor(*p).lightness() < 190 for p in new)
 
 
+def test_text_is_drawn_once_for_a_blend(window: OverlayWindow, monkeypatch) -> None:
+    clock = [now_ms()]
+    monkeypatch.setattr(overlay_window, "now_ms", lambda: clock[0])
+    window.show_payload(payload("слово"))
+    picture(window)
+    drawn = []
+    paint = window._paint
+    monkeypatch.setattr(window, "_paint", lambda painter: (drawn.append(1), paint(painter)))
+    window.show_payload(payload("слово слово"))
+    for _ in range(5):
+        clock[0] += 30
+        window.grab()
+    assert len(drawn) <= 2  # the picture of the old text and that of the new one
+
+
 def test_painting(window: OverlayWindow) -> None:
     def lit_pixels() -> int:
         image = picture(window)

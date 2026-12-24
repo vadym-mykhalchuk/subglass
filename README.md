@@ -127,7 +127,7 @@ Four real conference talks by non-native speakers, version 0.4.2, the same lapto
 | IT terms recognised | 40 of 42 | 39 of 42 |
 | Memory | 0.8 GB | 1.2 GB |
 
-413 tests run on Windows and cover 90 % of the code.
+421 tests run on Windows and cover 90 % of the code.
 
 ### Limits
 

@@ -11,6 +11,7 @@ Unicode true
 !define DESKTOP_LINK "$DESKTOP\SubGlass.lnk"
 
 Var NoIntegration
+Var PreviousDir
 Var MenuShortcut
 Var DesktopShortcut
 Var MenuCheck
@@ -36,6 +37,10 @@ VIAddVersionKey "LegalCopyright" "Copyright 2026 Vadym Mykhalchuk"
 !define MUI_ICON "..\assets\icons\subglass_tray.ico"
 !define MUI_UNICON "..\assets\icons\subglass_tray.ico"
 !define MUI_INSTFILESPAGE_COLORS "11141E EFEFFC"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipKnownFolder
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckFolder
+!define MUI_DIRECTORYPAGE_TEXT_TOP "$(FolderHint)"
+!insertmacro MUI_PAGE_DIRECTORY
 Page custom ShowOptions SaveOptions
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "${APP}"
@@ -57,6 +62,15 @@ LangString OptionsSubtitle ${LANG_RUSSIAN} "Программа будет дос
 LangString FolderLabel ${LANG_ENGLISH} "Installation folder"
 LangString FolderLabel ${LANG_UKRAINIAN} "Папка встановлення"
 LangString FolderLabel ${LANG_RUSSIAN} "Папка установки"
+LangString FolderHint ${LANG_ENGLISH} "Choose a new or empty folder for SubGlass. Settings and speech models stay in your Windows profile, even if you choose another drive."
+LangString FolderHint ${LANG_UKRAINIAN} "Виберіть нову або порожню папку для SubGlass. Налаштування та моделі залишаться у вашому профілі Windows, навіть якщо вибрати інший диск."
+LangString FolderHint ${LANG_RUSSIAN} "Выберите новую или пустую папку для SubGlass. Настройки и модели останутся в профиле Windows, даже если выбрать другой диск."
+LangString FolderBusy ${LANG_ENGLISH} "Choose a new or empty folder for SubGlass so that setup won't replace other files."
+LangString FolderBusy ${LANG_UKRAINIAN} "Виберіть нову або порожню папку для SubGlass, щоб не перезаписати сторонні файли."
+LangString FolderBusy ${LANG_RUSSIAN} "Выберите новую или пустую папку для SubGlass, чтобы не перезаписать другие файлы."
+LangString UpgradeNote ${LANG_ENGLISH} "Setup will update this copy in place. To change drives, uninstall SubGlass first. Your settings and models will be kept."
+LangString UpgradeNote ${LANG_UKRAINIAN} "Програма оновиться в цій папці. Щоб змінити диск, спочатку видаліть SubGlass. Налаштування та моделі збережуться."
+LangString UpgradeNote ${LANG_RUSSIAN} "Программа обновится в этой папке. Чтобы сменить диск, сначала удалите SubGlass. Настройки и модели сохранятся."
 LangString LinksLabel ${LANG_ENGLISH} "Shortcuts"
 LangString LinksLabel ${LANG_UKRAINIAN} "Ярлики"
 LangString LinksLabel ${LANG_RUSSIAN} "Ярлыки"
@@ -149,6 +163,14 @@ Function .onInit
         StrCpy $NoIntegration 1
         Return
     ${EndIf}
+    ; Use the registered copy before looking up the targets of existing shortcuts.
+    ReadRegStr $1 HKCU "${ENTRY}" "InstallLocation"
+    ${If} $1 != ""
+    ${AndIf} ${FileExists} "$1\SubGlassDesktop.exe"
+    ${AndIf} ${FileExists} "$1\Uninstall.exe"
+        StrCpy $PreviousDir $1
+        StrCpy $INSTDIR $1
+    ${EndIf}
     !insertmacro ShortcutChoice "${MENU_LINK}" $MenuShortcut ${BST_CHECKED} "/STARTMENU" "/NOSTARTMENU"
     !insertmacro ShortcutChoice "${DESKTOP_LINK}" $DesktopShortcut ${BST_UNCHECKED} "/DESKTOP" "/NODESKTOP"
     ClearErrors
@@ -158,6 +180,50 @@ Function SkipStandalonePage
     ${If} $NoIntegration == 1
         Abort
     ${EndIf}
+FunctionEnd
+
+Function SkipKnownFolder
+    Call SkipStandalonePage
+    ${If} $PreviousDir != ""
+        Abort
+    ${EndIf}
+FunctionEnd
+
+; The upgrade step removes _internal. Do not treat an arbitrary user-selected
+; directory as a previous installation, even for a silent /D= install.
+Function CheckFolder
+    ${If} $PreviousDir != ""
+    ${AndIf} $INSTDIR == $PreviousDir
+        Return
+    ${EndIf}
+    ${If} $NoIntegration == 1
+    ${AndIf} ${FileExists} "$INSTDIR\no-integration.flag"
+    ${AndIf} ${FileExists} "${APP}"
+    ${AndIf} ${FileExists} "$INSTDIR\Uninstall.exe"
+        Return
+    ${EndIf}
+    ${GetRoot} "$INSTDIR" $0
+    StrCmp "$INSTDIR" "$0\" occupied
+    StrCmp "$INSTDIR" "$0" occupied
+    IfFileExists "$INSTDIR\*.*" enumerate
+    IfFileExists "$INSTDIR" occupied
+    Return
+    enumerate:
+    FindFirst $0 $1 "$INSTDIR\*"
+    ${While} $1 != ""
+        ${If} $1 != "."
+        ${AndIf} $1 != ".."
+            FindClose $0
+            Goto occupied
+        ${EndIf}
+        FindNext $0 $1
+    ${EndWhile}
+    FindClose $0
+    ClearErrors
+    Return
+    occupied:
+    MessageBox MB_ICONEXCLAMATION "$(FolderBusy)" /SD IDOK
+    Abort
 FunctionEnd
 
 Function ShowOptions
@@ -190,7 +256,11 @@ Function ShowOptions
     ${Else}
         ${NSD_SetState} $DesktopCheck $DesktopShortcut
     ${EndIf}
-    ${NSD_CreateLabel} 0 105u 100% 32u "$(ModelNote)"
+    ${If} $PreviousDir == ""
+        ${NSD_CreateLabel} 0 105u 100% 32u "$(ModelNote)"
+    ${Else}
+        ${NSD_CreateLabel} 0 105u 100% 32u "$(UpgradeNote)"
+    ${EndIf}
     Pop $0
     nsDialogs::Show
 FunctionEnd
@@ -215,8 +285,11 @@ FunctionEnd
 !macroend
 
 Section "SubGlass"
-    ; Libraries of an older version would stay behind, with their old holes.
-    RMDir /r "$INSTDIR\_internal"
+    Call CheckFolder
+    ; Remove stale libraries only on a recognised upgrade.
+    ${If} ${FileExists} "${APP}"
+        RMDir /r "$INSTDIR\_internal"
+    ${EndIf}
     SetOutPath "$INSTDIR"
     File /r "..\dist\subglass\*.*"
     WriteUninstaller "$INSTDIR\Uninstall.exe"

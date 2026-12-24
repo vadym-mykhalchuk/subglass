@@ -34,6 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Polish subtitles no longer show `⁇` in place of a dash or a quotation mark.
+- "Cash" is read as "cache" in a talk about IT, unless the phrase is about money. Speech recognition often mixes them up.
 
 ### Security
 

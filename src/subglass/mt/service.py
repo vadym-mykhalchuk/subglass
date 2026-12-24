@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Mapping
 
@@ -25,6 +26,20 @@ _UNCERTAIN_LOGPROB = -0.7
 # So many different IT terms within this time mean that the talk is about IT.
 _TOPIC_TERMS = 3
 _TOPIC_MS = 180_000
+# Speech recognition often writes "cash" for "cache". In the captions of 800 IT talks about one
+# "cash" in 14 was money, mostly near these words.
+_CASH = re.compile(r"\b([Cc]a)sh(e[sd]|ing)?\b")
+_MONEY = re.compile(
+    r"\b(?:pay(?:s|ing|ments?)?|paid|money|dollars?|euros?|bitcoins?|credit cards?"
+    r"|(?:raise|pile of) cash|cash (?:app|flow|out|register))\b",
+    re.IGNORECASE,
+)
+
+
+def _cash_to_cache(text: str) -> str:
+    if _MONEY.search(text):
+        return text
+    return _CASH.sub(lambda found: f"{found[1]}ch{found[2] or 'e'}", text)
 
 
 class GlossaryTranslationService:
@@ -78,15 +93,17 @@ class GlossaryTranslationService:
         if not transcript.is_final and isinstance(provider, CircuitBreakerTranslationProvider):
             provider = provider.fallback  # a cloud service would bill every unfinished version
         style = provider.sentinel_style
-        protected, matches = self._matcher.protect(
-            transcript.text, self.lock_mode, style, spoken=spoken
-        )
-        if self._is_it_talk(transcript, matches):
+        heard = transcript.text
+        protected, matches = self._matcher.protect(heard, self.lock_mode, style, spoken=spoken)
+        recent = self._recent_terms(transcript, matches)
+        it_talk = len(recent) >= _TOPIC_TERMS
+        if it_talk or any("cache" in term_id for term_id in recent):
+            heard = _cash_to_cache(heard)
             protected, matches = self._matcher.protect(
-                transcript.text, self.lock_mode, style, it_talk=True, spoken=spoken
+                heard, self.lock_mode, style, it_talk=it_talk, spoken=spoken
             )
         if isinstance(provider, IdentityTranslationProvider):
-            text, mt_latency_ms = transcript.text, 0.0
+            text, mt_latency_ms = heard, 0.0
         else:
             raw = provider.translate(protected, spoken, target_lang)
             text = restore(raw, matches, entries, style, target_lang, self._health)
@@ -99,7 +116,7 @@ class GlossaryTranslationService:
             is_final=transcript.is_final,
             source_lang=spoken,
             target_lang=target_lang,
-            source_text=transcript.text,
+            source_text=heard,
             translated_text=text,
             locked_terms=matches,
             mt_latency_ms=mt_latency_ms,
@@ -108,10 +125,12 @@ class GlossaryTranslationService:
             uncertain=transcript.is_final and transcript.avg_logprob < _UNCERTAIN_LOGPROB,
         )
 
-    def _is_it_talk(self, transcript: TranscriptSegment, matches: list[GlossaryMatch]) -> bool:
+    def _recent_terms(
+        self, transcript: TranscriptSegment, matches: list[GlossaryMatch]
+    ) -> list[str]:
         """Only terms found without the topic's help count, or the topic would never end."""
         now = transcript.segment_end_ms
         heard = self._heard | {match.term_id: now for match in matches}
         if transcript.is_final:
             self._heard = heard
-        return sum(0 <= now - at < _TOPIC_MS for at in heard.values()) >= _TOPIC_TERMS
+        return [term_id for term_id, at in heard.items() if 0 <= now - at < _TOPIC_MS]

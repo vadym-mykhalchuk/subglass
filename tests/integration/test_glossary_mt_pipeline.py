@@ -119,6 +119,26 @@ def test_it_talk_unlocks_words_with_an_everyday_meaning() -> None:
     assert terms(glossary, KERNEL, 200) == []
 
 
+def test_cash_soon_after_cache_is_misheard() -> None:
+    glossary = service(IdentityTranslationProvider())
+    terms(glossary, "So cache attacks observe a hidden state.", 10)
+    assert terms(glossary, "The cash.", 20) == ["cache"]
+    assert terms(glossary, "The cash.", 200) == []
+
+
+def test_misheard_cash_is_cache_only_in_an_it_talk() -> None:
+    glossary = service(IdentityTranslationProvider())
+    said = "Cash misses are slow, so the cashes keep cashed data."
+    assert glossary.translate(transcript(said)).translated_text == said
+    terms(glossary, "Docker, Kubernetes and the compiler.", 10)
+    result = glossary.translate(transcript(said, segment_end_ms=20_000))
+    assert result.translated_text == "Cache misses are slow, so the caches keep cached data."
+    assert result.source_text == result.translated_text  # the terms point into this text
+    assert [match.canonical_term for match in result.locked_terms] == ["cache miss", "cache"]
+    money = "They pay the developers in cash."
+    assert glossary.translate(transcript(money, segment_end_ms=30_000)).translated_text == money
+
+
 def test_unfinished_phrases_do_not_set_the_topic() -> None:
     glossary = service(IdentityTranslationProvider())
     terms(glossary, "Docker, Kubernetes and the compiler.", 10, is_final=False)

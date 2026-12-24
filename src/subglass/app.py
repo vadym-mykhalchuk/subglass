@@ -65,6 +65,7 @@ from subglass.ui.win32_interop import (
     panel_requested,
     request_panel,
     set_application_identity,
+    set_taskbar_identity,
 )
 
 UI_TICK_MS = 33
@@ -97,9 +98,8 @@ _NOTIFY = {
 def resolve_profile(requested: str) -> Profile:
     if requested != "auto":
         return "gpu" if requested == "gpu" else "cpu"
-    if getattr(sys, "frozen", False) and not list(
-        Path(getattr(sys, "_MEIPASS", ".")).glob("cublas64*.dll")
-    ):
+    # Only the packed program runs without `site`; the CPU build has no CUDA libraries.
+    if sys.flags.no_site and not list(Path(sys.prefix).glob("cublas64*.dll")):
         return "cpu"
     import ctranslate2
 
@@ -937,6 +937,11 @@ def run(
     sys.excepthook = log_unhandled
 
     app = SubGlassApp(config, early_events)
+    set_taskbar_identity(
+        int(app.panel.winId()),
+        f'"{sys.executable}" -m subglass',
+        f"{asset_path('assets/icons/subglass_tray.ico')},0",
+    )
     # Python handles Ctrl+C only between bytecodes; the UI timer gives it that chance.
     signal.signal(signal.SIGINT, lambda *_: app.quit())
     if profile or source_lang or target_lang or offline:

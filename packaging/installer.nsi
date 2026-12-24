@@ -6,7 +6,10 @@ Unicode true
 !include "nsDialogs.nsh"
 !include "Win\COM.nsh"
 !define ENTRY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SubGlass"
-!define APP "$INSTDIR\SubGlassDesktop.exe"
+!define APP "$INSTDIR\_internal\pythonw.exe"
+!define APP_ARGS "-m subglass"
+!define APP_ICON "$INSTDIR\_internal\subglass\assets\icons\subglass_tray.ico"
+!define OLD_APP "$INSTDIR\SubGlassDesktop.exe" ; 0.4.0 and older
 !define MENU_LINK "$SMPROGRAMS\SubGlass.lnk"
 !define DESKTOP_LINK "$DESKTOP\SubGlass.lnk"
 
@@ -44,6 +47,7 @@ VIAddVersionKey "LegalCopyright" "Copyright 2026 Vadym Mykhalchuk"
 Page custom ShowOptions SaveOptions
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "${APP}"
+!define MUI_FINISHPAGE_RUN_PARAMETERS "${APP_ARGS}"
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SkipStandalonePage
 !insertmacro MUI_PAGE_FINISH
@@ -85,7 +89,8 @@ LangString ModelNote ${LANG_UKRAINIAN} "Під час оновлення нал�
 LangString ModelNote ${LANG_RUSSIAN} "При обновлении настройки и модели сохраняются. SubGlass загрузит недостающие модели, когда вы включите субтитры."
 
 ; Never overwrite or delete an unrelated file named SubGlass.lnk. Read the
-; stored target without resolving it, including during uninstallation.
+; stored target without resolving it, including during uninstallation. A shortcut
+; to the program of an older version counts as ours.
 !macro ReadLinkTarget prefix
 Function ${prefix}ReadLinkTarget
     Exch $0
@@ -106,6 +111,9 @@ Function ${prefix}ReadLinkTarget
         ${IUnknown::Release} $1 ""
     ${EndIf}
     StrCpy $0 $3
+    ${If} $0 == "${OLD_APP}"
+        StrCpy $0 "${APP}"
+    ${EndIf}
     Pop $3
     Pop $2
     Pop $1
@@ -118,7 +126,7 @@ FunctionEnd
 ; A shortcut deleted by the user must stay deleted on the next update.
 !macro ShortcutChoice path state initial enable disable
     StrCpy ${state} ${initial}
-    ${If} ${FileExists} "$INSTDIR\SubGlassDesktop.exe"
+    ${If} $PreviousDir != ""
         StrCpy ${state} ${BST_UNCHECKED}
     ${EndIf}
     ${If} ${FileExists} "${path}"
@@ -166,7 +174,7 @@ Function .onInit
     ; Use the registered copy before looking up the targets of existing shortcuts.
     ReadRegStr $1 HKCU "${ENTRY}" "InstallLocation"
     ${If} $1 != ""
-    ${AndIf} ${FileExists} "$1\SubGlassDesktop.exe"
+    ${AndIf} ${FileExists} "$1\_internal\*.*"
     ${AndIf} ${FileExists} "$1\Uninstall.exe"
         StrCpy $PreviousDir $1
         StrCpy $INSTDIR $1
@@ -198,7 +206,6 @@ Function CheckFolder
     ${EndIf}
     ${If} $NoIntegration == 1
     ${AndIf} ${FileExists} "$INSTDIR\no-integration.flag"
-    ${AndIf} ${FileExists} "${APP}"
     ${AndIf} ${FileExists} "$INSTDIR\Uninstall.exe"
         Return
     ${EndIf}
@@ -271,24 +278,26 @@ Function SaveOptions
 FunctionEnd
 
 !macro ApplyShortcut prefix path state
-    ${If} ${FileExists} "${path}"
-        Push "${path}"
-        Call ${prefix}ReadLinkTarget
-        Pop $1
-        ${If} $1 == "${APP}"
-        ${AndIf} ${state} == ${BST_UNCHECKED}
+    Push "${path}"
+    Call ${prefix}ReadLinkTarget
+    Pop $1
+    ${If} $1 == "${APP}"
+    ${OrIfNot} ${FileExists} "${path}"
+        ${If} ${state} == ${BST_CHECKED}
+            CreateShortcut "${path}" "${APP}" "${APP_ARGS}" "${APP_ICON}"
+        ${ElseIf} ${state} == ${BST_UNCHECKED}
             Delete "${path}"
         ${EndIf}
-    ${ElseIf} ${state} == ${BST_CHECKED}
-        CreateShortcut "${path}" "${APP}"
     ${EndIf}
 !macroend
 
 Section "SubGlass"
     Call CheckFolder
     ; Remove stale libraries only on a recognised upgrade.
-    ${If} ${FileExists} "${APP}"
+    ${If} ${FileExists} "$INSTDIR\Uninstall.exe"
         RMDir /r "$INSTDIR\_internal"
+        Delete "${OLD_APP}"
+        Delete "$INSTDIR\subglass.exe"
     ${EndIf}
     SetOutPath "$INSTDIR"
     File /r "..\dist\subglass\*.*"
@@ -303,7 +312,7 @@ Section "SubGlass"
     !insertmacro ApplyShortcut "" "${DESKTOP_LINK}" $DesktopShortcut
     WriteRegStr HKCU "${ENTRY}" "DisplayName" "SubGlass"
     WriteRegStr HKCU "${ENTRY}" "DisplayVersion" "${VERSION}"
-    WriteRegStr HKCU "${ENTRY}" "DisplayIcon" "$INSTDIR\SubGlassDesktop.exe"
+    WriteRegStr HKCU "${ENTRY}" "DisplayIcon" "${APP_ICON}"
     WriteRegStr HKCU "${ENTRY}" "Publisher" "Vadym Mykhalchuk"
     WriteRegStr HKCU "${ENTRY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${ENTRY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -327,8 +336,7 @@ Section "Uninstall"
     files:
     Delete "$INSTDIR\no-integration.flag"
     RMDir /r "$INSTDIR\_internal"
-    Delete "$INSTDIR\subglass.exe"
-    Delete "$INSTDIR\SubGlassDesktop.exe"
+    Delete "$INSTDIR\SubGlass.cmd"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"
 SectionEnd

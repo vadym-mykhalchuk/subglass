@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import sys
 import time
 import tomllib
 from pathlib import Path
@@ -27,10 +26,9 @@ def config_path() -> Path:
 
 
 def asset_path(relative: str) -> Path:
-    """Find a bundled file in the PyInstaller bundle, the installed wheel or the repo checkout."""
+    """Find a bundled file in the installed package or the repo checkout."""
     package = Path(__file__).resolve().parents[1]
-    roots = [Path(getattr(sys, "_MEIPASS", package)), package, package.parents[1]]
-    for root in roots:
+    for root in (package, package.parents[1]):
         if (root / relative).exists():
             return root / relative
     raise FileNotFoundError(relative)

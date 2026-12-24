@@ -44,8 +44,12 @@ jobs:
       - name: Check the bundle
         shell: pwsh
         run: |
-          ./dist/subglass/subglass.exe --version
-          if ($LASTEXITCODE) { throw "subglass.exe does not start" }
+          ./dist/subglass/SubGlass.cmd --version
+          if ($LASTEXITCODE) { throw "SubGlass.cmd does not start" }
+          # Only Python's own signed programs: antiviruses distrust unsigned ones.
+          $programs = Get-ChildItem dist/subglass -Recurse -Filter *.exe | Get-AuthenticodeSignature
+          $programs | Format-List Path, Status, StatusMessage
+          if (@($programs).Count -ne 2 -or $programs.Status -ne "Valid") { throw "Unsigned program in the bundle" }
           $cublas = @(Get-ChildItem dist/subglass -Recurse -Filter cublas64_12.dll).Count
           $cudnn = @(Get-ChildItem dist/subglass -Recurse -Filter cudnn*.dll).Count
           if ($env:SUBGLASS_BUILD_VARIANT -eq "cuda12") {
@@ -76,13 +80,14 @@ jobs:
             $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList $round.Flags -Wait -PassThru -WindowStyle Hidden
             if ($setup.ExitCode) { throw "Setup failed for $round" }
             if ((Test-Path $menu) -ne $round.Menu -or (Test-Path $desktop) -ne $round.Desktop) { throw "Wrong shortcuts for $round" }
-            if (Get-Process -Name SubGlassDesktop -ErrorAction SilentlyContinue) { throw "Silent setup launched SubGlass" }
-            if (Test-Path "$folder\_internal\old.dll") { throw "Upgrade kept a file of the older version" }
-            New-Item "$folder\_internal\old.dll" | Out-Null
+            if (Get-Process -Name pythonw -ErrorAction SilentlyContinue) { throw "Silent setup launched SubGlass" }
+            $old = "$folder\_internal\old.dll", "$folder\subglass.exe", "$folder\SubGlassDesktop.exe"
+            if ((Test-Path $old) -contains $true) { throw "Upgrade kept a file of the older version" }
+            New-Item $old | Out-Null
           }
           $reg = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SubGlass"
-          if (!(Test-Path "$folder\SubGlassDesktop.exe") -or !(Test-Path $reg)) { throw "Install registration failed" }
-          & "$folder\subglass.exe" doctor
+          if (!(Test-Path $reg)) { throw "Install registration failed" }
+          & "$folder\SubGlass.cmd" doctor
           if ($LASTEXITCODE) { throw "Installed app failed" }
           $remove = Start-Process "$folder\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden
           if ($remove.ExitCode -or (Test-Path $reg) -or (Test-Path $folder)) { throw "Uninstall failed" }
@@ -96,7 +101,7 @@ jobs:
           Remove-Item -LiteralPath $sentinel
           foreach ($flags in "/S /D=$custom", "/S") {
             $setup = Start-Process dist/SubGlass-Setup.exe -ArgumentList $flags -Wait -PassThru -WindowStyle Hidden
-            if ($setup.ExitCode -or !(Test-Path "$custom\SubGlassDesktop.exe") -or (Test-Path $folder)) { throw "Custom path failed" }
+            if ($setup.ExitCode -or !(Test-Path "$custom\SubGlass.cmd") -or (Test-Path $folder)) { throw "Custom path failed" }
             if ((Get-ItemPropertyValue $reg InstallLocation) -ne $custom) { throw "Custom path not registered" }
           }
           $remove = Start-Process "$custom\Uninstall.exe" -ArgumentList "/S" -Wait -PassThru -WindowStyle Hidden

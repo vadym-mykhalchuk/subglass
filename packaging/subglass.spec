@@ -1,5 +1,6 @@
 # Build with: SUBGLASS_BUILD_VARIANT=cpu|cuda12 uv run pyinstaller packaging/subglass.spec --noconfirm
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -21,18 +22,25 @@ if VARIANT == "cuda12":
         cuda_binaries += [(str(dll), ".") for dll in dlls]
 
 analysis = Analysis(
-    [str(ROOT / "packaging" / "launcher.py")],
+    [str(ROOT / "src" / "subglass" / "__main__.py")],
     pathex=[str(ROOT / "src")],
     binaries=cuda_binaries,
     datas=[
-        (str(ROOT / "assets"), "assets"),
+        (str(ROOT / "assets"), "subglass/assets"),
         (str(ROOT / "LICENSE"), "."),
         *collect_data_files("faster_whisper"),
         *copy_metadata("keyring"),  # keyring finds its backends through entry points
     ],
-    # Both are imported by name at runtime, so the analysis cannot see them.
-    hiddenimports=["comtypes", "comtypes.client", "keyring.backends.Windows"],
+    # All are imported by name at runtime, so the analysis cannot see them.
+    hiddenimports=[
+        "comtypes",
+        "comtypes.client",
+        "keyring.backends.Windows",
+        "runpy",
+        "subglass.__main__",
+    ],
     excludes=["tkinter", "torch", "transformers", "pytest", "mypy", "PIL"],
+    noarchive=True,
 )
 
 
@@ -46,36 +54,15 @@ if VARIANT == "cpu":
 # The analysis finds the CUDA libraries a second time in their packages; 1.8 GB is enough once.
 analysis.binaries = [e for e in analysis.binaries if not e[0].replace("\\", "/").startswith("nvidia/")]
 
-
-def version_file(program):
-    # A file name that differs from OriginalFilename looks like a disguised program to antiviruses.
-    text = (ROOT / "packaging" / "version_info.txt").read_text(encoding="utf-8")
-    target = Path(workpath) / f"{program}-version.txt"
-    target.write_text(text.replace("subglass.exe", f"{program}.exe"), encoding="utf-8")
-    return str(target)
-
-
-pyz = PYZ(analysis.pure)
-exe = EXE(
-    pyz,
-    analysis.scripts,
-    exclude_binaries=True,
-    name="subglass",
-    icon=str(ROOT / "assets" / "icons" / "subglass_tray.ico"),
-    version=version_file("subglass"),
-    # A console program so that `--version` and `models prefetch` can print; when started from
-    # Explorer the console is hidden right away. Windows Terminal ignores that, so `run` also
-    # leaves the console.
-    console=True,
-    hide_console="hide-early",
-)
-desktop = EXE(
-    pyz,
-    analysis.scripts,
-    exclude_binaries=True,
-    name="SubGlassDesktop",
-    icon=str(ROOT / "assets" / "icons" / "subglass_tray.ico"),
-    version=version_file("SubGlassDesktop"),
-    console=False,
-)
-COLLECT(desktop, exe, analysis.binaries, analysis.datas, name="subglass")
+# Python's own signed programs start SubGlass: antiviruses distrust unsigned launchers built for it.
+bundle = Path(DISTPATH, "subglass")
+internal = bundle / "_internal"
+shutil.rmtree(bundle, ignore_errors=True)
+programs = [(name, Path(sys.base_prefix, name), "") for name in ("python.exe", "pythonw.exe")]
+for name, source, _ in [*analysis.binaries, *analysis.datas, *programs]:
+    target = internal / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+# This file limits Python to its own folder, whatever else is installed on the computer.
+(internal / "python{}{}._pth".format(*sys.version_info)).write_text(".\n", encoding="utf-8")
+shutil.copyfile(ROOT / "packaging" / "SubGlass.cmd", bundle / "SubGlass.cmd")

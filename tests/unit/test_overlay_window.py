@@ -97,6 +97,18 @@ def test_mode_switch_keeps_the_native_window(window: OverlayWindow) -> None:
     assert int(window.winId()) == hwnd
 
 
+def test_pinning_the_window_starts_subglass_again(window: OverlayWindow) -> None:
+    hwnd = int(window.winId())
+    win32_interop.set_taskbar_identity(hwnd, "pythonw.exe -m subglass", "subglass.ico,0")
+    store, saved = ctypes.c_void_p(), win32_interop._TextVariant()
+    win32_interop.shell32.SHGetPropertyStoreForWindow(
+        hwnd, win32_interop._IID_PROPERTY_STORE, ctypes.byref(store)
+    )
+    relaunch_command = win32_interop._PropertyKey(win32_interop._APP_USER_MODEL, 2)
+    win32_interop._get_property(store, ctypes.byref(relaunch_command), ctypes.byref(saved))
+    assert saved.text == "pythonw.exe -m subglass"
+
+
 def test_overlay_does_not_take_the_foreground(window: OverlayWindow) -> None:
     assert ctypes.windll.user32.GetForegroundWindow() != int(window.winId())
 

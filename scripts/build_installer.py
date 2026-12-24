@@ -19,7 +19,7 @@ def main() -> None:
     ]
     bundle = ROOT / "dist" / "subglass"
     # The uninstaller removes exactly these.
-    if {p.name for p in bundle.glob("*")} != {"SubGlassDesktop.exe", "subglass.exe", "_internal"}:
+    if {p.name for p in bundle.glob("*")} != {"SubGlass.cmd", "_internal"}:
         raise SystemExit("Run pyinstaller packaging/subglass.spec first")
     subprocess.run(
         [

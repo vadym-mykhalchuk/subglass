@@ -3,6 +3,7 @@
 import json
 import sys
 import time
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -324,6 +325,16 @@ def test_small_rules() -> None:
     config.glossary.packs = ["assets/glossaries/en_it_core.json", "mine.json"]
     bundled, own = glossary_paths(config)
     assert bundled.exists() and own == data_dir() / "mine.json"
+
+
+def test_packed_program_without_cuda_libraries_uses_the_cpu(monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr("ctranslate2.get_cuda_device_count", lambda: 1)
+    assert resolve_profile("auto") == "gpu"
+    monkeypatch.setattr(app_module.sys, "flags", SimpleNamespace(no_site=1))
+    monkeypatch.setattr(app_module.sys, "prefix", str(tmp_path))
+    assert resolve_profile("auto") == "cpu"
+    (tmp_path / "cublas64_12.dll").touch()
+    assert resolve_profile("auto") == "gpu"
 
 
 def test_first_run_panel(qtbot, monkeypatch):

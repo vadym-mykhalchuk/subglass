@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import uuid
 from collections.abc import Callable
 from ctypes import wintypes
 from typing import SupportsInt
@@ -27,6 +28,7 @@ WDA_NONE, WDA_EXCLUDEFROMCAPTURE = 0x00, 0x11
 
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 user32 = ctypes.WinDLL("user32", use_last_error=True)
+shell32 = ctypes.WinDLL("shell32")
 user32.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
 user32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
@@ -36,8 +38,11 @@ user32.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.UINT, wi
 user32.SetWindowDisplayAffinity.argtypes = [wintypes.HWND, wintypes.DWORD]
 user32.GetWindowDisplayAffinity.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
 user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+shell32.SHGetPropertyStoreForWindow.argtypes = [wintypes.HWND, ctypes.c_char_p, ctypes.c_void_p]
+shell32.SHGetPropertyStoreForWindow.restype = ctypes.HRESULT
 
 
+_APP_ID = "SubGlass.Desktop"
 _OPEN_PANEL = "SubGlass.open-controls"
 kernel32.CreateEventW.restype = wintypes.HANDLE
 kernel32.SetEvent.argtypes = [wintypes.HANDLE]
@@ -60,7 +65,42 @@ def is_first_instance(name: str = "SubGlass.single-instance") -> bool:
 
 
 def set_application_identity() -> None:
-    ctypes.WinDLL("shell32").SetCurrentProcessExplicitAppUserModelID("SubGlass.Desktop")
+    shell32.SetCurrentProcessExplicitAppUserModelID(_APP_ID)
+
+
+class _PropertyKey(ctypes.Structure):
+    _fields_ = [("group", ctypes.c_char * 16), ("number", wintypes.DWORD)]
+
+
+class _TextVariant(ctypes.Structure):
+    """A PROPVARIANT that holds text."""
+
+    _fields_ = [
+        ("kind", ctypes.c_uint64),
+        ("text", ctypes.c_wchar_p),
+        ("unused", ctypes.c_void_p),
+    ]
+
+
+_VT_LPWSTR = 31
+_APP_USER_MODEL = uuid.UUID("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3").bytes_le
+_IID_PROPERTY_STORE = uuid.UUID("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99").bytes_le
+_property = ctypes.WINFUNCTYPE(
+    ctypes.HRESULT, ctypes.POINTER(_PropertyKey), ctypes.POINTER(_TextVariant)
+)
+_get_property, _set_property = _property(5, "GetValue"), _property(6, "SetValue")
+_release = ctypes.WINFUNCTYPE(ctypes.c_ulong)(2, "Release")
+
+
+def set_taskbar_identity(hwnd: int, command: str, icon: str) -> None:
+    """Pinning this window must pin SubGlass, not the bare pythonw.exe that runs it."""
+    store = ctypes.c_void_p()
+    shell32.SHGetPropertyStoreForWindow(hwnd, _IID_PROPERTY_STORE, ctypes.byref(store))
+    # The numbers mean relaunch command, icon and name; the identity has to come last.
+    for number, text in ((2, command), (3, icon), (4, "SubGlass"), (5, _APP_ID)):
+        key = _PropertyKey(_APP_USER_MODEL, number)
+        _set_property(store, ctypes.byref(key), ctypes.byref(_TextVariant(_VT_LPWSTR, text)))
+    _release(store)
 
 
 def enable_per_monitor_dpi_v2() -> None:

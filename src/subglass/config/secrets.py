@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import re
 
-import keyring
-
 SERVICE = "SubGlass"
 
 _SECRET = re.compile(
@@ -18,6 +16,9 @@ _SECRET = re.compile(
 
 
 def get_secret(name: str) -> str | None:
+    # Local captions and log redaction do not need a credential backend.
+    import keyring
+
     return keyring.get_password(SERVICE, name)
 
 

@@ -21,7 +21,6 @@ from subglass.config.models_store import (
     required_models,
 )
 from subglass.config.schema import SubGlassConfig
-from subglass.ui.panel import MODELS
 
 CONTENT = b"weights" * 1000
 MANIFEST = {
@@ -125,9 +124,12 @@ def test_models_for_russian_and_ukrainian_speech() -> None:
     assert required_models(config, "cpu") == [SILERO, "faster-whisper-small", OPUS_EN_UK, NLLB]
 
 
+@pytest.mark.windows_only
 @pytest.mark.parametrize("profile", ["cpu", "gpu"])
 @pytest.mark.parametrize("spoken", ["en", "auto"])
 def test_models_on_offer(profile: Profile, spoken: str) -> None:
+    from subglass.ui.panel import MODELS
+
     config = SubGlassConfig()
     config.translation.source_lang = spoken
     known = ModelsStore()._models
@@ -141,7 +143,10 @@ def test_models_on_offer(profile: Profile, spoken: str) -> None:
         assert abs(size / 1e6 - megabytes) < 10
 
 
+@pytest.mark.windows_only
 def test_the_fast_model_only_hears_english_and_ukrainian() -> None:
+    from subglass.ui.panel import MODELS
+
     config = SubGlassConfig()
     choose_model(config, PARAKEET, "cpu")
     size = sum(spec["size"] for spec in ModelsStore()._models[PARAKEET]["files"].values())

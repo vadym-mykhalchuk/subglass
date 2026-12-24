@@ -1,5 +1,6 @@
 import hashlib
 import os
+from collections.abc import Iterator
 from pathlib import Path
 
 import httpx
@@ -66,6 +67,49 @@ def test_bad_download_is_not_kept(server: Server, data_dir: Path) -> None:
     with pytest.raises(ModelMissingError, match="subglass models prefetch"):
         server.store().ensure("m")
     assert not (data_dir / "models" / "m" / "model.bin").exists()
+
+
+def test_lost_connection_goes_on_where_it_stopped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("subglass.config.download.time.sleep", lambda _seconds: None)
+    asked: list[str | None] = []
+
+    class Dropped(httpx.SyncByteStream):
+        def __iter__(self) -> Iterator[bytes]:
+            yield CONTENT[:3000]
+            raise httpx.ReadError("connection lost")
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        asked.append(request.headers.get("Range"))
+        if len(asked) == 1:
+            return httpx.Response(200, stream=Dropped())
+        span = f"bytes 3000-{len(CONTENT) - 1}/{len(CONTENT)}"
+        return httpx.Response(206, content=CONTENT[3000:], headers={"Content-Range": span})
+
+    monkeypatch.setattr("subglass.config.download._CHUNK", 1000)
+    path = ModelsStore(False, MANIFEST, httpx.MockTransport(handle)).ensure("m")
+    assert (path / "model.bin").read_bytes() == CONTENT
+    assert asked == [None, "bytes=3000-"]
+
+
+@pytest.mark.parametrize("failures", [2, 3])
+def test_server_gets_three_chances(monkeypatch: pytest.MonkeyPatch, failures: int) -> None:
+    monkeypatch.setattr("subglass.config.download.time.sleep", lambda _seconds: None)
+    hits: list[int] = []
+
+    def handle(_request: httpx.Request) -> httpx.Response:
+        hits.append(1)
+        if len(hits) <= failures:
+            raise httpx.ConnectError("no network")
+        return httpx.Response(200, content=CONTENT)
+
+    store = ModelsStore(False, MANIFEST, httpx.MockTransport(handle))
+    if failures < 3:
+        assert (store.ensure("m") / "model.bin").read_bytes() == CONTENT
+    else:
+        with pytest.raises(ModelMissingError) as error:
+            store.ensure("m")
+        assert isinstance(error.value.__cause__, httpx.ConnectError)
+    assert len(hits) == 3
 
 
 def test_offline_without_files() -> None:

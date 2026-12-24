@@ -9,6 +9,7 @@ import signal
 import sys
 import threading
 from collections.abc import Callable
+from concurrent.futures import Future, wait
 from pathlib import Path
 from types import TracebackType
 
@@ -34,8 +35,9 @@ from subglass.config.models_store import (
     choose_model,
     required_models,
     translation_model,
+    translation_models,
 )
-from subglass.config.schema import SPOKEN, SubGlassConfig
+from subglass.config.schema import SPOKEN, SubGlassConfig, VadConfig
 from subglass.contracts.models import (
     HealthCallback,
     LockMode,
@@ -47,7 +49,6 @@ from subglass.contracts.models import (
 from subglass.glossary.loader import LocalJsonGlossaryRepository
 from subglass.mt.base import IdentityTranslationProvider, TranslationProvider
 from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
-from subglass.mt.cloud_api import DeepLTranslator, OpenAICompatibleTranslator
 from subglass.mt.ctranslate2_local import CTranslate2Translator
 from subglass.mt.service import GlossaryTranslationService
 from subglass.observability.logging import LOGGER, log_health, setup_logging
@@ -167,6 +168,8 @@ class PipelineFactory:
         local = self._local[model_id]
         if translation.mt_provider == "ctranslate2" or self._config.runtime.offline_mode:
             return local
+        from subglass.mt.cloud_api import DeepLTranslator, OpenAICompatibleTranslator
+
         cloud = (
             DeepLTranslator
             if translation.mt_provider == "cloud_deepl"
@@ -177,12 +180,69 @@ class PipelineFactory:
         )
 
     def pipeline(self) -> Pipeline:
+        """Load every model of the session and connect them. Nothing runs until `start()`."""
         from subglass.vad.chunker import VadChunker
         from subglass.vad.silero import OnnxSileroVad
 
         config = self._config
+        # First the downloads, one after another: the panel has room for one percentage.
         engine = OnnxSileroVad(self._ensure(SILERO) / "silero_vad_v5.onnx")
+        for model_id in translation_models(config):
+            self._ensure(model_id)
         gpu, cpu = asr_model_ids(config, self._profile)
+        gpu_path = self._gpu_model(gpu) if gpu else None
+        if gpu_path is None:
+            self._ensure(cpu)
+        # Then the two big models side by side, which takes a third less time.
+        speech = _in_background(lambda: self._recogniser(gpu_path, cpu))
+        try:
+            translator = self._translator()
+        finally:
+            wait([speech])  # after a failure nothing may load behind the next attempt
+        return Pipeline(
+            lambda emit, health: CaptureThread(
+                emit, config.audio.device_id, config.audio.watchdog_silence_ms, health
+            ),
+            VadChunker(self._vad_config(cpu), engine),
+            speech.result(),
+            translator,
+            AsrStabilizer(topic_hint(config)),
+            MetricsRegistry(config.observability.metrics_window_size),
+            self._health,
+        )
+
+    def _gpu_model(self, model_id: str) -> Path | None:
+        """The folder of the model for the graphics card, or None if it cannot be downloaded."""
+        try:
+            return self._ensure(model_id)
+        except ModelMissingError:
+            text = "GPU model unavailable. Using CPU."
+            self._health(PipelineHealthEvent("asr", "warning", "VRAM_PRESSURE_DEGRADE", text))
+            return None
+
+    def _recogniser(self, gpu_path: Path | None, cpu: str) -> ASRProvider:
+        config = self._config
+        if cpu == PARAKEET:
+            return ParakeetProvider(self._ensure(cpu), config.translation.source_lang)
+        return FasterWhisperProvider(
+            cpu_model=lambda: self._ensure(cpu),
+            gpu_model=gpu_path,
+            source_lang=config.translation.source_lang,
+            compute_type_gpu=config.asr.compute_type_gpu,
+            compute_type_cpu=config.asr.compute_type_cpu,
+            health_callback=self._health,
+        )
+
+    def _vad_config(self, cpu: str) -> VadConfig:
+        vad = self._config.vad
+        if cpu != PARAKEET:
+            return vad
+        # Its captions come sooner only if the drafts do too. Zero still means no drafts.
+        cadence = min(vad.partial_cadence_ms, FAST_CADENCE_MS)
+        return vad.model_copy(update={"partial_cadence_ms": cadence})
+
+    def _translator(self) -> GlossaryTranslationService:
+        config = self._config
         target_lang = config.translation.target_lang
         translator = GlossaryTranslationService(
             LocalJsonGlossaryRepository(glossary_paths(config), config.glossary.hot_reload),
@@ -194,46 +254,21 @@ class PipelineFactory:
         )
         spoken = config.translation.source_lang
         translator.warmup(SPOKEN if spoken == "auto" else (spoken,))
-        gpu_path = None
-        if gpu:
-            try:
-                gpu_path = self._ensure(gpu)
-            except ModelMissingError:
-                self._health(
-                    PipelineHealthEvent(
-                        "asr",
-                        "warning",
-                        "VRAM_PRESSURE_DEGRADE",
-                        "GPU model unavailable. Using CPU.",
-                    )
-                )
-        asr: ASRProvider
-        vad = config.vad
-        if cpu == PARAKEET:
-            asr = ParakeetProvider(self._ensure(cpu), config.translation.source_lang)
-            # Its captions come sooner only if the drafts do too. Zero still means no drafts.
-            cadence = min(vad.partial_cadence_ms, FAST_CADENCE_MS)
-            vad = vad.model_copy(update={"partial_cadence_ms": cadence})
-        else:
-            asr = FasterWhisperProvider(
-                cpu_model=lambda: self._ensure(cpu),
-                gpu_model=gpu_path,
-                source_lang=config.translation.source_lang,
-                compute_type_gpu=config.asr.compute_type_gpu,
-                compute_type_cpu=config.asr.compute_type_cpu,
-                health_callback=self._health,
-            )
-        return Pipeline(
-            lambda emit, health: CaptureThread(
-                emit, config.audio.device_id, config.audio.watchdog_silence_ms, health
-            ),
-            VadChunker(vad, engine),
-            asr,
-            translator,
-            AsrStabilizer(topic_hint(config)),
-            MetricsRegistry(config.observability.metrics_window_size),
-            self._health,
-        )
+        return translator
+
+
+def _in_background[T](task: Callable[[], T]) -> Future[T]:
+    """Like an executor, but its thread does not keep SubGlass alive after the user quits."""
+    future: Future[T] = Future()
+
+    def work() -> None:
+        try:
+            future.set_result(task())
+        except Exception as error:
+            future.set_exception(error)
+
+    threading.Thread(target=work, name="SpeechModelLoader", daemon=True).start()
+    return future
 
 
 class SubGlassApp:

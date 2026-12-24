@@ -2,6 +2,7 @@
 
 import json
 import sys
+import threading
 import time
 from types import SimpleNamespace
 
@@ -296,6 +297,33 @@ def test_fast_model_gets_more_drafts(monkeypatch, tmp_path, spoken, asked, used)
     assert built["vad"]._configured_cadence == round(used / FRAME_MS)
     assert config.vad.partial_cadence_ms == asked  # the settings stay as they were
     assert set(built["mt"]._matcher._native) == {spoken} - {"en"}  # the first phrase does not wait
+
+
+def test_both_big_models_load_at_once(monkeypatch, tmp_path) -> None:
+    speech_started, translator_started = threading.Event(), threading.Event()
+    done: list[str] = []
+
+    def recogniser(*_: object, **_options: object) -> ScriptedAsr:
+        speech_started.set()
+        assert translator_started.wait(5)
+        time.sleep(0.05)
+        done.append("speech")
+        return ScriptedAsr()
+
+    def translator(*_: object) -> PhraseBook:
+        translator_started.set()
+        assert speech_started.wait(5)
+        raise MemoryError
+
+    monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
+    monkeypatch.setattr("subglass.vad.silero.OnnxSileroVad", lambda path: EnergyVad())
+    monkeypatch.setattr(app_module, "FasterWhisperProvider", recogniser)
+    monkeypatch.setattr(app_module, "CTranslate2Translator", translator)
+    config = SubGlassConfig()
+    config.asr.profile = "cpu"
+    with pytest.raises(MemoryError):
+        PipelineFactory(config, lambda e: None, lambda text: None).pipeline()
+    assert done == ["speech"]  # "Try again" does not start next to a model that still loads
 
 
 def test_factory_translates_russian_only_when_asked(monkeypatch, tmp_path) -> None:

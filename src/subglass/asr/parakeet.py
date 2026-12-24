@@ -100,6 +100,8 @@ class ParakeetProvider:
             }
             logits = self._joiner.run(None, inputs)[0].ravel()
             words, steps = logits[: blank + 1], logits[blank + 1 :]
+            # shortcut: the topic does nothing here, so the panel greys it out; raise the scores of
+            # its terms before this argmax ("word boosting") once more checked talks can prove it.
             token, step = int(words.argmax()), int(steps.argmax())
             if token != blank:
                 found.append((token, frame))

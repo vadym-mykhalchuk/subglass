@@ -46,7 +46,7 @@ The window, the menus and the cards are in English, Ukrainian and Russian:
 
 - The code is open, and GitHub builds the installer straight from it.
 - No microphone, no autostart, no statistics. The internet is only needed to download the models. If you like, you can connect translation through DeepL or OpenAI with your own key, but it is off to begin with.
-- [VirusTotal report for 0.4.3](https://www.virustotal.com/gui/file/10630027e2f3e4faeb143da0f22eb422b32c4ce98f98dc3e2d29a639e3fb9870): 55 of the 56 antiviruses that finished the scan found no threat. DeepInstinct marked the installer, which looks like a false alarm.
+- [VirusTotal report for 0.4.4](https://www.virustotal.com/gui/file/f815cbc02fb095242834feb6272485342c48423448afe24fa11e17c536ebdd5e): 0 of the 64 antiviruses that finished the scan found a threat.
 - Windows may warn about an unknown publisher, because the installer has no paid signing certificate.
 - Task Manager calls the program Python, because it runs in the official `pythonw.exe` signed by the Python Software Foundation.
 

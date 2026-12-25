@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/f1c0e207-491c-4cd9-b9e5-5cea42bccdfb
 - Код відкритий, а інсталятор GitHub збирає прямо з нього.
 - Програма не вмикає мікрофон, не запускається разом із Windows і не збирає статистику. Інтернет потрібен лише для завантаження моделей. За бажання можна під'єднати переклад через DeepL або OpenAI з власним ключем, але спочатку це вимкнено.
 - [Звіт VirusTotal для версії 0.4.4](https://www.virustotal.com/gui/file/f815cbc02fb095242834feb6272485342c48423448afe24fa11e17c536ebdd5e): загрозу знайшли 0 із 64 антивірусів, які завершили перевірку.
-- Windows може попередити про невідомого видавця, бо в інсталятора немає платного сертифіката підпису.
+- Windows може попередити про невідомого видавця, бо інсталятор ще не має цифрового підпису: [Code signing policy](SECURITY.md#code-signing-policy) (англійською).
 - У Диспетчері завдань програма називається Python, бо працює через офіційний `pythonw.exe` з підписом Python Software Foundation.
 
 У [SECURITY.md](SECURITY.md) (англійською) описано, як перевірити файл і що саме програма робить на комп'ютері.
@@ -165,7 +165,7 @@ uv run --no-sync subglass run
 
 ## Ліцензія
 
-Код поширюється за [ліцензією MIT](LICENSE). Демо в `docs/media` поширюється за [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). У ньому є уривки з доданими субтитрами:
+Код поширюється за [ліцензією MIT](LICENSE). Готова програма містить також бібліотеки з власними ліцензіями, наприклад PyQt6 за GPL v3. Демо в `docs/media` поширюється за [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). У ньому є уривки з доданими субтитрами:
 
 - [Practical Cache Attacks from the Network and Bad Cat Puns](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns), Michael Kurth, 36C3, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Відеоінструкція про Вікідані](https://commons.wikimedia.org/wiki/File:Wikidata_%E2%80%93_Wikimedia_Ukraine_2024_video_tutorial.webm), «Вікімедіа Україна», ведучий Антон Обожин, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

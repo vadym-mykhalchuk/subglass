@@ -47,7 +47,7 @@ The window, the menus and the cards are in English, Ukrainian and Russian:
 - The code is open, and GitHub builds the installer straight from it.
 - No microphone, no autostart, no statistics. The internet is only needed to download the models. If you like, you can connect translation through DeepL or OpenAI with your own key, but it is off to begin with.
 - [VirusTotal report for 0.4.4](https://www.virustotal.com/gui/file/f815cbc02fb095242834feb6272485342c48423448afe24fa11e17c536ebdd5e): 0 of the 64 antiviruses that finished the scan found a threat.
-- Windows may warn about an unknown publisher, because the installer has no paid signing certificate.
+- Windows may warn about an unknown publisher, because the installer is not signed yet: [Code signing policy](SECURITY.md#code-signing-policy).
 - Task Manager calls the program Python, because it runs in the official `pythonw.exe` signed by the Python Software Foundation.
 
 [SECURITY.md](SECURITY.md) shows how to check the file and lists everything the program does on your computer.
@@ -168,7 +168,7 @@ uv run --no-sync subglass run
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The demo in `docs/media` is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and uses excerpts, with subtitles added, from:
+The code is under the [MIT licence](LICENSE). The ready program also contains libraries under their own licences, for example PyQt6 under GPL v3. The demo in `docs/media` is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and uses excerpts, with subtitles added, from:
 
 - [Practical Cache Attacks from the Network and Bad Cat Puns](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns) by Michael Kurth, 36C3, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Wikidata video tutorial](https://commons.wikimedia.org/wiki/File:Wikidata_%E2%80%93_Wikimedia_Ukraine_2024_video_tutorial.webm) by Wikimedia Ukraine, instructor Anton Obozhyn, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

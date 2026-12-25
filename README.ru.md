@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/f1c0e207-491c-4cd9-b9e5-5cea42bccdfb
 - Код открыт, а установщик GitHub собирает прямо из него.
 - Программа не включает микрофон, не запускается вместе с Windows и не собирает статистику. Интернет нужен только для загрузки моделей. При желании можно подключить перевод через DeepL или OpenAI с собственным ключом, но изначально это выключено.
 - [Отчёт VirusTotal для версии 0.4.4](https://www.virustotal.com/gui/file/f815cbc02fb095242834feb6272485342c48423448afe24fa11e17c536ebdd5e): угрозу нашли 0 из 64 антивирусов, которые завершили проверку.
-- Windows может предупредить о неизвестном издателе, потому что у установщика нет платного сертификата подписи.
+- Windows может предупредить о неизвестном издателе, потому что у установщика ещё нет цифровой подписи: [Code signing policy](SECURITY.md#code-signing-policy) (на английском).
 - В Диспетчере задач программа называется Python, потому что работает через официальный `pythonw.exe` с подписью Python Software Foundation.
 
 В [SECURITY.md](SECURITY.md) (на английском) описано, как проверить файл и что именно программа делает на компьютере.
@@ -165,7 +165,7 @@ uv run --no-sync subglass run
 
 ## Лицензия
 
-Код распространяется по [лицензии MIT](LICENSE). Демо в `docs/media` распространяется по [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). В нём есть отрывки с добавленными субтитрами:
+Код распространяется по [лицензии MIT](LICENSE). Готовая программа содержит также библиотеки с собственными лицензиями, например PyQt6 по GPL v3. Демо в `docs/media` распространяется по [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). В нём есть отрывки с добавленными субтитрами:
 
 - [Practical Cache Attacks from the Network and Bad Cat Puns](https://media.ccc.de/v/36c3-10884-practical_cache_attacks_from_the_network_and_bad_cat_puns), Michael Kurth, 36C3, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - [Видеоинструкция о Викиданных](https://commons.wikimedia.org/wiki/File:Wikidata_%E2%80%93_Wikimedia_Ukraine_2024_video_tutorial.webm), «Викимедиа Украина», ведущий Антон Обожин, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

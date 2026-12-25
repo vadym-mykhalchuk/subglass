@@ -38,6 +38,23 @@ Without the GitHub CLI, compare the output of this command with `SHA256SUMS.txt`
 Get-FileHash SubGlass-Setup.exe
 ```
 
+## Code signing policy
+
+SubGlass plans to use SignPath Foundation for code signing. Until the project is accepted, the installer is not
+signed. After that, this applies:
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
+
+- Committer, reviewer and approver: [Vadym Mykhalchuk](https://github.com/vadym-mykhalchuk). Changes from anyone else
+  are reviewed before they are merged, and every signature is approved by hand.
+- Only the installer that GitHub Actions builds from this repository is signed.
+- Privacy: this program will not transfer any information to other networked systems unless specifically requested by
+  the user or the person installing or operating it. Downloading the models uses
+  [Hugging Face](https://huggingface.co/privacy) and
+  [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). If you set up a
+  cloud translator, the text goes to [DeepL](https://www.deepl.com/privacy) or
+  [OpenAI](https://openai.com/policies/privacy-policy/).
+
 ## Windows or an antivirus shows a warning
 
 The installer has no Windows code signing certificate. A GitHub attestation verifies build

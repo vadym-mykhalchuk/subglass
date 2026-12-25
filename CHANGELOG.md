@@ -10,6 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `python314.zip`, as in the embeddable package of python.org. Copies of Windows' own C runtime and parts of testing
   tools are gone. The installer shrinks from 101 to 96 MB.
 
+### Added
+
+- `_internal\THIRD-PARTY.txt` with the licences of Python and every library in the program.
+- A code signing policy in [SECURITY.md](SECURITY.md#code-signing-policy).
+
 ## [0.4.4] - 2026-12-25
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.4/SubGlass-Setup.exe)**

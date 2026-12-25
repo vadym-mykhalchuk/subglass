@@ -2,6 +2,7 @@
 import os
 import shutil
 import sys
+from importlib.metadata import distributions
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
@@ -84,3 +85,29 @@ with ZipFile(internal / f"{python}.zip", "w") as library:
 # This file limits Python to its own folder, whatever else is installed on the computer.
 (internal / f"{python}._pth").write_text(f"{python}.zip\n.\n", encoding="utf-8")
 shutil.copyfile(ROOT / "packaging" / "SubGlass.cmd", bundle / "SubGlass.cmd")
+
+# Most libraries ask that their licence travels with them.
+python_licence = Path(sys.base_prefix, "LICENSE.txt").read_text(encoding="utf-8")
+licences = [f"Python {sys.version.split()[0]}\n\n{python_licence}"]
+bundled = {path.name.split(".")[0] for path in internal.iterdir()} - {"subglass"}
+for package in sorted(distributions(), key=lambda package: package.name.lower()):
+    files = package.files or []
+    if bundled.isdisjoint(file.parts[0].split(".")[0] for file in files):
+        continue
+    about = package.metadata
+    licence = about.get("License-Expression") or (about.get("License") or "").partition("\n")[0]
+    page = f"https://pypi.org/project/{package.name}/{package.version}/"
+    texts = [
+        file.locate().read_text(encoding="utf-8", errors="replace")
+        for file in files
+        if file.name.upper().startswith(("LICENSE", "LICENCE", "COPYING", "NOTICE", "THIRDPARTY"))
+        and file.suffix not in {".py", ".pyc"}
+    ]
+    licences.append("\n\n".join([f"{package.name} {package.version}\n{licence}\n{page}", *texts]))
+licences.append(
+    "Built into the libraries above\n\n"
+    "av: FFmpeg with x264 and x265, GNU GPL. Source: https://github.com/PyAV-Org/pyav-ffmpeg\n"
+    "ctranslate2: Intel oneMKL and Intel OpenMP, free to redistribute but not open source."
+)
+separator = "\n\n" + "=" * 80 + "\n\n"
+(internal / "THIRD-PARTY.txt").write_text(separator.join(licences), encoding="utf-8")

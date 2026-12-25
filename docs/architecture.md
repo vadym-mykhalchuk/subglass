@@ -19,8 +19,27 @@ flowchart LR
 | `asr` | Speech recognition, removal of fillers and repeats, hallucination guard |
 | `glossary` | Finds terms, replaces them with sentinels, puts them back |
 | `mt` | Local and cloud translators behind one protocol, circuit breaker |
-| `pipeline` | Queues, worker threads, pause, shutdown |
-| `ui` | Overlay window, Win32 styles, global hotkeys, tray |
+| `pipeline` | Loads and connects the models. Queues, worker threads, pause, shutdown |
+| `ui` | Overlay window, term cards, panel, tray, global hotkeys, Win32 styles |
+
+## Where to look
+
+Start with `app.py` and `pipeline/orchestrator.py`: the comment at the top of each tells how sound becomes a subtitle.
+
+| Question | File |
+| :--- | :--- |
+| What does a button, a hotkey or the tray do? | `app.py` |
+| Which models are loaded, and when? | `pipeline/factory.py` |
+| What runs in which thread? | `pipeline/orchestrator.py` |
+| What is dropped when a thread is behind? | `pipeline/queues.py` |
+| Where does a phrase end? | `vad/chunker.py` |
+| Why did a phrase not appear? | `asr/stabilizer.py` |
+| Why is a word a term here and not there? | `glossary/matcher.py` |
+| How does a term survive translation? | `mt/service.py`, `glossary/restorer.py` |
+| Why does a draft show only some of its words? | `ui/overlay_state.py` |
+| How are the subtitles drawn? | `ui/overlay_window.py`, the cards in `ui/card.py` |
+| What does the panel say in every state? | `ui/panel_text.py`, the widgets in `ui/panel.py` |
+| Where do the models come from? | `config/models_store.py`, `config/download.py` |
 
 ## What keeps it live
 
@@ -94,4 +113,13 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
   27 `GL0` tokens, quickmt 4 of 82 and none of 82, so the adapter renames them on the way in and out.
 - **No packed matrices in CTranslate2.** `CT2_PACKED_GEMM=0` cut committed memory of Whisper plus
   NLLB from 4.8 GB to 1.5 GB. See `src/subglass/__init__.py`.
+- **oneDNN remembers nothing between phrases**: `ONEDNN_PRIMITIVE_CACHE_CAPACITY=0`. This library multiplies matrices for
+  CTranslate2 and keeps prepared code for every length of phrase. No two phrases are alike, so in 8 minutes of a talk
+  Whisper grew from 0.7 to 1.5 GB. Now it stays at 0.7 GB and is not slower. `tests/unit/test_memory.py` watches this.
+- **Parakeet returns its working memory after every finished phrase.** ONNX Runtime would keep what the longest phrase
+  needed, about 180 MB more. Returning it after every draft as well cost a fifth more processor time.
+- **Recognition and translation load side by side**, after all downloads, which go one by one. That and a later import of
+  the download code make the start 0.8 s shorter. In return loading needs about 200 MB more for a second.
+- **New text is drawn once and blends in as a picture.** Drawing all its letters for every step of the blend took twice as
+  much processor time.
 - **Interactive mode takes focus.** It removes `WS_EX_NOACTIVATE`, so that dragging works.

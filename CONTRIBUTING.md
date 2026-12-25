@@ -20,11 +20,12 @@ uv run pyinstaller packaging/subglass.spec --noconfirm
 uv run python scripts/build_installer.py --compiler "C:\Program Files (x86)\NSIS\makensis.exe"
 ```
 
+- `ruff` refuses a function with more than 10 branches. Split it into steps with names.
 - One change, one branch: `feat/glossary-engine`, `fix/hotkey-conflict`.
 - Commit messages follow Conventional Commits: `fix(asr): reset prompt after two rejections`.
 - Never commit API keys, model weights or recordings of other people's talks.
 - **New terms:** see [docs/glossary_authoring.md](docs/glossary_authoring.md).
 - **New translator:** implement the `TranslationProvider` protocol from
   [`mt/base.py`](src/subglass/mt/base.py), and add it to `PipelineFactory.provider` in
-  [`app.py`](src/subglass/app.py) and to `mt_provider` in
+  [`pipeline/factory.py`](src/subglass/pipeline/factory.py) and to `mt_provider` in
   [`config/schema.py`](src/subglass/config/schema.py).

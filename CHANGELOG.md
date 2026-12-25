@@ -2,6 +2,21 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Memory no longer grows while people talk. With the Standard model 8 minutes of a talk took it from 0.7 to 1.5 GB,
+  because oneDNN kept prepared code for every new length of phrase. Now it stays at 0.7 GB.
+
+### Changed
+
+- The Fast model returns its working memory after every phrase: 1.1 GB instead of 1.4 GB until the next one.
+- Captions start 0.8 s sooner, because recognition and translation load at the same time. Loading takes about 200 MB
+  more memory for a second.
+- The subtitle window needs about half of the processor time while text changes.
+- The code is split into smaller files and functions with descriptions. `docs/architecture.md` tells where to look.
+
 ## [0.4.2] - 2026-12-24
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.2/SubGlass-Setup.exe)**

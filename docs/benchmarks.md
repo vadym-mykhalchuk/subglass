@@ -45,10 +45,22 @@ Two minutes of each talk, whole phrases.
 - No Ukrainian line came out in Russian.
 - The last two talks were also used to choose how much padding Whisper gets, so they are not independent.
 
-## Memory
+## Memory and load
 
-Peak working set of the measuring process with recognition, translation and the glossary, without the window:
-0.8 GB with Standard and 1.2 GB with Fast. Windows reserves up to 1.4 GB and 1.7 GB for them.
+Measured on 25 December 2026 on the same laptop, 0.4.2 against the code after it.
+
+| What was measured | 0.4.2 | After 0.4.2 |
+| :--- | ---: | ---: |
+| Memory with Standard, at the start and after 8 minutes of a talk | 0.7 and 1.5 GB | 0.7 and 0.7 GB |
+| Memory with Fast, between phrases and in a long one | 1.4 and 1.4 GB | 1.1 and 1.3 GB |
+| Highest memory while loading, Standard and Fast | 1.0 and 1.1 GB | 1.2 and 1.3 GB |
+| Start with the files already in the disk cache, Standard and Fast | 3.2 and 3.7 s | 2.4 and 2.8 s |
+| Processor time of the subtitle window, share of one core | 9 % | 5 % |
+
+- Memory is the working set of the measuring process with recognition, English to Russian translation and the glossary,
+  without the window. The talk is Leaving legacy behind, from the second minute, with about 100 drafts a minute.
+- The recognised text of these 8 minutes is the same, and so is the time per phrase.
+- The window got a new draft every half a second. Each one blends in, and 0.4.2 drew all letters for every step of that.
 
 ## Known weak spots
 

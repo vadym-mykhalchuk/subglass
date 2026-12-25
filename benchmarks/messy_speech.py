@@ -22,7 +22,7 @@ import numpy as np
 from subglass.asr.faster_whisper import FasterWhisperProvider
 from subglass.asr.parakeet import ParakeetProvider
 from subglass.asr.stabilizer import AsrStabilizer
-from subglass.asr.topics import DOMAIN_HINT
+from subglass.asr.topics import TOPIC_HINTS, topic_terms
 from subglass.config.loader import asset_path
 from subglass.config.models_store import OPUS_EN_UK, PARAKEET, SILERO, ModelsStore
 from subglass.config.schema import VadConfig
@@ -105,7 +105,7 @@ def subtitle(
     """
     translate = GlossaryTranslationService(models["glossary"], models["mt"], "uk").translate
     chunker = VadChunker(VadConfig(partial_cadence_ms=cadence_ms), models["vad"])
-    stabilizer = AsrStabilizer(DOMAIN_HINT)
+    stabilizer = AsrStabilizer(models["hint"])
     waiting = VadSegmentQueue()
     state = SubtitleState(max_visible=1)
     shown: dict[str, list[tuple[int, float]]] = {}  # words on screen, since when
@@ -200,17 +200,21 @@ def main() -> None:
     parser.add_argument("--seconds", type=float, default=150)
     parser.add_argument("--cadence", type=int, default=500, help="ms; 0 waits for whole phrases")
     parser.add_argument("--fast", action="store_true", help="Parakeet; the app uses --cadence 256")
+    parser.add_argument("--topic", choices=TOPIC_HINTS, default="software")
     parser.add_argument("--json", type=Path, help="also save every line here")
     args = parser.parse_args()
     starts = {name: float(at) for name, at in (item.split("=") for item in args.start)}
     store = ModelsStore(offline=True)
+    glossary = LocalJsonGlossaryRepository([asset_path("assets/glossaries/en_it_core.json")])
+    topics = topic_terms(glossary.entries().values())
     models = {
         "vad": OnnxSileroVad(store.ensure(SILERO) / "silero_vad_v5.onnx"),
-        "asr": ParakeetProvider(store.ensure(PARAKEET), "en")
+        "asr": ParakeetProvider(store.ensure(PARAKEET), "en", topics=topics)
         if args.fast
         else FasterWhisperProvider(lambda: store.ensure("faster-whisper-small.en")),
         "mt": CTranslate2Translator(store.ensure(OPUS_EN_UK)),
-        "glossary": LocalJsonGlossaryRepository([asset_path("assets/glossaries/en_it_core.json")]),
+        "glossary": glossary,
+        "hint": TOPIC_HINTS[args.topic],
     }
     report = {}
     for subtitles in sorted(args.folder.glob("*.srt")):

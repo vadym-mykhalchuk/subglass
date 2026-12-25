@@ -397,7 +397,7 @@ class Panel(QWidget):
             self.target, targets, self.target.currentData() or self.config.translation.target_lang
         )
         _fill(self.topic, {k: t(*names) for k, names in TOPICS.items()}, self.config.asr.topic)
-        self.topic.setEnabled(source in ("auto", *SPOKEN) and chosen != PARAKEET)  # takes no hints
+        self.topic.setEnabled(source in ("auto", *SPOKEN))
 
     def _models_on_offer(self) -> dict[str, str]:
         """The models for the chosen language, each with the size of its download."""

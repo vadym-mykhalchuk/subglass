@@ -12,7 +12,7 @@ from subglass.asr.base import ASRProvider
 from subglass.asr.faster_whisper import FasterWhisperProvider
 from subglass.asr.parakeet import ParakeetProvider
 from subglass.asr.stabilizer import AsrStabilizer
-from subglass.asr.topics import topic_hint
+from subglass.asr.topics import topic_hint, topic_terms
 from subglass.audio.capture import CaptureThread
 from subglass.config.loader import asset_path, data_dir
 from subglass.config.models_store import (
@@ -29,7 +29,7 @@ from subglass.config.models_store import (
 )
 from subglass.config.schema import SPOKEN, SubGlassConfig, VadConfig
 from subglass.contracts.models import HealthCallback, PipelineHealthEvent
-from subglass.glossary.loader import LocalJsonGlossaryRepository
+from subglass.glossary.loader import GlossaryRepository, LocalJsonGlossaryRepository
 from subglass.mt.base import IdentityTranslationProvider, TranslationProvider
 from subglass.mt.circuit_breaker import CircuitBreakerTranslationProvider
 from subglass.mt.ctranslate2_local import CTranslate2Translator
@@ -140,12 +140,12 @@ class PipelineFactory:
             cloud(translation.cloud_timeout_ms), local, self._health
         )
 
-    def _translator(self) -> GlossaryTranslationService:
+    def _translator(self, glossary: GlossaryRepository) -> GlossaryTranslationService:
         """The translator with the glossary around it."""
         config = self._config
         target_lang = config.translation.target_lang
         translator = GlossaryTranslationService(
-            LocalJsonGlossaryRepository(glossary_paths(config), config.glossary.hot_reload),
+            glossary,
             self.provider(target_lang),
             target_lang,
             config.glossary.lock_mode,
@@ -166,11 +166,17 @@ class PipelineFactory:
             self._health(PipelineHealthEvent("asr", "warning", "VRAM_PRESSURE_DEGRADE", text))
             return None
 
-    def _recogniser(self, gpu_path: Path | None, cpu: str) -> ASRProvider:
+    def _recogniser(
+        self, gpu_path: Path | None, cpu: str, glossary: GlossaryRepository
+    ) -> ASRProvider:
         """Parakeet, or Whisper on the graphics card or on the processor."""
         config = self._config
         if cpu == PARAKEET:
-            return ParakeetProvider(self._ensure(cpu), config.translation.source_lang)
+            # shortcut: it learns the terms once, a new term in the glossary waits for a restart.
+            topics = topic_terms(glossary.entries().values())
+            return ParakeetProvider(
+                self._ensure(cpu), config.translation.source_lang, topics=topics
+            )
         return FasterWhisperProvider(
             cpu_model=lambda: self._ensure(cpu),
             gpu_model=gpu_path,
@@ -205,10 +211,11 @@ class PipelineFactory:
         gpu_path = self._gpu_model(gpu) if gpu else None
         if gpu_path is None:
             self._ensure(cpu)
+        glossary = LocalJsonGlossaryRepository(glossary_paths(config), config.glossary.hot_reload)
         # Then the two big models side by side, which takes a third less time.
-        speech = _in_background(lambda: self._recogniser(gpu_path, cpu))
+        speech = _in_background(lambda: self._recogniser(gpu_path, cpu, glossary))
         try:
-            translator = self._translator()
+            translator = self._translator(glossary)
         finally:
             wait([speech])  # after a failure nothing may load behind the next attempt
         return Pipeline(

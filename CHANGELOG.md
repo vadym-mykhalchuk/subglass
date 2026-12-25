@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Speech topic** works with **Fast** too. It helps the terms of the glossary: 366 of 421 instead of 347 in 100 minutes of
+  English talks, with the same speed and the same model. The topic **General** turns the help off.
 - `_internal\THIRD-PARTY.txt` with the licences of Python and every library in the program.
 - A code signing policy in [SECURITY.md](SECURITY.md#code-signing-policy).
 

@@ -15,6 +15,7 @@ if sys.platform != "win32":
 import subglass.app as app_module
 from benchmarks.fakes import EnergyVad, ManualCapture, PhraseBook, ScriptedAsr, noise, tone
 from subglass.app import SubGlassApp
+from subglass.asr.topics import TOPIC_HINTS
 from subglass.audio.resampler import StreamingResampler
 from subglass.config.loader import data_dir, load_config
 from subglass.config.models_store import PARAKEET, ModelMissingError, choose_model
@@ -198,13 +199,12 @@ def test_fast_model_is_offered_where_it_works(make_app, qtbot) -> None:
     first = app._pipeline
     panel.model.setCurrentIndex(panel.model.findData(PARAKEET))
     qtbot.waitUntil(lambda: panel.phase == "ready" and app._pipeline not in (None, first))
-    assert panel.model.currentData() == PARAKEET and not panel.topic.isEnabled()
+    assert panel.model.currentData() == PARAKEET and panel.topic.isEnabled()
     qtbot.waitUntil(lambda: load_config().asr.cpu_model_en == PARAKEET, timeout=2000)
     second = app._pipeline
     panel.spoken.setCurrentIndex(panel.spoken.findData("ru"))
     qtbot.waitUntil(lambda: panel.phase == "ready" and app._pipeline not in (None, second))
     assert panel.model.findData(PARAKEET) == -1 and panel.model.currentData() == "small"
-    assert panel.topic.isEnabled()
 
 
 def test_failed_model_download_keeps_the_old_one(make_app, qtbot) -> None:
@@ -277,9 +277,11 @@ def test_factory_chooses_providers(monkeypatch: pytest.MonkeyPatch, tmp_path) ->
 def test_fast_model_gets_more_drafts(monkeypatch, tmp_path, spoken, asked, used) -> None:
     monkeypatch.setattr(PipelineFactory, "_ensure", lambda self, model_id: tmp_path / model_id)
     monkeypatch.setattr("subglass.vad.silero.OnnxSileroVad", lambda path: EnergyVad())
-    for name in ("ParakeetProvider", "FasterWhisperProvider"):
-        monkeypatch.setattr(factory_module, name, lambda *_, kind=name, **options: kind)
     built = {}
+    for name in ("ParakeetProvider", "FasterWhisperProvider"):
+        monkeypatch.setattr(
+            factory_module, name, lambda *_, kind=name, **options: built.update(options) or kind
+        )
     monkeypatch.setattr(
         factory_module,
         "Pipeline",
@@ -293,6 +295,7 @@ def test_fast_model_gets_more_drafts(monkeypatch, tmp_path, spoken, asked, used)
     choose_model(config, PARAKEET, "cpu")
     PipelineFactory(config, lambda e: None, lambda text: None).pipeline()
     assert built["asr"] == ("FasterWhisperProvider" if spoken == "ru" else "ParakeetProvider")
+    assert spoken == "ru" or "Kubernetes" in built["topics"][TOPIC_HINTS["devops"]]
     assert built["vad"]._configured_cadence == round(used / FRAME_MS)
     assert config.vad.partial_cadence_ms == asked  # the settings stay as they were
     assert set(built["mt"]._matcher._native) == {spoken} - {"en"}  # the first phrase does not wait

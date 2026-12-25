@@ -6,18 +6,26 @@ import numpy as np
 import pytest
 
 from subglass.asr.base import ASRProvider
-from subglass.asr.parakeet import ParakeetProvider, features
+from subglass.asr.parakeet import ParakeetProvider, features, split_into_pieces
+from subglass.asr.topics import TOPIC_HINTS, topic_terms
+from subglass.config.loader import asset_path
 from subglass.contracts.models import SpeechSegment
+from subglass.glossary.loader import LocalJsonGlossaryRepository
 
-TOKENS = ["<unk>", "▁We", "▁clear", "ed", "▁cache", "<blk>"]
+TOKENS = ["<unk>", "▁We", "▁clear", "ed", "▁cache"]
+TOKENS += ["▁D", "▁Do", "ck", "er", "cker", "g", "▁", *"Docker", "<blk>"]
 BLANK = len(TOKENS) - 1
 FRAMES = 12
 
 
 class FakeSessions:
-    """The joiner follows `script`: frame -> what it says there, one `(token, step)` per call."""
+    """The joiner follows `script`: frame -> what it says there, one `(token, step)` per call.
 
-    def __init__(self, script: dict[int, list[tuple[int, int]]]) -> None:
+    `rival` is a piece that it finds a little less likely every time.
+    """
+
+    def __init__(self, script: dict[int, list[tuple[int, int]]], rival: int | None = None) -> None:
+        self.rival = rival
         self.script = {frame: list(steps) for frame, steps in script.items()}
         self.spoken: list[int] = []
         self.gave_back: list[bool] = []
@@ -40,6 +48,8 @@ class FakeSessions:
         left = self.script.get(int(feeds["encoder_outputs"].item()), [])
         token, step = left.pop(0) if left else (BLANK, 1)
         logits = np.full(len(TOKENS) + 5, -20.0)
+        if self.rival is not None:
+            logits[self.rival] = -1.0
         logits[[token, len(TOKENS) + step]] = 0.0
         return [logits.reshape(1, 1, 1, -1)]
 
@@ -62,7 +72,7 @@ def test_words_and_their_times(tmp_path: Path) -> None:
         {0: [(1, 2)], 2: [(2, 0), (3, 3)], 5: [(BLANK, 0)], 6: [(0, 1)], 7: [(4, 4)]},
     )
     assert isinstance(asr, ASRProvider)
-    result = asr.transcribe(speech(), "a hint that this model cannot use")
+    result = asr.transcribe(speech(), "a hint without terms")
     assert result.text == "We cleared cache"
     assert [(w.word, w.start_ms, w.end_ms) for w in result.words] == [
         (" We", 1000, 1080),
@@ -73,6 +83,44 @@ def test_words_and_their_times(tmp_path: Path) -> None:
     assert result.is_final and result.source_lang == "en"
     assert result.avg_logprob == pytest.approx(0, abs=1e-3) and result.no_speech_prob == 0
     assert not asr.transcribe(speech(partial=True)).is_final
+
+
+def test_a_term_is_split_the_way_the_model_writes_it() -> None:
+    vocabulary = {token: number for number, token in enumerate(TOKENS)}
+    pieces = [TOKENS[piece] for piece in split_into_pieces("Docker", vocabulary)]
+    assert pieces == ["▁Do", "cker"]
+    assert split_into_pieces("C++", vocabulary) == []  # no such letters
+
+
+@pytest.mark.parametrize(
+    ("prompt", "after_do", "text"),
+    [
+        ("IT talk: Dogs bark.", "g", "Docker"),
+        ("Dogs bark.", "g", "Dog"),  # the topic is "General"
+        ("IT talk:", "<blk>", "Do"),  # silence stays silence
+    ],
+)
+def test_the_topic_helps_its_terms(tmp_path: Path, prompt: str, after_do: str, text: str) -> None:
+    lines = [f"{token} {number}" for number, token in enumerate(TOKENS)]
+    (tmp_path / "tokens.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    script = {0: [(TOKENS.index("▁Do"), 1)], 1: [(TOKENS.index(after_do), 1)]}
+    sessions = FakeSessions(script, rival=TOKENS.index("cker"))
+    topics = {"IT talk:": ["Docker", "C++"]}
+    result = ParakeetProvider(tmp_path, "en", sessions, topics).transcribe(speech(), prompt)
+    assert result.text == text
+    if text == "Docker":  # the line still looks as doubtful as it sounded
+        assert result.words[0].probability < 0.3
+
+
+def test_every_topic_has_its_part_of_the_glossary() -> None:
+    glossary = LocalJsonGlossaryRepository([asset_path("assets/glossaries/en_it_core.json")])
+    terms = topic_terms(glossary.entries().values())
+    assert set(terms) == {hint for hint in TOPIC_HINTS.values() if hint}
+    software = set(terms[TOPIC_HINTS["software"]])
+    assert "unikernel" in software and "commit" not in software  # people commit crimes too
+    assert "Kubernetes" in terms[TOPIC_HINTS["devops"]]
+    assert "Kubernetes" not in terms[TOPIC_HINTS["frontend"]]
+    assert all(len(part) > 300 and software.issuperset(part) for part in terms.values())
 
 
 def test_memory_goes_back_after_a_finished_phrase_only(tmp_path: Path) -> None:

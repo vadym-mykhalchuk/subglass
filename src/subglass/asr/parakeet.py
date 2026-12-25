@@ -1,9 +1,11 @@
-"""NVIDIA Parakeet TDT on the CPU: faster drafts than Whisper, but no topic hints and no Russian."""
+"""NVIDIA Parakeet TDT on the CPU: faster drafts than Whisper, but no Russian."""
 
 from __future__ import annotations
 
 import time
+from collections.abc import Iterable, Mapping
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +26,10 @@ _MAX_TOKENS_PER_FRAME = 10  # a model that never moves on would hang the pipelin
 # Its scores are closer to zero than Whisper's, on whose scale SubGlass marks and drops doubtful
 # lines. Phrases below -0.35 had lost half of their words in noise, clear speech stays above -0.2.
 _SCORE_SCALE = 2.0
+# How much a piece gains when it goes on with a term of the topic. Measured in `docs/benchmarks.md`.
+_TERM_BONUS = 3.0
+
+type _Terms = dict[int, _Terms]  # piece -> what may follow it, down to the end of every term
 
 
 @cache
@@ -51,6 +57,33 @@ def features(audio: Pcm) -> Any:
     return mel[None].astype(np.float32)
 
 
+def split_into_pieces(term: str, vocabulary: dict[str, int]) -> list[int]:
+    """The pieces in which the model writes `term`, or nothing if it lacks one of the letters.
+
+    The vocabulary grew by joining the most common neighbours first, so the lowest number wins.
+    """
+    pieces = list("▁" + term.replace(" ", "▁"))
+    unknown = len(vocabulary)
+    while True:
+        joined = [vocabulary.get(left + right, unknown) for left, right in pairwise(pieces)]
+        best = min(joined, default=unknown)
+        if best == unknown:
+            break
+        at = joined.index(best)
+        pieces[at : at + 2] = [pieces[at] + pieces[at + 1]]
+    return [vocabulary[p] for p in pieces] if all(p in vocabulary for p in pieces) else []
+
+
+def _tree(terms: Iterable[str], vocabulary: dict[str, int]) -> _Terms:
+    """All terms in one tree. Terms that begin alike share the way until they part."""
+    root: _Terms = {}
+    for term in terms:
+        node = root
+        for piece in split_into_pieces(term, vocabulary):
+            node = node.setdefault(piece, {})
+    return root
+
+
 def _load_session(path: Path) -> Any:
     """The real loader of one network. Tests pass their own, so they need no weights."""
     import onnxruntime
@@ -73,7 +106,14 @@ class ParakeetProvider:
     piece of a word, or nothing.
     """
 
-    def __init__(self, model: Path, source_lang: str, load_session: Any = _load_session) -> None:
+    def __init__(
+        self,
+        model: Path,
+        source_lang: str,
+        load_session: Any = _load_session,
+        topics: Mapping[str, Iterable[str]] | None = None,
+    ) -> None:
+        """`topics`: the hint that Whisper gets for a topic -> the terms to expect with it."""
         from onnxruntime import RunOptions
 
         self._model_id = model.name
@@ -88,6 +128,8 @@ class ParakeetProvider:
         self._give_back.add_run_config_entry("memory.enable_memory_arena_shrinkage", "cpu:0")
         lines = (model / "tokens.txt").read_text(encoding="utf-8").splitlines()
         self._tokens = [line.rsplit(" ", 1)[0] for line in lines]
+        vocabulary = {token: number for number, token in enumerate(self._tokens)}
+        self._topics = {hint: _tree(terms, vocabulary) for hint, terms in (topics or {}).items()}
 
     @property
     def model_id(self) -> str:
@@ -103,7 +145,9 @@ class ParakeetProvider:
         output, _length, *state = self._decoder.run(None, feeds)
         return output, state
 
-    def _decode(self, audio: Pcm, draft: bool = False) -> tuple[list[tuple[int, int]], list[float]]:
+    def _decode(
+        self, audio: Pcm, draft: bool = False, terms: _Terms | None = None
+    ) -> tuple[list[tuple[int, int]], list[float]]:
         """`(token, frame)` pairs and the log probability of each."""
         # Listen to the whole phrase at once.
         picture = features(audio)
@@ -117,6 +161,7 @@ class ParakeetProvider:
         predicted, state = self._predict(blank, [zeros, zeros])
         found: list[tuple[int, int]] = []
         scores: list[float] = []
+        begun: list[_Terms] = []  # where each term stands that the last pieces may belong to
         frame = here = 0
         while frame < encoded.shape[2]:
             inputs = {
@@ -125,10 +170,14 @@ class ParakeetProvider:
             }
             logits = self._joiner.run(None, inputs)[0].ravel()
             words, steps = logits[: blank + 1], logits[blank + 1 :]
-            # shortcut: the topic does nothing here, so the panel greys it out; raise the scores of
-            # its terms before this argmax ("word boosting") once more checked talks can prove it.
             token, step = int(words.argmax()), int(steps.argmax())
             if token != blank:
+                # Help a term that has begun. Silence stays silence, and no term begins by itself.
+                if likely := list({piece for term in begun for piece in term}):
+                    helped = words.copy()
+                    helped[likely] += _TERM_BONUS
+                    token = int(helped.argmax())
+                begun = [term[token] for term in (terms or {}, *begun) if token in term]
                 found.append((token, frame))
                 scores.append(float(words[token] - np.logaddexp.reduce(words)))
                 predicted, state = self._predict(token, state)
@@ -144,7 +193,8 @@ class ParakeetProvider:
     def transcribe(self, segment: SpeechSegment, initial_prompt: str = "") -> TranscriptSegment:
         """Recognise one phrase and join the pieces into words with their times."""
         started = time.perf_counter()
-        found, scores = self._decode(segment.audio_f32, draft=segment.is_partial)
+        terms = next((t for h, t in self._topics.items() if initial_prompt.startswith(h)), None)
+        found, scores = self._decode(segment.audio_f32, segment.is_partial, terms)
         words: list[WordTiming] = []
         for (token, frame), score in zip(found, scores, strict=True):
             # The model marks the beginning of a word with this sign.

@@ -45,6 +45,25 @@ Two minutes of each talk, whole phrases.
 - No Ukrainian line came out in Russian.
 - The last two talks were also used to choose how much padding Whisper gets, so they are not independent.
 
+## Help for terms
+
+Measured on 25 December 2026 with the version after 0.4.4 on the same laptop. **Fast** with the topic **General**, which gives
+no help, and with **Software**, which knows the whole glossary.
+
+| Talk | Minutes | Terms, no help | Terms, with help |
+| :--- | ---: | ---: | ---: |
+| TrustZone is not enough | 21 | 35 of 53 | 38 of 53 |
+| SELECT code_execution | 37 | 121 of 133 | 126 of 133 |
+| Leaving legacy behind | 42 | 191 of 235 | 202 of 235 |
+| **Together** | **100** | **347 of 421** | **366 of 421** |
+
+- The strength of the help was chosen on ten other minutes of these talks and three of Practical Cache Attacks: 0, 1, 2, 3,
+  4 and 6 points gave 132, 134, 137, 138, 140 and 138 of 153 terms. With 6 points ordinary words began to break.
+- Wrong words: 13.6 % without the help and 13.4 % with it. Terms that nobody said: 63 and 65. Time per phrase: the same.
+- The help also spoils a few rare names: *HVTE* became *HBTE*, *Docker for Windows* became *DockerfWindows*.
+- Two minutes of real Russian and Ukrainian speech gave 15 terms either way. 18 Russian sentences read by a synthetic voice
+  gave 12 and 13 of 36.
+
 ## Memory and load
 
 Measured on 25 December 2026 on the same laptop.

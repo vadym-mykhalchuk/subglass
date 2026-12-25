@@ -65,7 +65,7 @@ The window, the menus and the cards are in English, Ukrainian and Russian:
 
 - **Automatic** in **Video language** tells English, Ukrainian and Russian apart by itself, up to one phrase late. It cannot use **Fast**.
 - **No translation (UKR, RUS)** keeps Ukrainian and Russian speech in its own language. Turn it off to have it translated: that is another 630 MB.
-- **Speech topic** helps with special words. **Fast** does not use it.
+- **Speech topic** helps with special words. **General** turns this help off.
 - **Term translations** adds the Ukrainian or Russian name in brackets: `closure (замикання)`.
 
 | Shortcut | Action |
@@ -127,7 +127,7 @@ Four real conference talks by non-native speakers, version 0.4.2, the same lapto
 | IT terms recognised | 40 of 42 | 39 of 42 |
 | Memory, version 0.4.3 | 0.7 GB | 1.1–1.3 GB |
 
-446 tests run on Windows and cover more than 90 % of the code.
+451 tests run on Windows and cover more than 90 % of the code.
 
 ### Limits
 

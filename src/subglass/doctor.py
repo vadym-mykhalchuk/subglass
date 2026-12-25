@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from importlib import import_module
+
 
 def check(models: bool) -> int:
     """Draw both windows and read the glossary. With `models` also translate a sentence."""
@@ -17,6 +19,9 @@ def check(models: bool) -> int:
     from subglass.ui.panel import Panel, brand_icon
     from subglass.ui.panel_text import PanelText
 
+    # SubGlass imports these only when it needs them, so a bundle without them would fail later.
+    for name in ("subglass.config.download", "subglass.mt.cloud_api"):
+        import_module(name)
     app = QApplication(["SubGlass"])
     config = SubGlassConfig()
     config.runtime.offline_mode = True

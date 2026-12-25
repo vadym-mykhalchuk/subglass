@@ -2,6 +2,14 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- The installer packs every file on its own, so 99 % of it stays the same from version to version and antiviruses can
+  recognise it. DeepInstinct took the 0.4.3 installer for malware, but not the same files packed again with the date of
+  one picture changed. The download grows from 94 to 101 MB.
+
 ## [0.4.3] - 2026-12-25
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.3/SubGlass-Setup.exe)**

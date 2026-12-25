@@ -25,7 +25,9 @@ OutFile "..\dist\SubGlass-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\SubGlass"
 RequestExecutionLevel user
 ManifestDPIAware true
-SetCompressor /SOLID lzma
+; Each file on its own. With /SOLID one changed byte changed the whole installer, so every version
+; was a new unknown file to antiviruses, and DeepInstinct took 0.4.3 for malware.
+SetCompressor lzma
 SetCompressorDictSize 16
 ShowInstDetails hide
 BrandingText "SubGlass  ${VERSION}"

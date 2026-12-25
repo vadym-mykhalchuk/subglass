@@ -3,6 +3,7 @@ import os
 import shutil
 import sys
 from pathlib import Path
+from zipfile import ZipFile, ZipInfo
 
 from PyInstaller.utils.hooks import collect_data_files, copy_metadata
 
@@ -39,7 +40,9 @@ analysis = Analysis(
         "runpy",
         "subglass.__main__",
     ],
-    excludes=["tkinter", "torch", "transformers", "pytest", "mypy", "PIL"],
+    # The second line is only for anyio's test plugin and the command line of httpx.
+    excludes=["tkinter", "torch", "transformers", "mypy", "PIL"]
+    + ["pytest", "_pytest", "pygments", "setuptools"],
     noarchive=True,
 )
 
@@ -52,7 +55,12 @@ def is_cuda(name):
 if VARIANT == "cpu":
     analysis.binaries = [entry for entry in analysis.binaries if not is_cuda(entry[0])]
 # The analysis finds the CUDA libraries a second time in their packages; 1.8 GB is enough once.
-analysis.binaries = [e for e in analysis.binaries if not e[0].replace("\\", "/").startswith("nvidia/")]
+# Windows 10 and 11 always use their own C runtime, even if a program brings a copy.
+analysis.binaries = [
+    entry
+    for entry in analysis.binaries
+    if not entry[0].replace("\\", "/").startswith(("nvidia/", "api-ms-win-", "ucrtbase."))
+]
 
 # Python's own signed programs start SubGlass: antiviruses distrust unsigned launchers built for it.
 # shortcut: Task Manager therefore calls it "Python"; ship our own signed SubGlass.exe once the
@@ -61,10 +69,18 @@ bundle = Path(DISTPATH, "subglass")
 internal = bundle / "_internal"
 shutil.rmtree(bundle, ignore_errors=True)
 programs = [(name, Path(sys.base_prefix, name), "") for name in ("python.exe", "pythonw.exe")]
-for name, source, _ in [*analysis.binaries, *analysis.datas, *programs]:
-    target = internal / name
-    target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, target)
+python = "python{}{}".format(*sys.version_info)
+internal.mkdir(parents=True)
+# The layout of python.org's embeddable package: the standard library is one zip. Its files carry
+# no dates, so the zip is the same in every version.
+with ZipFile(internal / f"{python}.zip", "w") as library:
+    for name, source, _ in sorted([*analysis.binaries, *analysis.datas, *programs]):
+        if name.endswith(".pyc") and Path(name).parts[0].split(".")[0] in sys.stdlib_module_names:
+            library.writestr(ZipInfo(name), Path(source).read_bytes())
+            continue
+        target = internal / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
 # This file limits Python to its own folder, whatever else is installed on the computer.
-(internal / "python{}{}._pth".format(*sys.version_info)).write_text(".\n", encoding="utf-8")
+(internal / f"{python}._pth").write_text(f"{python}.zip\n.\n", encoding="utf-8")
 shutil.copyfile(ROOT / "packaging" / "SubGlass.cmd", bundle / "SubGlass.cmd")

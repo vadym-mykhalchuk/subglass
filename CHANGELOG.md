@@ -2,6 +2,14 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- The program folder is tidy: `_internal` holds 87 items instead of 280. Python's standard library is one
+  `python314.zip`, as in the embeddable package of python.org. Copies of Windows' own C runtime and parts of testing
+  tools are gone. The installer shrinks from 101 to 96 MB.
+
 ## [0.4.4] - 2026-12-25
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.4/SubGlass-Setup.exe)**

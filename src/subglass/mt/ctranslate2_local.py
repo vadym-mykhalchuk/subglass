@@ -111,8 +111,10 @@ class CTranslate2Translator:
         self._is_nllb = (model_dir / "sentencepiece.bpe.model").exists()
         self._beam_size = 1 if self._is_nllb else 4  # what fits the CPU latency budget
         names = ["sentencepiece.bpe.model"] * 2 if self._is_nllb else ["source.spm", "target.spm"]
+        # Read here, because sentencepiece itself cannot open C:\Users\Олена\...
         self._source, self._target = (
-            sentencepiece.SentencePieceProcessor(model_file=str(model_dir / name)) for name in names
+            sentencepiece.SentencePieceProcessor(model_proto=(model_dir / name).read_bytes())
+            for name in names
         )
         # Everything Russian that may not appear in a Ukrainian subtitle, in pieces of this model.
         words = [form for word in _RUSSIAN_WORDS for form in (word, word.capitalize())]

@@ -1,10 +1,13 @@
+import io
 import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import httpx
 import pytest
+import sentencepiece
 
 from subglass.config.loader import asset_path
 from subglass.config.models_store import (
@@ -100,6 +103,25 @@ def test_identity_provider() -> None:
     assert isinstance(provider, TranslationProvider)
     assert provider.translate("same", "en", "en") == "same"
     assert mt_model_id("en", "en") is None
+
+
+def test_models_open_from_a_folder_with_cyrillic_letters(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model = io.BytesIO()
+    sentencepiece.SentencePieceTrainer.train(
+        sentence_iterator=iter(["the cache is full", "a pod restarts"]),
+        model_writer=model,
+        vocab_size=40,
+        hard_vocab_limit=False,
+        minloglevel=2,
+    )
+    folder = tmp_path / "Користувач"
+    folder.mkdir()
+    for name in ("source.spm", "target.spm"):
+        (folder / name).write_bytes(model.getvalue())
+    monkeypatch.setattr("ctranslate2.Translator", lambda path, **_: path)
+    assert CTranslate2Translator(folder)._source.encode("the cache", out_type=str)
 
 
 @pytest.mark.slow_model

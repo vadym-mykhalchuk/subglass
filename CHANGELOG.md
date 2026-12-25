@@ -23,6 +23,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `_internal\THIRD-PARTY.txt` with the licences of Python and every library in the program.
 - A code signing policy in [SECURITY.md](SECURITY.md#code-signing-policy).
 
+### Fixed
+
+- Translation did not start when the name of the Windows account has letters outside the Latin alphabet, as in
+  `C:\Users\Олена`.
+
 ## [0.4.4] - 2026-12-25
 
 **[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.4/SubGlass-Setup.exe)**

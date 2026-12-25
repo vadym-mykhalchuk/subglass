@@ -125,9 +125,9 @@ Four real conference talks by non-native speakers, version 0.4.2, the same lapto
 | Delay from a spoken word to the subtitles, half of the words | 1.7–2.2 s | 0.8–1.1 s |
 | Wrong words in English | 6 %, 10 %, 7 %, 25 % | 7 %, 9 %, 7 %, 34 % |
 | IT terms recognised | 40 of 42 | 39 of 42 |
-| Memory, in the version after 0.4.2 | 0.7 GB | 1.1–1.3 GB |
+| Memory, version 0.4.3 | 0.7 GB | 1.1–1.3 GB |
 
-446 tests run on Windows and cover 92 % of the code.
+446 tests run on Windows and cover more than 90 % of the code.
 
 ### Limits
 

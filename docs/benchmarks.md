@@ -47,9 +47,9 @@ Two minutes of each talk, whole phrases.
 
 ## Memory and load
 
-Measured on 25 December 2026 on the same laptop, 0.4.2 against the code after it.
+Measured on 25 December 2026 on the same laptop.
 
-| What was measured | 0.4.2 | After 0.4.2 |
+| What was measured | 0.4.2 | 0.4.3 |
 | :--- | ---: | ---: |
 | Memory with Standard, at the start and after 8 minutes of a talk | 0.7 and 1.5 GB | 0.7 and 0.7 GB |
 | Memory with Fast, between phrases and in a long one | 1.4 and 1.4 GB | 1.1 and 1.3 GB |

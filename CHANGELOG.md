@@ -2,12 +2,25 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.4.3] - 2026-12-25
+
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.4.3/SubGlass-Setup.exe)**
+
+Менше пам'яті та швидший запуск: SubGlass більше не росте в пам'яті під час довгого відео (через 8 хвилин 0,7 ГБ замість 1,5), а субтитри вмикаються майже на секунду раніше. Закрийте SubGlass у треї та запустіть новий інсталятор: налаштування й моделі залишаться.
+
+Less memory and a faster start: SubGlass no longer grows during a long video (0.7 GB instead of 1.5 after 8 minutes), and captions start almost a second sooner. Exit SubGlass from the tray and run the new installer. Your settings and models stay.
 
 ### Fixed
 
 - Memory no longer grows while people talk. With the Standard model 8 minutes of a talk took it from 0.7 to 1.5 GB,
   because oneDNN kept prepared code for every new length of phrase. Now it stays at 0.7 GB.
+- Choosing another subtitle language frees the translation model of the previous one, 300 to 600 MB.
+- SubGlass reconnects after any error of the sound device. Some errors used to stop the captions without a message.
+- Captions continue on the processor when the libraries for an NVIDIA card are missing.
+- The first Russian or Ukrainian phrase no longer waits 0.7 s for the glossary.
+- "Uh-huh" stays whole.
+- 19 glossary rules that tell everyday words from terms never acted. Now the V8 engine of a car is not the one that runs
+  JavaScript.
 
 ### Changed
 

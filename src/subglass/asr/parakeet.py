@@ -61,8 +61,6 @@ def _load_session(path: Path) -> Any:
     options.intra_op_num_threads = min(6, max(1, (psutil.cpu_count(logical=False) or 3) - 2))
     # Threads that spin while they wait would keep the processor busy between phrases.
     options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-    # The arena keeps the memory of the longest phrase for good: 270 MB, and no time saved.
-    options.enable_cpu_mem_arena = False
     options.log_severity_level = 3
     return onnxruntime.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
 
@@ -76,12 +74,18 @@ class ParakeetProvider:
     """
 
     def __init__(self, model: Path, source_lang: str, load_session: Any = _load_session) -> None:
+        from onnxruntime import RunOptions
+
         self._model_id = model.name
         self._source_lang = source_lang
         self._encoder, self._decoder, self._joiner = (
             load_session(model / f"{part}.int8.onnx") for part in ("encoder", "decoder", "joiner")
         )
         self._decoder_inputs = [entry.name for entry in self._decoder.get_inputs()]
+        # The encoder keeps its working memory from draft to draft: asking Windows for it every time
+        # costs a fifth more processor time. After a finished phrase it gives back about 180 MB.
+        self._give_back = RunOptions()
+        self._give_back.add_run_config_entry("memory.enable_memory_arena_shrinkage", "cpu:0")
         lines = (model / "tokens.txt").read_text(encoding="utf-8").splitlines()
         self._tokens = [line.rsplit(" ", 1)[0] for line in lines]
 
@@ -99,12 +103,14 @@ class ParakeetProvider:
         output, _length, *state = self._decoder.run(None, feeds)
         return output, state
 
-    def _decode(self, audio: Pcm) -> tuple[list[tuple[int, int]], list[float]]:
+    def _decode(self, audio: Pcm, draft: bool = False) -> tuple[list[tuple[int, int]], list[float]]:
         """`(token, frame)` pairs and the log probability of each."""
         # Listen to the whole phrase at once.
         picture = features(audio)
         length = np.array([picture.shape[2]], np.int64)
-        encoded, _lengths = self._encoder.run(None, {"audio_signal": picture, "length": length})
+        encoded, _lengths = self._encoder.run(
+            None, {"audio_signal": picture, "length": length}, None if draft else self._give_back
+        )
         blank = len(self._tokens) - 1
         zeros = np.zeros((2, 1, 640), np.float32)
         # Then go through it moment by moment. `blank` stands for "no piece of a word here".
@@ -138,7 +144,7 @@ class ParakeetProvider:
     def transcribe(self, segment: SpeechSegment, initial_prompt: str = "") -> TranscriptSegment:
         """Recognise one phrase and join the pieces into words with their times."""
         started = time.perf_counter()
-        found, scores = self._decode(segment.audio_f32)
+        found, scores = self._decode(segment.audio_f32, draft=segment.is_partial)
         words: list[WordTiming] = []
         for (token, frame), score in zip(found, scores, strict=True):
             # The model marks the beginning of a word with this sign.

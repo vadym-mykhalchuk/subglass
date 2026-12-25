@@ -24,7 +24,7 @@ from subglass.asr.parakeet import ParakeetProvider
 from subglass.asr.stabilizer import AsrStabilizer
 from subglass.asr.topics import TOPIC_HINTS, topic_terms
 from subglass.config.loader import asset_path
-from subglass.config.models_store import OPUS_EN_UK, PARAKEET, SILERO, ModelsStore
+from subglass.config.models_store import OPUS_EN_UK, PARAKEET_EN, SILERO, ModelsStore
 from subglass.config.schema import VadConfig
 from subglass.contracts.models import FRAME_MS, AudioFrame
 from subglass.glossary.loader import LocalJsonGlossaryRepository
@@ -209,7 +209,7 @@ def main() -> None:
     topics = topic_terms(glossary.entries().values())
     models = {
         "vad": OnnxSileroVad(store.ensure(SILERO) / "silero_vad_v5.onnx"),
-        "asr": ParakeetProvider(store.ensure(PARAKEET), "en", topics=topics)
+        "asr": ParakeetProvider(store.ensure(PARAKEET_EN), "en", topics=topics)
         if args.fast
         else FasterWhisperProvider(lambda: store.ensure("faster-whisper-small.en")),
         "mt": CTranslate2Translator(store.ensure(OPUS_EN_UK)),

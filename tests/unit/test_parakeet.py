@@ -21,11 +21,17 @@ FRAMES = 12
 class FakeSessions:
     """The joiner follows `script`: frame -> what it says there, one `(token, step)` per call.
 
-    `rival` is a piece that it finds a little less likely every time.
+    `rival` is a piece that it finds a little less likely every time. The English model has
+    `steps=False`: it never says how far to go.
     """
 
-    def __init__(self, script: dict[int, list[tuple[int, int]]], rival: int | None = None) -> None:
-        self.rival = rival
+    def __init__(
+        self,
+        script: dict[int, list[tuple[int, int]]],
+        rival: int | None = None,
+        steps: bool = True,
+    ) -> None:
+        self.rival, self.steps = rival, steps
         self.script = {frame: list(steps) for frame, steps in script.items()}
         self.spoken: list[int] = []
         self.gave_back: list[bool] = []
@@ -51,13 +57,15 @@ class FakeSessions:
         if self.rival is not None:
             logits[self.rival] = -1.0
         logits[[token, len(TOKENS) + step]] = 0.0
-        return [logits.reshape(1, 1, 1, -1)]
+        return [logits[: None if self.steps else len(TOKENS)].reshape(1, 1, 1, -1)]
 
 
-def provider(tmp_path: Path, script: dict[int, list[tuple[int, int]]]) -> ParakeetProvider:
+def provider(
+    tmp_path: Path, script: dict[int, list[tuple[int, int]]], steps: bool = True
+) -> ParakeetProvider:
     lines = [f"{token} {number}" for number, token in enumerate(TOKENS)]
     (tmp_path / "tokens.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return ParakeetProvider(tmp_path, "en", load_session=FakeSessions(script))
+    return ParakeetProvider(tmp_path, "en", load_session=FakeSessions(script, steps=steps))
 
 
 def speech(partial: bool = False) -> SpeechSegment:
@@ -83,6 +91,13 @@ def test_words_and_their_times(tmp_path: Path) -> None:
     assert result.is_final and result.source_lang == "en"
     assert result.avg_logprob == pytest.approx(0, abs=1e-3) and result.no_speech_prob == 0
     assert not asr.transcribe(speech(partial=True)).is_final
+
+
+def test_the_english_model_goes_on_after_each_silence(tmp_path: Path) -> None:
+    script = {0: [(1, 0)], 2: [(2, 0), (3, 0)], 11: [(4, 0)]}
+    result = provider(tmp_path, script, steps=False).transcribe(speech())
+    assert result.text == "We cleared cache"
+    assert [w.start_ms for w in result.words] == [1000, 1160, 1880]
 
 
 def test_a_term_is_split_the_way_the_model_writes_it() -> None:

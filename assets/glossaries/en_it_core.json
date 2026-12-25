@@ -5274,7 +5274,8 @@
       "term_id": "term_fpga",
       "canonical_term": "FPGA",
       "aliases": [
-        "FPGAs"
+        "FPGAs",
+        "FPG"
       ],
       "category": "hardware",
       "definition_short": "Мікросхема, внутрішню логіку якої можна переналаштувати після виготовлення під конкретну задачу.",
@@ -7562,6 +7563,9 @@
     {
       "term_id": "term_llvm",
       "canonical_term": "LLVM",
+      "aliases": [
+        "LEVM"
+      ],
       "category": "compilers",
       "definition_short": "Набір інструментів для створення компіляторів. На ньому працюють, зокрема, Clang, Rust і Swift.",
       "definition_ru": "Набор инструментов для создания компиляторов. На нём работают, в частности, Clang, Rust и Swift.",
@@ -8738,7 +8742,9 @@
       "term_id": "term_trustzone",
       "canonical_term": "TrustZone",
       "aliases": [
-        "Trust Zone"
+        "Trust Zone",
+        "Trezon",
+        "Trazon"
       ],
       "category": "hardware",
       "definition_short": "Технологія ARM, що ділить процесор на звичайний і захищений світи, де тримають ключі та паролі.",
@@ -8832,7 +8838,8 @@
         "system-on-a-chip",
         "system-on-chip",
         "SoC",
-        "SoCs"
+        "SoCs",
+        "system of chip"
       ],
       "category": "hardware",
       "definition_short": "Процесор, графіка, контролери та інші вузли в одній мікросхемі, як у смартфонах.",
@@ -8877,27 +8884,35 @@
       "term_id": "term_little_endian",
       "canonical_term": "little-endian",
       "aliases": [
-        "little endian"
+        "little endian",
+        "little Indian"
       ],
       "category": "hardware",
       "definition_short": "Порядок, за якого першим у пам'яті лежить наймолодший байт числа. Так працюють процесори x86.",
       "definition_ru": "Порядок, при котором первым в памяти лежит самый младший байт числа. Так работают процессоры x86.",
       "definition_en": "The order in which a number's lowest byte comes first in memory. x86 processors work this way.",
       "uk_gloss": "від молодшого байта",
-      "ru_gloss": "от младшего байта"
+      "ru_gloss": "от младшего байта",
+      "negative_context": [
+        "\\bIndian\\s+(?:restaurant|food|place|shop|village|town|girl|boy|kid|guy|man|woman|family|community|wedding|city)s?\\b"
+      ]
     },
     {
       "term_id": "term_big_endian",
       "canonical_term": "big-endian",
       "aliases": [
-        "big endian"
+        "big endian",
+        "big Indian"
       ],
       "category": "hardware",
       "definition_short": "Порядок, за якого першим лежить найстарший байт числа. Звичний для мережевих протоколів.",
       "definition_ru": "Порядок, при котором первым лежит самый старший байт числа. Привычен для сетевых протоколов.",
       "definition_en": "The order in which a number's highest byte comes first. The usual one in network protocols.",
       "uk_gloss": "від старшого байта",
-      "ru_gloss": "от старшего байта"
+      "ru_gloss": "от старшего байта",
+      "negative_context": [
+        "\\bIndian\\s+(?:restaurant|food|place|shop|village|town|girl|boy|kid|guy|man|woman|family|community|wedding|city)s?\\b"
+      ]
     },
     {
       "term_id": "term_floating_point",
@@ -23132,7 +23147,10 @@
       "ru_gloss": "QEMU",
       "lock_mode": "exact",
       "aliases": [
-        "QMU"
+        "QMU",
+        "Qemo",
+        "Qmo",
+        "Qamo"
       ]
     },
     {
@@ -23191,7 +23209,11 @@
       "lock_mode": "exact",
       "aliases": [
         "Vortio",
-        "Vertio"
+        "Vertio",
+        "Virt IO",
+        "Vert IO",
+        "Word IO",
+        "Verdio"
       ]
     },
     {

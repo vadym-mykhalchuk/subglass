@@ -17,6 +17,7 @@ from subglass.audio.capture import CaptureThread
 from subglass.config.loader import asset_path, data_dir
 from subglass.config.models_store import (
     PARAKEET,
+    PARAKEET_EN,
     SILERO,
     ModelMissingError,
     ModelsStore,
@@ -171,7 +172,7 @@ class PipelineFactory:
     ) -> ASRProvider:
         """Parakeet, or Whisper on the graphics card or on the processor."""
         config = self._config
-        if cpu == PARAKEET:
+        if cpu in (PARAKEET, PARAKEET_EN):
             # shortcut: it learns the terms once, a new term in the glossary waits for a restart.
             topics = topic_terms(glossary.entries().values())
             return ParakeetProvider(
@@ -189,7 +190,7 @@ class PipelineFactory:
     def _vad_config(self, cpu: str) -> VadConfig:
         """The settings that cut speech into phrases and decide how often a draft goes out."""
         vad = self._config.vad
-        if cpu != PARAKEET:
+        if cpu not in (PARAKEET, PARAKEET_EN):
             return vad
         # Its captions come sooner only if the drafts do too. Zero still means no drafts.
         cadence = min(vad.partial_cadence_ms, FAST_CADENCE_MS)

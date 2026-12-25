@@ -84,9 +84,11 @@ selected. API keys live in Windows Credential Manager, never in `config.toml`.
   three languages both gave the same text for 31, and the other six differed in a word or two.
 - **The threads of Parakeet sleep between phrases** instead of spinning, which took three times as much processor time
   and was no faster.
-- **Parakeet is offered for English and Ukrainian only.** It mixes Ukrainian words into Russian speech and cannot be told
-  the language. In 18 Russian sentences read by a synthetic voice it caught 13 of 36 IT terms, Whisper
-  `small` 21. For other languages SubGlass goes back to Whisper by itself.
+- **English and Ukrainian have a Parakeet each.** The one for English makes fewer mistakes, but knows no other language.
+  To the user both are **Fast**, and only the one in use is downloaded.
+- **Parakeet is offered for English and Ukrainian only.** The Ukrainian one mixes Ukrainian words into Russian speech
+  and cannot be told the language. In 18 Russian sentences read by a synthetic voice it caught 13 of 36 IT terms,
+  Whisper `small` 21. For other languages SubGlass goes back to Whisper by itself.
 - **Parakeet gets the topic as terms, not as a prompt.** Once it has begun to write a term of the glossary, the next piece
   of that term gains 3 points before the best piece is chosen, so *unicornel* becomes *unikernel*. Silence stays silence and
   no term begins by itself: a word with a wrong first piece stays wrong. That is why Russian speech gains almost nothing.

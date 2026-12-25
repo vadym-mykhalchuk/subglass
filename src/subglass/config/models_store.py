@@ -22,6 +22,7 @@ OPUS_EN_UK = "opus-mt-en-uk-ct2-int8"
 QUICKMT_EN_RU = "quickmt-en-ru-ct2"
 NLLB = "nllb-200-distilled-600M-ct2-int8"
 PARAKEET = "parakeet-tdt-0.6b-v3-uk-int8"
+PARAKEET_EN = "parakeet-unified-en-0.6b-int8"  # stands in for it when the speech is English
 
 
 class ModelMissingError(RuntimeError):
@@ -51,7 +52,7 @@ def asr_model_ids(config: SubGlassConfig, profile: Profile) -> tuple[str | None,
     cpu = config.asr.cpu_model_en if english else config.asr.cpu_model_multilingual
     if cpu == PARAKEET:
         if offers_parakeet(config, profile):
-            return None, PARAKEET
+            return None, PARAKEET_EN if english else PARAKEET
         cpu = "small.en" if english else "small"
     gpu = whisper_model_id(config.asr.gpu_model) if profile == "gpu" else None
     return gpu, whisper_model_id(cpu)
@@ -78,6 +79,8 @@ def choose_model(config: SubGlassConfig, name: str, profile: Profile) -> None:
 def chosen_model(config: SubGlassConfig, profile: Profile) -> str:
     """The model in use, named as `choose_model` takes it."""
     gpu, cpu = asr_model_ids(config, profile)
+    if cpu == PARAKEET_EN:
+        return PARAKEET
     return (gpu or cpu).removeprefix(whisper_model_id("")).removesuffix(".en")
 
 

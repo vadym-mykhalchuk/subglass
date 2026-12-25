@@ -124,7 +124,7 @@ flowchart LR
 | Распознанные ИТ-термины | 40 из 42 | 39 из 42 |
 | Память, версия 0.4.3 | 0,7 ГБ | 1,1–1,3 ГБ |
 
-451 тест запускается на Windows и покрывает больше 90 % кода.
+456 тестов запускаются на Windows и покрывают больше 90 % кода.
 
 ### Ограничения
 
@@ -144,7 +144,8 @@ flowchart LR
 | Модель | Для чего | Лицензия |
 | :--- | :--- | :--- |
 | Whisper `base.en`, `base`, `small.en`, `small`, `large-v3-turbo` | Распознавание речи | MIT |
-| [Parakeet TDT 0.6B v3 UK](https://huggingface.co/ihnatov-yuri/parakeet-tdt-0.6b-v3-uk), автор Yurii Ihnatov, на основе [модели NVIDIA](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), в формате [int8 ONNX от byte24](https://huggingface.co/byte24/parakeet-tdt-0.6b-v3-uk-int8-sherpa) | Быстрое распознавание | CC-BY-4.0 |
+| [Parakeet TDT 0.6B v3 UK](https://huggingface.co/ihnatov-yuri/parakeet-tdt-0.6b-v3-uk), автор Yurii Ihnatov, на основе [модели NVIDIA](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), в формате [int8 ONNX от byte24](https://huggingface.co/byte24/parakeet-tdt-0.6b-v3-uk-int8-sherpa) | Быстрое распознавание украинского | CC-BY-4.0 |
+| [Parakeet Unified 0.6B](https://huggingface.co/nvidia/parakeet-unified-en-0.6b) от NVIDIA, в формате [int8 ONNX от csukuangfj](https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming) | Быстрое распознавание английского | [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) |
 | Silero VAD v5 | Поиск речи в звуке | MIT |
 | opus-mt-en-uk | С английского на украинский | CC-BY-4.0 |
 | [quickmt-en-ru](https://huggingface.co/quickmt/quickmt-en-ru) | С английского на русский | CC-BY-4.0 |

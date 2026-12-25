@@ -10,6 +10,7 @@ from subglass.config.models_store import (
     NLLB,
     OPUS_EN_UK,
     PARAKEET,
+    PARAKEET_EN,
     QUICKMT_EN_RU,
     SILERO,
     ModelMissingError,
@@ -193,8 +194,11 @@ def test_the_fast_model_only_hears_english_and_ukrainian() -> None:
 
     config = SubGlassConfig()
     choose_model(config, PARAKEET, "cpu")
-    size = sum(spec["size"] for spec in ModelsStore()._models[PARAKEET]["files"].values())
-    assert abs(size / 1e6 - MODELS[PARAKEET][1]) < 10
+    for spoken, model in (("en", PARAKEET_EN), ("uk", PARAKEET)):
+        config.translation.source_lang = spoken
+        assert asr_model_ids(config, "cpu") == (None, model)
+        size = sum(spec["size"] for spec in ModelsStore()._models[model]["files"].values())
+        assert abs(size / 1e6 - MODELS[PARAKEET][1]) < 10
     heard = {}
     for spoken in ("en", "uk", "ru", "auto", "pl"):
         config.translation.source_lang = spoken

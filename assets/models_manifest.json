@@ -156,6 +156,36 @@
         }
       }
     },
+    "parakeet-unified-en-0.6b-int8": {
+      "license": "NVIDIA-Open-Model-License",
+      "files": {
+        "encoder.int8.onnx": {
+          "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/encoder.int8.onnx",
+          "size": 42573649,
+          "sha256": "8bc29bba33af21aabbfb181a1e256bf70af9e0865294653b6beb2623bb711e4c"
+        },
+        "encoder.int8.weights": {
+          "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/encoder.int8.weights",
+          "size": 611491584,
+          "sha256": "f1cf4caab697aaa20988a590f8c85f9ad9f45858f5f80a5715e1aed758198523"
+        },
+        "decoder.int8.onnx": {
+          "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/decoder.int8.onnx",
+          "size": 7257753,
+          "sha256": "a5e223392c90e75f8144cdb5eb95af7625db389e39edef2bd1a9c872b3298fe6"
+        },
+        "joiner.int8.onnx": {
+          "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/joiner.int8.onnx",
+          "size": 1735860,
+          "sha256": "869f43f7d24595c55581ad3bf249a935fb8a71389fbdaa7504b9f46f93140f8a"
+        },
+        "tokens.txt": {
+          "url": "https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming/resolve/8a99bd99ad2c56dae89215b4523bfa090521a173/tokens.txt",
+          "size": 8952,
+          "sha256": "dc0b4584ab2e4ddbf888425c076c61b736e7356a015250db7d307e6f1a8188ff"
+        }
+      }
+    },
     "opus-mt-en-uk-ct2-int8": {
       "license": "CC-BY-4.0",
       "files": {

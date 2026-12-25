@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Fast** listens to English with a model made for English only, Parakeet Unified by NVIDIA. In 100 minutes of English talks
+  11.6 % of the words are wrong instead of 13.0 %. Half of the words appear after 0.9 s instead of 1.0, the slowest
+  tenth after 2.6 s instead of 2.4, and the processor has 17 % more to do. The model is downloaded once, 660 MB. Ukrainian
+  speech keeps its model. If you listen to English only, you can delete `models\parakeet-tdt-0.6b-v3-uk-int8`.
+- The glossary recognises 14 more misheard spellings of 8 names: *Qemo* is QEMU, *word IO* is VirtIO, *LEVM* is LLVM. In the
+  same talks 379 of 421 terms are found.
 - The program folder is tidy: `_internal` holds 87 items instead of 280. Python's standard library is one
   `python314.zip`, as in the embeddable package of python.org. Copies of Windows' own C runtime and parts of testing
   tools are gone. The installer shrinks from 101 to 96 MB.
@@ -13,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - **Speech topic** works with **Fast** too. It helps the terms of the glossary: 366 of 421 instead of 347 in 100 minutes of
-  English talks, with the same speed and the same model. The topic **General** turns the help off.
+  English talks, before the new model came, and costs no time. The topic **General** turns the help off.
 - `_internal\THIRD-PARTY.txt` with the licences of Python and every library in the program.
 - A code signing policy in [SECURITY.md](SECURITY.md#code-signing-policy).
 

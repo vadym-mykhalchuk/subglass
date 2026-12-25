@@ -161,6 +161,7 @@ def test_context_rules(matcher: GlossaryMatcher, text: str, count: int) -> None:
         "We can't risk five people getting hurt",
         "Taylor Swift played three concerts",
         "A firm handshake is a good start",
+        "We had dinner at a little Indian restaurant",
     ],
 )
 def test_everyday_words_are_left_alone(matcher: GlossaryMatcher, text: str) -> None:
@@ -200,6 +201,9 @@ def test_same_words_are_terms_in_an_it_talk(
         ("We start the guest in QMU", "QEMU"),
         ("The rows are stored in my sequel database", "MySQL"),
         ("Download the model from hugging phase", "Hugging Face"),
+        ("It boots in a Qemo guest", "QEMU"),
+        ("The disk goes through word IO", "VirtIO"),
+        ("The header is a little Indian integer", "little-endian"),
     ],
 )
 def test_misheard_names_are_recognised(matcher: GlossaryMatcher, heard: str, meant: str) -> None:

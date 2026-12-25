@@ -1,4 +1,4 @@
-"""NVIDIA Parakeet TDT on the CPU: faster drafts than Whisper, but no Russian."""
+"""NVIDIA Parakeet on the CPU: faster drafts than Whisper, but no Russian."""
 
 from __future__ import annotations
 
@@ -170,7 +170,7 @@ class ParakeetProvider:
             }
             logits = self._joiner.run(None, inputs)[0].ravel()
             words, steps = logits[: blank + 1], logits[blank + 1 :]
-            token, step = int(words.argmax()), int(steps.argmax())
+            token, step = int(words.argmax()), int(steps.argmax()) if steps.size else 0
             if token != blank:
                 # Help a term that has begun. Silence stays silence, and no term begins by itself.
                 if likely := list({piece for term in begun for piece in term}):
@@ -182,7 +182,7 @@ class ParakeetProvider:
                 scores.append(float(words[token] - np.logaddexp.reduce(words)))
                 predicted, state = self._predict(token, state)
                 here += 1
-            # The model also says how many frames to skip. Zero: one more piece in the same frame.
+            # TDT models also say how many frames to skip. Zero: one more piece in the same frame.
             if step == 0 and (token == blank or here >= _MAX_TOKENS_PER_FRAME):
                 step = 1
             if step:

@@ -2,7 +2,8 @@
 
 Measured on 24 December 2026 with SubGlass 0.4.2 on a laptop with an Intel i5-12450HX, without an NVIDIA card
 and with a browser open. The input is four conference talks by non-native English speakers, compared with
-human-checked subtitles. **Standard** is Whisper `small.en`, **Fast** is Parakeet TDT 0.6B v3.
+human-checked subtitles. **Standard** is Whisper `small.en`, **Fast** is Parakeet TDT 0.6B v3, which
+[a model for English](#a-model-for-english) has replaced since.
 
 | Talk | Starts at |
 | :--- | ---: |
@@ -63,6 +64,38 @@ no help, and with **Software**, which knows the whole glossary.
 - The help also spoils a few rare names: *HVTE* became *HBTE*, *Docker for Windows* became *DockerfWindows*.
 - Two minutes of real Russian and Ukrainian speech gave 15 terms either way. 18 Russian sentences read by a synthetic voice
   gave 12 and 13 of 36.
+
+## A model for English
+
+Measured on 25 December 2026 with the version after 0.4.4 on the same laptop, with the topic **Software**. **Fast** used to
+listen to English with Parakeet TDT 0.6B v3, a model for 25 languages. Now it takes Parakeet Unified 0.6B, which knows only
+English. The glossary also got 14 spellings that recognition makes out of 8 names, such as *Qemo* and *word IO*.
+
+| Talk | Minutes | Wrong words, before | Wrong words, now | Terms, before | Terms, now |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| TrustZone is not enough | 21 | 25.5 % | 22.8 % | 38 of 53 | 42 of 53 |
+| SELECT code_execution | 37 | 8.1 % | 7.6 % | 126 of 133 | 128 of 133 |
+| Leaving legacy behind | 42 | 12.0 % | 10.4 % | 202 of 235 | 209 of 235 |
+| [Messenger Hacking](https://media.ccc.de/v/36c3-10497-messenger_hacking_remotely_compromising_an_iphone_through_imessage), new | 62 | 10.5 % | 9.3 % | 140 of 149 | 147 of 149 |
+| [Inside the AMD Microcode ROM](https://media.ccc.de/v/35c3-9614-inside_the_amd_microcode_rom), new | 37 | 13.2 % | 11.5 % | 174 of 224 | 179 of 224 |
+
+| What was measured | Before | Now |
+| :--- | ---: | ---: |
+| Delay in the subtitles, half of the words | 1.0 s | 0.9 s |
+| Delay in the subtitles, slowest 10 % | 2.4 s | 2.6 s |
+| Processor time | 3.3 cores | 3.9 cores |
+| Memory between phrases | 1.1 GB | 1.1 GB |
+
+- The spellings were collected from the first three talks, so only the two new ones are independent. There the spellings
+  changed nothing: 10 of the 13 terms gained in the first three talks come from them, none of the 12 in the new ones.
+- Terms that the subtitles do not have there: 37 before and now in the first three talks, 14 and 22 in the new ones. The six
+  added in Messenger Hacking were really said, and the subtitles have them misspelled. *Angry OS* did become *Angular*.
+- Words and terms are counted over the whole text of an excerpt here and line by line in the section above, so the
+  percentages differ a little. About half of the wrong words are words that the subtitles leave out, such as *so* and *okay*.
+- The delay is the median of three talks, two minutes each, played twice.
+- Ukrainian and Russian speech gave the same text as before in all 366 phrases and drafts of three recordings.
+- Tried and left out: Parakeet TDT 0.6B v2 (355 of 421 terms, 12.4 % wrong words), several versions of a phrase at once (no
+  more terms, 0.2 s slower) and replacing words that sound like a term (2 terms found, 12 made up).
 
 ## Memory and load
 

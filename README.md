@@ -127,7 +127,7 @@ Four real conference talks by non-native speakers, version 0.4.2, the same lapto
 | IT terms recognised | 40 of 42 | 39 of 42 |
 | Memory, version 0.4.3 | 0.7 GB | 1.1–1.3 GB |
 
-451 tests run on Windows and cover more than 90 % of the code.
+456 tests run on Windows and cover more than 90 % of the code.
 
 ### Limits
 
@@ -147,7 +147,8 @@ Models are downloaded separately and keep their own licences:
 | Model | Used for | Licence |
 | :--- | :--- | :--- |
 | Whisper `base.en`, `base`, `small.en`, `small`, `large-v3-turbo` | Speech recognition | MIT |
-| [Parakeet TDT 0.6B v3 UK](https://huggingface.co/ihnatov-yuri/parakeet-tdt-0.6b-v3-uk) by Yurii Ihnatov, based on [NVIDIA's model](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), as [int8 ONNX by byte24](https://huggingface.co/byte24/parakeet-tdt-0.6b-v3-uk-int8-sherpa) | Fast speech recognition | CC-BY-4.0 |
+| [Parakeet TDT 0.6B v3 UK](https://huggingface.co/ihnatov-yuri/parakeet-tdt-0.6b-v3-uk) by Yurii Ihnatov, based on [NVIDIA's model](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), as [int8 ONNX by byte24](https://huggingface.co/byte24/parakeet-tdt-0.6b-v3-uk-int8-sherpa) | Fast recognition of Ukrainian | CC-BY-4.0 |
+| [Parakeet Unified 0.6B](https://huggingface.co/nvidia/parakeet-unified-en-0.6b) by NVIDIA, as [int8 ONNX by csukuangfj](https://huggingface.co/csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming) | Fast recognition of English | [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/) |
 | Silero VAD v5 | Speech detection | MIT |
 | opus-mt-en-uk | English to Ukrainian | CC-BY-4.0 |
 | [quickmt-en-ru](https://huggingface.co/quickmt/quickmt-en-ru) | English to Russian | CC-BY-4.0 |

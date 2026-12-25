@@ -2,7 +2,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-26
+
+**[Download SubGlass for Windows 10/11 x64](https://github.com/vadym-mykhalchuk/subglass/releases/download/v0.5.0/SubGlass-Setup.exe)**
+
+«Швидке» розпізнавання точніше чує англійську: у ньому тепер окрема модель лише для цієї мови, а тема розмови допомагає впізнавати ІТ-терміни. Переклад запускається й тоді, коли ім'я користувача Windows написане кирилицею. Закрийте SubGlass у треї та запустіть новий інсталятор: налаштування й моделі залишаться. Якщо ви слухаєте англійську через «Швидке», програма один раз завантажить ще 660 МБ.
+
+Fast recognition hears English better: it now has a model for this language alone, and the speech topic helps it with IT terms. Translation also starts when the name of the Windows account is not in Latin letters. Exit SubGlass from the tray and run the new installer. Your settings and models stay. If you use Fast for English, SubGlass downloads another 660 MB once.
 
 ### Changed
 

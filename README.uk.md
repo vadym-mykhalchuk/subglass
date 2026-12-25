@@ -15,7 +15,7 @@
 
 ## [Завантажити для Windows](https://github.com/vadym-mykhalchuk/subglass/releases/latest/download/SubGlass-Setup.exe)
 
-101 МБ · Windows 10/11 x64 · без облікового запису й прав адміністратора
+96 МБ · Windows 10/11 x64 · без облікового запису й прав адміністратора
 
 1. Запустіть `SubGlass-Setup.exe` і відкрийте SubGlass.
 2. Натисніть **Увімкнути субтитри**. Під час першого запуску завантажиться близько 800 МБ моделей.

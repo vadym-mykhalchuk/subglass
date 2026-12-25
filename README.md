@@ -15,7 +15,7 @@ Recorded in real time on a laptop without an NVIDIA card, with **Fast** recognit
 
 ## [Download for Windows](https://github.com/vadym-mykhalchuk/subglass/releases/latest/download/SubGlass-Setup.exe)
 
-94 MB · Windows 10/11 x64 · no account and no administrator rights needed
+101 MB · Windows 10/11 x64 · no account and no administrator rights needed
 
 1. Run `SubGlass-Setup.exe` and open SubGlass. It starts in Ukrainian: choose **English** in the top right corner.
 2. Press **Start captions**. The first start downloads about 800 MB of models.

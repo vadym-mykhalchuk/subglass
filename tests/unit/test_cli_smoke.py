@@ -11,7 +11,7 @@ def test_version() -> None:
     result = subprocess.run(
         [sys.executable, "-m", "subglass", "--version"], capture_output=True, text=True, check=True
     )
-    assert result.stdout.strip() == f"subglass {__version__}" == "subglass 0.4.3"
+    assert result.stdout.strip() == f"subglass {__version__}" == "subglass 0.4.4"
 
 
 def test_help_lists_commands(capsys: pytest.CaptureFixture[str]) -> None:
